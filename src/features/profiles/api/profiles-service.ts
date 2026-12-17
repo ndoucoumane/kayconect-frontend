@@ -29,7 +29,8 @@ export type ProfilesService = {
   checkSlug(slug: string): Promise<SlugAvailability>;
   changeSlug(profileId: string, slug: string): Promise<Profile>;
   /** Liste complète des réseaux, dans l'ordre d'affichage. */
-  setSocialLinks(profileId: string, links: SocialLink[]): Promise<Profile>;
+  /** Remplace les réseaux sociaux ; le backend renvoie la liste enregistrée. */
+  setSocialLinks(profileId: string, links: SocialLink[]): Promise<SocialLink[]>;
   addLink(profileId: string, link: ProfileLinkInput): Promise<ProfileLink>;
   updateLink(profileId: string, linkId: string, link: ProfileLinkInput): Promise<ProfileLink>;
   deleteLink(profileId: string, linkId: string): Promise<void>;

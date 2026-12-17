@@ -93,7 +93,6 @@ export const profileFormSchema = z.object({
     }),
 });
 export type ProfileFormInput = z.input<typeof profileFormSchema>;
-export type ProfileFormValues = z.output<typeof profileFormSchema>;
 
 export const profileLinkFormSchema = z.object({
   type: z.enum(['LINK', 'PORTFOLIO']),

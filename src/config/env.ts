@@ -40,3 +40,9 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
 }
 
 export const env = parseEnv(import.meta.env);
+
+/**
+ * Source de données connue à la compilation (Vite remplace la variable par sa valeur) : dans un build
+ * « api », la branche de démonstration est éliminée et les données fictives ne sont pas publiées.
+ */
+export const USE_API = import.meta.env.VITE_DATA_SOURCE === 'api';

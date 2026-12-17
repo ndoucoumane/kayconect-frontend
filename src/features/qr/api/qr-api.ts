@@ -1,3 +1,4 @@
+import { PROBLEM_JSON } from '@/services/api/api-error';
 import { endpoints } from '@/services/api/endpoints';
 import { httpClient } from '@/services/api/http-client';
 import type { QrCode } from '@/types/qr';
@@ -25,6 +26,8 @@ export const qrApi: QrService = {
   async download(cardId, format, size) {
     const response = await httpClient.get<Blob>(endpoints.qr.file(cardId, format), {
       responseType: 'blob',
+      // Le backend ne produit que l'image : un Accept JSON serait refusé (406).
+      headers: { Accept: `${format === 'png' ? 'image/png' : 'image/svg+xml'}, ${PROBLEM_JSON}` },
       params: format === 'png' ? { size } : undefined,
     });
     return {

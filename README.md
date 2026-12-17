@@ -22,16 +22,18 @@ Le port **3000** est imposé (`strictPort`) : c'est l'origine autorisée par dé
 
 ## Scripts
 
-| Commande               | Rôle                                       |
-| ---------------------- | ------------------------------------------ |
-| `npm run dev`          | Serveur de développement Vite              |
-| `npm run build`        | Vérification TypeScript puis build de prod |
-| `npm run preview`      | Prévisualisation du build                  |
-| `npm run typecheck`    | Vérification TypeScript seule              |
-| `npm run lint`         | ESLint (TypeScript, hooks React, a11y)     |
-| `npm run format`       | Formatage Prettier (+ tri des classes)     |
-| `npm run format:check` | Contrôle du formatage                      |
-| `npm test`             | Tests Vitest + Testing Library (une passe) |
+| Commande                  | Rôle                                                          |
+| ------------------------- | ------------------------------------------------------------- |
+| `npm run dev`             | Serveur de développement Vite                                 |
+| `npm run build`           | Vérification TypeScript puis build de prod                    |
+| `npm run preview`         | Prévisualisation du build                                     |
+| `npm run typecheck`       | Vérification TypeScript seule                                 |
+| `npm run lint`            | ESLint (TypeScript, hooks React, a11y)                        |
+| `npm run format`          | Formatage Prettier (+ tri des classes)                        |
+| `npm run format:check`    | Contrôle du formatage                                         |
+| `npm test`                | Tests Vitest + Testing Library (une passe)                    |
+| `npm run test:coverage`   | Tests avec rapport de couverture (`coverage/`)                |
+| `npm run contract:update` | Met à jour l'instantané du contrat de l'API depuis le backend |
 
 ## Variables d'environnement
 
@@ -74,7 +76,7 @@ src/
 - **Imports** : alias `@/` pour `src/` ; `import type` obligatoire pour les types (règle ESLint).
 - **Nommage** : composants et pages en `PascalCase.tsx`, autres modules en `kebab-case.ts`, tests à côté du fichier testé (`*.test.ts[x]`).
 - **Exports** : exports nommés (pas d'`export default`), sauf contrainte d'outillage.
-- **Accès aux données** : un composant n'appelle jamais Axios ni une URL directement. Il passe par un hook TanStack Query, qui appelle un service, qui utilise `httpClient` et le registre `services/api/endpoints.ts`. Le basculement mock ↔ API se fait dans la couche services, selon `env.dataSource`.
+- **Accès aux données** : un composant n'appelle jamais Axios ni une URL directement. Il passe par un hook TanStack Query, qui appelle un service, qui utilise `httpClient` et le registre `services/api/endpoints.ts`. Le basculement mock ↔ API se fait dans la couche services, selon `USE_API` (constante de compilation : un build `api` ne contient ni le code ni les données de démonstration).
 - **Erreurs** : la couche services rejette toujours une `ApiError` (message lisible, statut, code, erreurs par champ issues du `ProblemDetail` du backend).
 - **Styles** : Tailwind uniquement, combinaison de classes via `cn()`. Les valeurs de design (couleurs, typographie, rayons) passent par les tokens définis dans `src/styles/index.css`.
 - **Pages** : chargées à la demande (`lazy`) dans `src/app/routes.tsx`.
@@ -134,4 +136,18 @@ src/
 - **Contacts** (`/espace/contacts`) : recherche (nom, entreprise, email), filtres par tag, catégorie et étape conservés dans l'adresse, pagination, exports CSV (UTF-8 avec BOM, séparateur « ; », formules neutralisées) et vCard. Fiche (`/espace/contacts/:id`) : coordonnées, consentement tracé, notes, historique des échanges, rappels, modification et effacement définitif (droit à l'effacement).
 - **Règles du backend** : un nom ou une entreprise, et un email ou un téléphone ; 20 tags au plus (40 caractères) ; le consentement donné via le formulaire de la carte ne peut pas être remplacé par une déclaration.
 - **Formulaire public** « Laisser mes coordonnées » sur la carte publique (`POST /public/cards/{id}/contact-requests`) : consentement obligatoire, champ piège anti-robot ; le contact arrive avec la source `CARD_FORM`.
+- **Tags** : enregistrés en minuscules, espaces superflus retirés (comme le backend).
 - **Statistiques** (`/espace/statistiques`) : par carte ou toutes cartes publiées, sur 7, 30 ou 90 jours (dans l'adresse) ; visites, scans, clics de contact, téléchargements vCard et leur évolution ; courbe visites/scans (palette validée par le script de la compétence de visualisation : `#2445D8` / `#EB6834`) avec infobulle, navigation clavier et vue tableau ; détail des clics, sources des scans, provenance, comparaison des cartes.
+- **Historique limité par l'offre** : l'offre gratuite donne accès aux 30 derniers jours (`ANALYTICS_HISTORY_LIMITED`). La comparaison avec la période précédente disparaît alors (message du backend affiché sous les indicateurs) et une période de 90 jours affiche une explication plutôt qu'une erreur.
+
+## Paramètres
+
+- **Route** : `/espace/parametres`.
+- **Informations personnelles** (`PUT /users/me`, remplacement complet) : prénom, nom, téléphone ; l'email, identifiant de connexion, n'est pas modifiable ici. Le nom affiché dans l'espace est rechargé après l'enregistrement.
+- **Mot de passe** (`PUT /users/me/password`) : mêmes règles qu'à l'inscription ; le backend déconnecte les autres appareils et conserve la session courante.
+- **Appareils connectés** (`GET /users/me/sessions`, `DELETE /users/me/sessions/{id}`) : navigateur et système lus dans le user-agent, dernière activité ; l'appareil courant n'est pas déconnectable depuis la liste (utiliser « Se déconnecter »).
+
+## Intégration du backend et déploiement
+
+- **[docs/integration-api.md](docs/integration-api.md)** : passer en mode API, proxy de développement, CORS, contrat de l'API vérifié par les tests, scénario de bout en bout.
+- **[docs/deploiement.md](docs/deploiement.md)** : build, hébergement d'une application monopage, en-têtes de sécurité, mises à jour, intégration continue.

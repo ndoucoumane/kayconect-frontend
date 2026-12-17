@@ -4,6 +4,7 @@
  */
 type AxiosLikeError = {
   isAxiosError: true;
+  code?: string | undefined;
   response?: { status: number; data: unknown } | undefined;
 };
 
@@ -14,6 +15,9 @@ function isAxiosError(error: unknown): error is AxiosLikeError {
     (error as { isAxiosError?: unknown }).isAxiosError === true
   );
 }
+
+/** Type des erreurs du backend (ProblemDetail), à accepter en plus d'un fichier attendu. */
+export const PROBLEM_JSON = 'application/problem+json';
 
 /** Erreur normalisée renvoyée par la couche services, quel que soit le transport. */
 export class ApiError extends Error {
@@ -48,7 +52,25 @@ type ProblemDetail = {
 
 const NETWORK_MESSAGE =
   'Impossible de joindre le serveur KayConect. Vérifiez votre connexion puis réessayez.';
+const TIMEOUT_MESSAGE =
+  'Le serveur met trop de temps à répondre. Réessayez dans quelques instants.';
 const GENERIC_MESSAGE = 'Une erreur inattendue est survenue. Veuillez réessayer.';
+
+/** Message de repli selon le statut HTTP, lorsque le serveur ne fournit pas de détail. */
+function messageForStatus(status: number): string {
+  if (status === 400) return 'Les informations envoyées sont invalides. Vérifiez le formulaire.';
+  if (status === 401) return 'Votre session a expiré. Veuillez vous reconnecter.';
+  if (status === 403) return 'Vous n’avez pas l’autorisation d’effectuer cette action.';
+  if (status === 404) return 'L’élément demandé est introuvable. Il a peut-être été supprimé.';
+  if (status === 409)
+    return 'Cette donnée a été modifiée entre-temps. Rechargez la page puis réessayez.';
+  if (status === 413) return 'Le fichier est trop volumineux.';
+  if (status === 415) return 'Ce format de fichier n’est pas accepté.';
+  if (status === 429) return 'Trop de tentatives. Patientez quelques instants avant de réessayer.';
+  if (status >= 500)
+    return 'Le service KayConect est momentanément indisponible. Réessayez dans quelques instants.';
+  return GENERIC_MESSAGE;
+}
 
 function isProblemDetail(value: unknown): value is ProblemDetail {
   return typeof value === 'object' && value !== null;
@@ -58,7 +80,9 @@ export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
 
   if (isAxiosError(error)) {
-    if (!error.response) return new ApiError(NETWORK_MESSAGE);
+    if (!error.response) {
+      return new ApiError(error.code === 'ECONNABORTED' ? TIMEOUT_MESSAGE : NETWORK_MESSAGE);
+    }
 
     const { status, data } = error.response;
     const problem = isProblemDetail(data) ? data : {};
@@ -66,7 +90,7 @@ export function toApiError(error: unknown): ApiError {
     for (const item of problem.errors ?? []) {
       if (item.field && item.message) fieldErrors[item.field] = item.message;
     }
-    return new ApiError(problem.detail ?? problem.title ?? GENERIC_MESSAGE, {
+    return new ApiError(problem.detail ?? messageForStatus(status), {
       status,
       code: problem.code ?? null,
       fieldErrors,

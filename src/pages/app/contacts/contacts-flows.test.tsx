@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { analyticsService } from '@/features/analytics/api';
 import { authService } from '@/features/auth/api';
+import { lastDays } from '@/lib/dates';
+import { ApiError } from '@/services/api/api-error';
 import { DEMO_ACCOUNT } from '@/mocks/demo-accounts';
 import { tokenStore } from '@/services/api/token-store';
 import { renderRoute } from '@/test/render';
@@ -59,7 +62,8 @@ describe('Contacts', () => {
       await screen.findByRole('heading', { level: 1, name: 'Rokhaya Faye' }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toMatch(/^\/espace\/contacts\/[\w-]+$/);
-    expect(screen.getByText('Forum 2027')).toBeInTheDocument();
+    // Tag enregistré comme par le backend : en minuscules.
+    expect(screen.getByText('forum 2027')).toBeInTheDocument();
 
     await userEvent.type(screen.getByLabelText('Nouvelle note'), 'Intéressée par une carte NFC.');
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter la note' }));
@@ -150,5 +154,38 @@ describe('Statistiques', () => {
         screen.queryByRole('region', { name: 'Comparaison des cartes' }),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it('respecte l’historique limité par l’offre (backend : ANALYTICS_HISTORY_LIMITED)', async () => {
+    // Offre Gratuite : 30 jours d'historique. Avant, le backend refuse avec un 422.
+    const limit = lastDays(30).from;
+    const forCard = analyticsService.forCard.bind(analyticsService);
+    const spy = vi
+      .spyOn(analyticsService, 'forCard')
+      .mockImplementation((cardId, range) =>
+        range.from < limit
+          ? Promise.reject(
+              new ApiError(
+                'Votre offre donne accès aux 30 derniers jours de statistiques : passez à une offre supérieure.',
+                { status: 422, code: 'ANALYTICS_HISTORY_LIMITED' },
+              ),
+            )
+          : forCard(cardId, range),
+      );
+    try {
+      await signIn();
+      renderRoute('/espace/statistiques');
+      // 30 jours : indicateurs affichés, sans évolution (la période précédente est hors offre).
+      expect(await screen.findByText(/Évolutions non affichées\. Votre offre/)).toBeInTheDocument();
+      expect(screen.getAllByText('Pas de période de comparaison')).toHaveLength(4);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      // 90 jours : explication de l'offre, pas une panne à réessayer.
+      await userEvent.click(screen.getByText('90 jours'));
+      expect(await screen.findByText('Période non incluse dans votre offre')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

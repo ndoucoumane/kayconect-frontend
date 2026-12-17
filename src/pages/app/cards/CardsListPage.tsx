@@ -89,7 +89,7 @@ export function CardsListPage() {
       </div>
 
       {cards.isPending ? (
-        <div aria-busy="true" className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div aria-busy="true" className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((index) => (
             <Skeleton key={index} className="h-96 rounded-2xl" />
           ))}
@@ -130,9 +130,9 @@ export function CardsListPage() {
               className="bg-white"
             />
           ) : (
-            <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
               {visible.map((card) => (
-                <li key={card.id}>
+                <li key={card.id} className="min-w-0">
                   <CardListItem
                     card={card}
                     profile={profileById.get(card.profileId)}

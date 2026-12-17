@@ -1,5 +1,7 @@
 import type {
   Account,
+  AccountSession,
+  AccountUpdateInput,
   AuthTokens,
   LoginInput,
   MessageResponse,
@@ -19,4 +21,9 @@ export type AuthService = {
   resetPassword(input: ResetPasswordInput): Promise<void>;
   /** Compte de l'utilisateur authentifié par l'access token courant. */
   getCurrentAccount(): Promise<Account>;
+  updateAccount(input: AccountUpdateInput): Promise<Account>;
+  /** Les autres sessions sont déconnectées ; celle de cet appareil est conservée. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  listSessions(): Promise<AccountSession[]>;
+  revokeSession(sessionId: string): Promise<void>;
 };

@@ -27,7 +27,6 @@ export const cardFormSchema = z.object({
   label: z.string().trim().min(1, 'Donnez un nom à cette carte.').max(100, 'Le nom est trop long.'),
   headline: z.string().trim().max(150, 'L’accroche ne doit pas dépasser 150 caractères.'),
 });
-export type CardFormValues = z.infer<typeof cardFormSchema>;
 
 export const createCardSchema = cardFormSchema
   .extend({

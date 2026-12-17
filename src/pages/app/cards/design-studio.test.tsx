@@ -26,12 +26,10 @@ describe('Design Studio', () => {
       await screen.findByRole('heading', { level: 1, name: 'Carte principale' }),
     ).toBeInTheDocument();
     expect(saveButton()).toBeDisabled();
-    expect(within(preview()).getByRole('region', { name: 'Description' })).toBeInTheDocument();
+    expect(within(preview()).getByRole('group', { name: 'Description' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('switch', { name: 'Description' }));
-    expect(
-      within(preview()).queryByRole('region', { name: 'Description' }),
-    ).not.toBeInTheDocument();
+    expect(within(preview()).queryByRole('group', { name: 'Description' })).not.toBeInTheDocument();
     expect(saveButton()).toBeEnabled();
   });
 

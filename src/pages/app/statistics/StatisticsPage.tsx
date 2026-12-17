@@ -16,6 +16,10 @@ import { countries } from '@/constants/countries';
 import { routes } from '@/constants/routes';
 import { relativeChange } from '@/features/analytics/aggregate';
 import { chartPalette } from '@/features/analytics/chart-palette';
+import {
+  AnalyticsError,
+  ComparisonLimitNote,
+} from '@/features/analytics/components/AnalyticsNotices';
 import { MeterList } from '@/features/analytics/components/MeterList';
 import {
   PERIOD_OPTIONS,
@@ -150,11 +154,8 @@ export function StatisticsPage() {
             />
           </div>
 
-          {analytics.isError ? (
-            <ErrorState
-              title="Les statistiques n’ont pas pu être chargées"
-              onRetry={analytics.refetch}
-            />
+          {analytics.error ? (
+            <AnalyticsError error={analytics.error} onRetry={analytics.refetch} />
           ) : analytics.isPending ? (
             <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {indicators.map((item) => (
@@ -169,7 +170,7 @@ export function StatisticsPage() {
                     <StatTile
                       label={label}
                       value={current.totals[key]}
-                      change={relativeChange(current.totals[key], previous.totals[key])}
+                      change={previous && relativeChange(current.totals[key], previous.totals[key])}
                       periodLabel={periodLabel}
                       series={current.series.map((point) => ({
                         period: point.period,
@@ -179,6 +180,7 @@ export function StatisticsPage() {
                   </li>
                 ))}
               </ul>
+              <ComparisonLimitNote message={analytics.previousLimit} />
 
               <Panel
                 id="evolution"

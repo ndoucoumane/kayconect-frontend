@@ -10,7 +10,6 @@ export type FontFamily =
   | 'PLAYFAIR_DISPLAY'
   | 'MERRIWEATHER';
 export type FontScale = 'SMALL' | 'MEDIUM' | 'LARGE';
-export type BackgroundType = 'SOLID' | 'GRADIENT';
 export type ButtonShape = 'SQUARE' | 'ROUNDED' | 'PILL';
 export type ButtonStyle = 'FILLED' | 'OUTLINE' | 'SOFT';
 export type Layout = 'CLASSIC' | 'CENTERED' | 'BANNER';

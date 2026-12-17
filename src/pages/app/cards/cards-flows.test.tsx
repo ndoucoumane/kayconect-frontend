@@ -114,6 +114,9 @@ describe('Éditeur de carte', () => {
     const jobTitle = await screen.findByLabelText(/Fonction/);
     const preview = screen.getAllByRole('region', { name: /Aperçu de la carte/ })[0]!;
     expect(within(preview).getByText('+221 77 123 45 67')).toBeInTheDocument();
+    // Les rubriques de l'aperçu ne doublent pas les repères du formulaire (axe : landmark-unique).
+    expect(screen.getAllByRole('region', { name: 'Coordonnées' })).toHaveLength(1);
+    expect(within(preview).getByRole('group', { name: 'Coordonnées' })).toBeInTheDocument();
 
     await userEvent.clear(jobTitle);
     await userEvent.type(jobTitle, 'Directrice du développement');
@@ -176,6 +179,26 @@ describe('Éditeur de carte', () => {
     expect(await screen.findByText(/Modifications enregistrées/)).toBeInTheDocument();
     expect(await screen.findByText(/awa-diop-conseil\.vcf/)).toBeInTheDocument();
     expect(slug).toHaveValue('awa-diop-conseil');
+  });
+
+  it('ajoute un lien de portfolio sans soumettre le formulaire de la carte', async () => {
+    await signIn();
+    renderRoute('/espace/cartes/demo-card-main/modifier');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un lien' }));
+    const dialog = screen.getByRole('dialog', { name: 'Ajouter un lien' });
+    // Un formulaire imbriqué dans un autre est invalide et propage l'envoi au parent.
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
+
+    await userEvent.click(within(dialog).getByText('Réalisation (portfolio)'));
+    await userEvent.type(within(dialog).getByLabelText(/Titre/), 'Siège de Teranga Logistique');
+    await userEvent.type(
+      within(dialog).getByLabelText(/^Adresse/),
+      'https://sahelconseil.sn/teranga',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ajouter le lien' }));
+
+    expect(await screen.findAllByText('Siège de Teranga Logistique')).not.toHaveLength(0);
+    expect(screen.queryByText(/Modifications enregistrées/)).not.toBeInTheDocument();
   });
 
   it('présente une carte archivée en lecture seule', async () => {

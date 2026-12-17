@@ -627,11 +627,19 @@ export function CardPreviewContent({
 
         {design.sections
           .filter((section) => section.visible && sections[section.type])
-          .map((section) => (
-            <section key={section.type} aria-label={sectionLabels[section.type]}>
-              {sections[section.type]}
-            </section>
-          ))}
+          .map((section) =>
+            // Page publique : de vrais repères de navigation. Aperçu dans l'éditeur ou le studio :
+            // simples groupes, pour ne pas doubler les repères du formulaire (« Coordonnées »…).
+            interactions ? (
+              <section key={section.type} aria-label={sectionLabels[section.type]}>
+                {sections[section.type]}
+              </section>
+            ) : (
+              <div key={section.type} role="group" aria-label={sectionLabels[section.type]}>
+                {sections[section.type]}
+              </div>
+            ),
+          )}
       </div>
     </div>
   );

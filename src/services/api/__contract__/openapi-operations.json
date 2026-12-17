@@ -1,0 +1,1016 @@
+{
+  "source": "KayConect API v1",
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/forgot-password",
+      "requestFields": ["email"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "requestFields": ["email", "password"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "requestFields": ["refreshToken"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "requestFields": ["refreshToken"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "requestFields": ["email", "firstName", "lastName", "locale", "password", "phone"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/resend-verification",
+      "requestFields": ["email"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/reset-password",
+      "requestFields": ["newPassword", "token"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/verify-email",
+      "requestFields": ["token"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/card-orders"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/card-orders",
+      "requestFields": [
+        "addressLine",
+        "city",
+        "countryCode",
+        "deliveryNotes",
+        "deliveryZoneCode",
+        "fulfillment",
+        "items",
+        "organizationId",
+        "paymentProvider",
+        "recipientName",
+        "recipientPhone"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/card-orders/{orderId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/card-orders/{orderId}/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards",
+      "requestFields": ["alias", "headline", "label", "profileId"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/cards/{cardId}",
+      "requestFields": ["headline", "label", "profileId"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/cards/{cardId}/alias"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/cards/{cardId}/alias",
+      "requestFields": ["alias"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/analytics"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/archive"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/cards/{cardId}/design"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/design"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/cards/{cardId}/design",
+      "requestFields": ["overrides", "templateKey", "upgradeToLatest"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/duplicate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/make-primary"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/publish"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/qr-code"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/cards/{cardId}/qr-code",
+      "requestFields": ["backgroundColor", "errorCorrection", "foregroundColor", "margin"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/qr-code.png",
+      "produces": ["image/png"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/qr-code.svg",
+      "produces": ["image/svg+xml"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/reactivate"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/{cardId}/scan-stats"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cards/{cardId}/suspend"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/alias-availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/cards/assigned"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contacts",
+      "requestFields": [
+        "category",
+        "city",
+        "company",
+        "consentDeclared",
+        "countryCode",
+        "email",
+        "firstName",
+        "jobTitle",
+        "lastName",
+        "leadStatus",
+        "marketingConsent",
+        "metLocation",
+        "metOn",
+        "organizationId",
+        "phone",
+        "tags",
+        "website"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/contacts/{contactId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts/{contactId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/contacts/{contactId}",
+      "requestFields": [
+        "category",
+        "city",
+        "company",
+        "consentDeclared",
+        "countryCode",
+        "email",
+        "firstName",
+        "jobTitle",
+        "lastName",
+        "leadStatus",
+        "marketingConsent",
+        "metLocation",
+        "metOn",
+        "organizationId",
+        "phone",
+        "tags",
+        "website"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contacts/{contactId}/interactions",
+      "requestFields": ["occurredAt", "summary", "type"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contacts/{contactId}/notes",
+      "requestFields": ["body"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/contacts/{contactId}/notes/{noteId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contacts/{contactId}/reminders",
+      "requestFields": ["dueAt", "title"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts/export.csv",
+      "produces": ["text/csv"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts/export.vcf",
+      "produces": ["text/vcard"]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/contacts/reminders/{reminderId}",
+      "requestFields": ["done"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts/reminders/due"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contacts/tags"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/design/preview",
+      "requestFields": ["overrides", "templateKey"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/design/templates"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/design/templates/{key}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invitations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/accept"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/{invitationId}/decline"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invitations/resolve",
+      "requestFields": ["token"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices/{invoiceId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices/{invoiceId}/pdf",
+      "produces": ["application/pdf"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/nfc/chips"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/nfc/chips/{chipId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nfc/chips/{chipId}/deactivate",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nfc/sessions",
+      "requestFields": ["chipId", "digitalCardId", "physicalCardId", "purpose"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nfc/sessions/{sessionId}/confirm",
+      "requestFields": ["model", "token", "uid"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "requestFields": [
+        "addressLine",
+        "brandColor",
+        "city",
+        "countryCode",
+        "email",
+        "legalName",
+        "name",
+        "phone",
+        "registrationNumber",
+        "settings",
+        "slug",
+        "taxId",
+        "website"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}",
+      "requestFields": [
+        "addressLine",
+        "brandColor",
+        "city",
+        "countryCode",
+        "email",
+        "legalName",
+        "name",
+        "phone",
+        "registrationNumber",
+        "settings",
+        "taxId",
+        "website"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/analytics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/cards",
+      "requestFields": ["alias", "headline", "holderMembershipId", "label", "profileId"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{organizationId}/cards/{cardId}/holder"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}/cards/{cardId}/holder",
+      "requestFields": ["membershipId"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{organizationId}/design"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/design"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}/design",
+      "requestFields": ["overrides", "templateKey", "upgradeToLatest"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/invitations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/invitations",
+      "requestFields": ["email", "role"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/invitations/{invitationId}/resend"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/invitations/{invitationId}/revoke"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{organizationId}/logo"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}/logo"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/members"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{organizationId}/members/{membershipId}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/organizations/{organizationId}/members/{membershipId}",
+      "requestFields": ["role"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}/members/{membershipId}/units",
+      "requestFields": ["departmentId", "teamIds"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/members/me/leave"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/profiles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/profiles",
+      "requestFields": [
+        "addressLine",
+        "bio",
+        "city",
+        "companyName",
+        "contactVisibility",
+        "countryCode",
+        "firstName",
+        "industry",
+        "jobTitle",
+        "lastName",
+        "organizationId",
+        "phone",
+        "professionalEmail",
+        "slug",
+        "website",
+        "whatsapp"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/profiles/{profileId}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/subscription"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/subscription/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/subscription/checkout",
+      "requestFields": ["billingPeriod", "paymentProvider", "planCode", "seats"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/subscription/payments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/subscription/payments/{paymentId}/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/subscription/resume"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/subscription/trial",
+      "requestFields": ["planCode", "seats"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/organizations/{organizationId}/units"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/organizations/{organizationId}/units",
+      "requestFields": ["description", "name", "parentId", "type"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/organizations/{organizationId}/units/{unitId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/organizations/{organizationId}/units/{unitId}",
+      "requestFields": ["description", "name", "parentId", "type"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/physical-cards"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/audit-events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/audit-events/verification"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/card-orders"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/card-orders/{orderId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-orders/{orderId}/cancel",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-orders/{orderId}/confirm-payment",
+      "requestFields": ["providerReference"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-orders/{orderId}/refund",
+      "requestFields": ["reason", "refundReference"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-orders/{orderId}/status",
+      "requestFields": ["carrier", "note", "status", "trackingNumber"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/card-products"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-products",
+      "requestFields": ["code", "material", "settings", "technology"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/platform/card-products/{code}",
+      "requestFields": ["available", "description", "displayOrder", "name", "unitPrice"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/card-products/{code}/stock-movements"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/card-products/{code}/stock-movements",
+      "requestFields": ["kind", "note", "quantity"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/cards/{cardId}/reactivate",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/cards/{cardId}/suspend",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/delivery-zones"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/delivery-zones",
+      "requestFields": ["code", "settings"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/platform/delivery-zones/{code}",
+      "requestFields": ["available", "displayOrder", "fee", "name"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/design/templates"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/design/templates",
+      "requestFields": ["category", "description", "design", "displayOrder", "key", "name", "tier"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/design/templates/{key}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/platform/design/templates/{key}",
+      "requestFields": ["category", "description", "displayOrder", "name", "tier"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/design/templates/{key}/publish"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/design/templates/{key}/retire"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/design/templates/{key}/versions",
+      "requestFields": ["design"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/nfc/chips"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/nfc/chips",
+      "requestFields": ["model", "physicalCardId", "replacesChipId", "uid"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/notifications/{notificationId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/notifications/{notificationId}/retry"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/organizations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/organizations/{organizationId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/organizations/{organizationId}/quotes",
+      "requestFields": [
+        "billingPeriod",
+        "contactUserId",
+        "maxCards",
+        "maxProfiles",
+        "maxSeats",
+        "planCode",
+        "price"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/organizations/{organizationId}/reactivate",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/organizations/{organizationId}/suspend",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/payments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/payments/{paymentId}/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/payments/{paymentId}/confirm",
+      "requestFields": ["providerReference"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/payments/{paymentId}/refund",
+      "requestFields": ["reason", "refundReference"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/plans"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/platform/plans/{code}",
+      "requestFields": [
+        "analyticsHistoryDays",
+        "available",
+        "description",
+        "displayOrder",
+        "maxCards",
+        "maxProfiles",
+        "maxSeats",
+        "monthlyPrice",
+        "name",
+        "premiumTemplates",
+        "trialDays",
+        "yearlyPrice"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/statistics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/subscriptions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/users"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/platform/users/{userId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/users/{userId}/deactivate",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/platform/users/{userId}/platform-role",
+      "requestFields": ["platformRole", "reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/users/{userId}/reactivate",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/platform/users/{userId}/suspend",
+      "requestFields": ["reason"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles",
+      "requestFields": [
+        "addressLine",
+        "bio",
+        "city",
+        "companyName",
+        "contactVisibility",
+        "countryCode",
+        "firstName",
+        "industry",
+        "jobTitle",
+        "lastName",
+        "organizationId",
+        "phone",
+        "professionalEmail",
+        "slug",
+        "website",
+        "whatsapp"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/{profileId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}",
+      "requestFields": [
+        "addressLine",
+        "bio",
+        "city",
+        "companyName",
+        "contactVisibility",
+        "countryCode",
+        "firstName",
+        "industry",
+        "jobTitle",
+        "lastName",
+        "organizationId",
+        "phone",
+        "professionalEmail",
+        "website",
+        "whatsapp"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/{profileId}/activate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/{profileId}/deactivate"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/{profileId}/documents"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/{profileId}/documents/{documentId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}/documents/{documentId}",
+      "requestFields": ["title", "visibility"]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/{profileId}/links",
+      "requestFields": ["description", "label", "position", "type", "url", "visibility"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/{profileId}/links/{linkId}"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}/links/{linkId}",
+      "requestFields": ["description", "label", "position", "type", "url", "visibility"]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/{profileId}/photo"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}/photo"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}/slug",
+      "requestFields": ["slug"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/{profileId}/social-links",
+      "requestFields": ["socialLinks"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/slug-availability"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/card-products"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/cards/{publicId}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/cards/{publicId}/contact-requests",
+      "requestFields": [
+        "company",
+        "consent",
+        "email",
+        "firstName",
+        "jobTitle",
+        "lastName",
+        "marketingConsent",
+        "message",
+        "phone",
+        "website"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/cards/{publicId}/events",
+      "requestFields": ["type"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/cards/{publicId}/vcard",
+      "produces": ["text/vcard"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/cards/alias/{alias}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/delivery-zones"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/payments/{provider}/notifications"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/plans"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/subscriptions/me"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/me/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/me/checkout",
+      "requestFields": ["billingPeriod", "paymentProvider", "planCode", "seats"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/subscriptions/me/payments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/me/payments/{paymentId}/cancel"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/me/resume"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/subscriptions/me/trial",
+      "requestFields": ["planCode", "seats"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/me",
+      "requestFields": ["firstName", "lastName", "locale", "phone"]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/me/password",
+      "requestFields": ["currentPassword", "newPassword"]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/me/sessions"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/me/sessions/{sessionId}"
+    },
+    {
+      "method": "GET",
+      "path": "/c/{alias}"
+    },
+    {
+      "method": "GET",
+      "path": "/p/{publicId}"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { aggregateAnalytics } from '@/features/analytics/aggregate';
+import { comparePeriods } from '@/features/analytics/compare-periods';
 import { cardAnalyticsQuery } from '@/features/analytics/queries';
 import { hasBeenPublished, pickFeaturedCard } from '@/features/cards/card-status';
 import { cardsListQuery } from '@/features/cards/queries';
@@ -29,17 +29,7 @@ export function useDashboard() {
       cardAnalyticsQuery(card.id, current),
       cardAnalyticsQuery(card.id, previous),
     ]),
-    combine: (results) => ({
-      isPending: results.some((result) => result.isPending),
-      isError: results.some((result) => result.isError),
-      refetch: () => results.forEach((result) => void result.refetch()),
-      current: aggregateAnalytics(
-        results.filter((_, index) => index % 2 === 0).flatMap((r) => (r.data ? [r.data] : [])),
-      ),
-      previous: aggregateAnalytics(
-        results.filter((_, index) => index % 2 === 1).flatMap((r) => (r.data ? [r.data] : [])),
-      ),
-    }),
+    combine: comparePeriods,
   });
 
   return {

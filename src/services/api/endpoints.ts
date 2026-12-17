@@ -16,6 +16,9 @@ export const endpoints = {
   },
   users: {
     me: '/users/me',
+    password: '/users/me/password',
+    sessions: '/users/me/sessions',
+    session: (sessionId: string) => `/users/me/sessions/${encodeURIComponent(sessionId)}`,
   },
   cards: {
     list: '/cards',

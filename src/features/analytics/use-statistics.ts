@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { hasBeenPublished } from '@/features/cards/card-status';
 import { cardsListQuery } from '@/features/cards/queries';
 import { lastDays, previousRange } from '@/lib/dates';
-import { aggregateAnalytics } from './aggregate';
+import { comparePeriods } from './compare-periods';
 import { cardAnalyticsQuery } from './queries';
 
 export const PERIOD_OPTIONS = [7, 30, 90] as const;
@@ -26,23 +26,15 @@ export function useStatistics(cardId: string | undefined, days: PeriodDays) {
       cardAnalyticsQuery(card.id, previous),
     ]),
     combine: (results) => {
-      const currentItems = results
-        .filter((_, index) => index % 2 === 0)
-        .flatMap((result) => (result.data ? [result.data] : []));
-      const previousItems = results
-        .filter((_, index) => index % 2 === 1)
-        .flatMap((result) => (result.data ? [result.data] : []));
+      const comparison = comparePeriods(results);
+      const currentItems = comparison.currentItems;
       const countries = new Map<string, number>();
       for (const item of currentItems) {
         for (const [code, value] of Object.entries(item.countries))
           countries.set(code, (countries.get(code) ?? 0) + value);
       }
       return {
-        isPending: results.some((result) => result.isPending),
-        isError: results.some((result) => result.isError),
-        refetch: () => results.forEach((result) => void result.refetch()),
-        current: aggregateAnalytics(currentItems),
-        previous: aggregateAnalytics(previousItems),
+        ...comparison,
         perCard: currentItems,
         excluded: currentItems.reduce(
           (sum, item) => sum + item.excludedBots + item.excludedDuplicates,

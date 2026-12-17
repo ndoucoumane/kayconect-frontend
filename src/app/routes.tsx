@@ -127,14 +127,6 @@ const authRoutes: RouteObject[] = [
 ];
 
 /** Sections de l'espace connecté livrées dans les lots suivants. */
-const plannedAppPages: { path: string; title: string; description: string }[] = [
-  {
-    path: 'parametres',
-    title: 'Paramètres',
-    description: 'Gérez vos informations de compte, votre mot de passe et vos sessions ouvertes.',
-  },
-];
-
 /** Page publique d'une carte (cible de la redirection du backend /p/{publicId}), sans gabarit du site. */
 const publicCardRoutes: RouteObject[] = [
   {
@@ -220,13 +212,12 @@ const appSpaceRoutes: RouteObject[] = [
           Component: (await import('@/pages/app/cards/CardEditorPage')).CardEditorPage,
         }),
       },
-      ...plannedAppPages.map(({ path, title, description }) => ({
-        path,
-        lazy: async () => {
-          const { AppComingSoonPage } = await import('@/pages/app/AppComingSoonPage');
-          return { element: <AppComingSoonPage title={title} description={description} /> };
-        },
-      })),
+      {
+        path: 'parametres',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/settings/SettingsPage')).SettingsPage,
+        }),
+      },
     ],
   },
 ];

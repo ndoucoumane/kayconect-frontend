@@ -11,6 +11,13 @@ const longDate = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
   year: 'numeric',
 });
+const dateTime = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 const shortDate = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
   month: 'short',
@@ -31,6 +38,9 @@ export const formatSignedPercent = (ratio: number) => signedPercent.format(ratio
 
 /** 12 décembre 2026 */
 export const formatLongDate = (iso: string) => longDate.format(new Date(iso));
+
+/** 17 décembre 2026 à 14:05 — heure locale de l'appareil. */
+export const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 
 /** 12 déc. — pour un jour AAAA-MM-JJ. */
 export const formatShortDay = (isoDay: string) => shortDate.format(new Date(`${isoDay}T00:00:00Z`));

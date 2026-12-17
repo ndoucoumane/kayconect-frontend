@@ -16,9 +16,10 @@ export type ContactsService = {
   /** Tags utilisés par l'ensemble des contacts. */
   tags(): Promise<string[]>;
   get(contactId: string): Promise<ContactDetail>;
-  create(input: ContactInput): Promise<ContactDetail>;
+  /** Le backend renvoie le contact seul (ContactResponse), sans notes ni activité. */
+  create(input: ContactInput): Promise<Contact>;
   /** Remplacement complet. */
-  update(contactId: string, input: ContactInput): Promise<ContactDetail>;
+  update(contactId: string, input: ContactInput): Promise<Contact>;
   /** Effacement définitif (contact, notes, interactions et rappels). */
   erase(contactId: string): Promise<void>;
   addNote(contactId: string, body: string): Promise<ContactNote>;
