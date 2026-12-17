@@ -86,3 +86,12 @@ src/
 - **Typographie** : Manrope, hébergée localement (`@fontsource-variable/manrope`). Échelle : `text-display`, `text-title-xl|lg|md|sm`, `text-body-lg`, `text-body`, `text-eyebrow`. Toute nouvelle taille doit aussi être déclarée dans `src/lib/cn.ts` (tailwind-merge).
 - **Composants de base** : `src/components/ui/` ; composants transverses (logo, header, footer, apparition progressive) : `src/components/shared/`.
 - **Vitrine** : `http://localhost:3000/design-system`, en développement uniquement (exclue du build de production).
+
+## Authentification
+
+- **Source de données** : `VITE_DATA_SOURCE=api` appelle le backend (`/auth/*`, `/users/me`) ; `mock` active un mode démonstration local, signalé à l'écran, sans appel réseau ni email.
+  Compte de démonstration : `demo@kayconect.sn` / `Teranga-Connexion-26`. Les pages de vérification et de réinitialisation acceptent le jeton `?token=demo`.
+- **Jetons** : access token en mémoire uniquement ; refresh token dans `localStorage` (« Rester connecté ») ou `sessionStorage`. Le backend révoquant la session si un refresh token est réutilisé, le renouvellement est unique par onglet et verrouillé entre onglets (Web Locks API) — voir `src/features/auth/session/renew-tokens.ts`.
+- **Requêtes** : le client Axios ajoute le jeton, renouvelle la session sur une réponse 401 puis rejoue la requête une seule fois.
+- **Liens des emails** : le backend envoie `/verify-email`, `/reset-password` et `/login` ; ces chemins redirigent vers `/verifier-email`, `/reinitialiser-mot-de-passe` et `/connexion` en conservant `?token=…`.
+- **Routes** : `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/verifier-email`, et `/espace` (réservée aux utilisateurs connectés).

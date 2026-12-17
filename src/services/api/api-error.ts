@@ -1,4 +1,19 @@
-import { isAxiosError } from 'axios';
+/**
+ * Forme minimale d'une erreur axios. On teste le marqueur `isAxiosError` plutôt que d'importer
+ * axios : ce module est chargé au démarrage et ne doit pas embarquer la couche réseau.
+ */
+type AxiosLikeError = {
+  isAxiosError: true;
+  response?: { status: number; data: unknown } | undefined;
+};
+
+function isAxiosError(error: unknown): error is AxiosLikeError {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { isAxiosError?: unknown }).isAxiosError === true
+  );
+}
 
 /** Erreur normalisée renvoyée par la couche services, quel que soit le transport. */
 export class ApiError extends Error {

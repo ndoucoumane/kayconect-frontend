@@ -1,10 +1,8 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { appRoutes } from './routes';
+import { screen } from '@testing-library/react';
+import { renderRoute } from '@/test/render';
 
 function renderAt(path: string) {
-  const router = createMemoryRouter(appRoutes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
+  renderRoute(path);
 }
 
 describe('routes', () => {

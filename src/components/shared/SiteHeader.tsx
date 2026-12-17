@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { ButtonLink } from '@/components/ui/Button';
 import { mainNavigation } from '@/constants/navigation';
 import { routes } from '@/constants/routes';
+import { useAuth } from '@/features/auth/session/use-auth';
 import { useScrolled } from '@/hooks/use-scrolled';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
@@ -14,6 +15,8 @@ const navLinkClasses =
 /** Header du site public : sticky, fond blanc, filet fin qui apparaît au défilement. */
 export function SiteHeader() {
   const scrolled = useScrolled();
+  const { status } = useAuth();
+  const authenticated = status === 'authenticated';
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -42,12 +45,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <Link to={routes.login} className={navLinkClasses}>
-            Se connecter
-          </Link>
-          <ButtonLink to={routes.register} size="sm" className="h-10 px-4">
-            Créer ma carte
-          </ButtonLink>
+          {authenticated ? (
+            <ButtonLink to={routes.app} size="sm" className="h-10 px-4">
+              Mon espace
+            </ButtonLink>
+          ) : (
+            <>
+              <Link to={routes.login} className={navLinkClasses}>
+                Se connecter
+              </Link>
+              <ButtonLink to={routes.register} size="sm" className="h-10 px-4">
+                Créer ma carte
+              </ButtonLink>
+            </>
+          )}
         </div>
 
         <button
@@ -62,13 +73,21 @@ export function SiteHeader() {
         </button>
       </div>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} />
+      <MobileMenu open={menuOpen} onClose={closeMenu} authenticated={authenticated} />
     </header>
   );
 }
 
 /** Menu mobile plein écran, basé sur <dialog> (piège de focus, Échap, restitution du focus). */
-function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+function MobileMenu({
+  open,
+  onClose,
+  authenticated,
+}: {
+  open: boolean;
+  onClose: () => void;
+  authenticated: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -137,12 +156,26 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         </nav>
 
         <div className="flex flex-col gap-3 border-t border-line p-4 sm:p-6">
-          <ButtonLink to={routes.register} size="lg" fullWidth onClick={onClose}>
-            Créer ma carte
-          </ButtonLink>
-          <ButtonLink to={routes.login} variant="secondary" size="lg" fullWidth onClick={onClose}>
-            Se connecter
-          </ButtonLink>
+          {authenticated ? (
+            <ButtonLink to={routes.app} size="lg" fullWidth onClick={onClose}>
+              Mon espace
+            </ButtonLink>
+          ) : (
+            <>
+              <ButtonLink to={routes.register} size="lg" fullWidth onClick={onClose}>
+                Créer ma carte
+              </ButtonLink>
+              <ButtonLink
+                to={routes.login}
+                variant="secondary"
+                size="lg"
+                fullWidth
+                onClick={onClose}
+              >
+                Se connecter
+              </ButtonLink>
+            </>
+          )}
         </div>
       </div>
     </dialog>

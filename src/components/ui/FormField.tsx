@@ -47,7 +47,7 @@ export function FormField({
             *
           </span>
         )}
-        {optional && <span className="text-xs font-medium text-fg-subtle">Facultatif</span>}
+        {optional && <span className="text-xs font-medium text-fg-muted">Facultatif</span>}
       </label>
       {children({
         id,
