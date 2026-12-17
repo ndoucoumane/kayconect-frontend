@@ -34,3 +34,10 @@ export const formatLongDate = (iso: string) => longDate.format(new Date(iso));
 
 /** 12 déc. — pour un jour AAAA-MM-JJ. */
 export const formatShortDay = (isoDay: string) => shortDate.format(new Date(`${isoDay}T00:00:00Z`));
+
+/** Numéro E.164 espacé pour la lecture : +221 77 123 45 67 (indicatifs d'Afrique de l'Ouest). */
+export function formatPhone(value: string) {
+  const match =
+    /^\+(221|225|223|226|224|229|228|227|222|220|245)(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(value);
+  return match ? `+${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}` : value;
+}

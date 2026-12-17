@@ -129,18 +129,6 @@ const authRoutes: RouteObject[] = [
 /** Sections de l'espace connecté livrées dans les lots suivants. */
 const plannedAppPages: { path: string; title: string; description: string }[] = [
   {
-    path: 'contacts',
-    title: 'Contacts',
-    description:
-      'Retrouvez les professionnels rencontrés grâce à votre carte, avec recherche, tags et notes.',
-  },
-  {
-    path: 'statistiques',
-    title: 'Statistiques',
-    description:
-      'L’analyse détaillée des visites, scans et interactions de chacune de vos cartes arrive bientôt.',
-  },
-  {
     path: 'parametres',
     title: 'Paramètres',
     description: 'Gérez vos informations de compte, votre mot de passe et vos sessions ouvertes.',
@@ -194,6 +182,24 @@ const appSpaceRoutes: RouteObject[] = [
         path: 'cartes/nouvelle',
         lazy: async () => ({
           Component: (await import('@/pages/app/cards/CreateCardPage')).CreateCardPage,
+        }),
+      },
+      {
+        path: 'contacts',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/contacts/ContactsPage')).ContactsPage,
+        }),
+      },
+      {
+        path: 'contacts/:contactId',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/contacts/ContactDetailPage')).ContactDetailPage,
+        }),
+      },
+      {
+        path: 'statistiques',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/statistics/StatisticsPage')).StatisticsPage,
         }),
       },
       {

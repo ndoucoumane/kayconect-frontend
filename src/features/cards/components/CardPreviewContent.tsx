@@ -18,6 +18,7 @@ import { DEFAULT_DESIGN } from '@/features/design/default-design';
 import { sectionLabels } from '@/features/design/design-logic';
 import { fontCss, fontScaleFactor, loadFont } from '@/features/design/fonts';
 import { readableOn, withAlpha } from '@/lib/color';
+import { formatPhone } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import type { DesignConfig, SectionType } from '@/types/design';
 import type { ContactVisibility, ProfileLinkType, SocialLink, Visibility } from '@/types/profile';
@@ -72,6 +73,8 @@ export type CardInteractions = {
   /** Fiche contact : lien direct (serveur) ou action locale (démonstration). */
   addContact: { href: string } | { onClick: () => void };
   onShare: () => void;
+  /** Ouvre le formulaire « Laisser mes coordonnées ». */
+  onLeaveContact?: (() => void) | undefined;
   /** Retour affiché après un partage (ex. « Lien copié »). */
   shareFeedback?: string | null | undefined;
   onAction: (type: PublicEventType) => void;
@@ -79,13 +82,6 @@ export type CardInteractions = {
 
 const isPublic = (visibility: Visibility | undefined, fallback: Visibility = 'PUBLIC') =>
   (visibility ?? fallback) === 'PUBLIC';
-
-/** Numéro E.164 affiché avec des espaces : +221 77 123 45 67. */
-function displayPhone(value: string) {
-  const match =
-    /^\+(221|225|223|226|224|229|228|227|222|220|245)(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(value);
-  return match ? `+${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}` : value;
-}
 
 const radius = { SQUARE: '0.3em', ROUNDED: '0.75em', PILL: '999px' } as const;
 
@@ -323,7 +319,7 @@ export function CardPreviewContent({
                     className="flex min-w-0 items-center gap-[0.6em] rounded-[0.4em]"
                   >
                     <Phone aria-hidden="true" className="size-[1.1em] shrink-0" style={accent} />
-                    <span className="truncate">{displayPhone(phone)}</span>
+                    <span className="truncate">{formatPhone(phone)}</span>
                   </Item>
                 </li>
               )}
@@ -605,6 +601,19 @@ export function CardPreviewContent({
                 )}
                 Partager la carte
               </button>
+              {interactions.onLeaveContact && (
+                <button
+                  type="button"
+                  onClick={interactions.onLeaveContact}
+                  className={cn(
+                    focusRing,
+                    'rounded-[0.4em] py-[0.4em] text-[0.9em] font-semibold underline underline-offset-4',
+                  )}
+                  style={{ color: colors.primary, outlineColor: colors.primary }}
+                >
+                  Laisser mes coordonnées
+                </button>
+              )}
               <p
                 aria-live="polite"
                 className="min-h-[1.2em] text-center text-[0.8em] font-medium"

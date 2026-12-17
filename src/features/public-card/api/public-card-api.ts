@@ -23,6 +23,17 @@ export const publicCardApi: PublicCardService = {
     throw new Error('La fiche contact est téléchargée directement depuis le serveur.');
   },
 
+  async submitContactRequest(publicId, request) {
+    const { data } = await httpClient.post<{ message: string }>(
+      endpoints.public.contactRequest(publicId),
+      request,
+      {
+        skipAuth: true,
+      },
+    );
+    return data;
+  },
+
   async report(publicId, type) {
     try {
       await httpClient.post(endpoints.public.events(publicId), { type }, { skipAuth: true });

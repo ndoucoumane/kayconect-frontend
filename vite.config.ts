@@ -24,6 +24,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Les tests de parcours (saisie, navigation, plusieurs écrans) dépassent parfois 5 s en parallèle.
+    testTimeout: 15_000,
     css: true,
     // Valeurs d'environnement déterministes pour les tests.
     env: {

@@ -25,6 +25,19 @@ export const endpoints = {
     action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
   },
+  contacts: {
+    list: '/contacts',
+    tags: '/contacts/tags',
+    exportCsv: '/contacts/export.csv',
+    exportVcf: '/contacts/export.vcf',
+    detail: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}`,
+    notes: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/notes`,
+    note: (contactId: string, noteId: string) =>
+      `/contacts/${encodeURIComponent(contactId)}/notes/${encodeURIComponent(noteId)}`,
+    interactions: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/interactions`,
+    reminders: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/reminders`,
+    reminder: (reminderId: string) => `/contacts/reminders/${encodeURIComponent(reminderId)}`,
+  },
   qr: {
     detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/qr-code`,
     file: (cardId: string, format: 'png' | 'svg') =>
@@ -53,5 +66,7 @@ export const endpoints = {
     plans: '/public/plans',
     card: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}`,
     events: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}/events`,
+    contactRequest: (publicId: string) =>
+      `/public/cards/${encodeURIComponent(publicId)}/contact-requests`,
   },
 } as const;

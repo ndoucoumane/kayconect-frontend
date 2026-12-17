@@ -2,7 +2,8 @@ import { countries } from '@/constants/countries';
 import { applyOverrides } from '@/features/design/design-logic';
 import { DEFAULT_DESIGN, DEFAULT_TEMPLATE_KEY } from '@/features/design/default-design';
 import { buildVCard } from '@/lib/vcard';
-import { demoDelay, findDemoCardByPublicId } from '@/mocks/demo-store';
+import { recordDemoContactRequest } from '@/features/contacts/api/contacts-mock';
+import { demoDelay, demoNow, findDemoCardByPublicId } from '@/mocks/demo-store';
 import { demoTemplates } from '@/mocks/demo-templates';
 import { ApiError } from '@/services/api/api-error';
 import type { PublicCardService } from './public-card-service';
@@ -127,6 +128,62 @@ export const publicCardMock: PublicCardService = {
       blob: new Blob([content], { type: 'text/vcard;charset=utf-8' }),
       filename: `${profile.slug ?? 'contact'}.vcf`,
     };
+  },
+
+  async submitContactRequest(publicId, request) {
+    await demoDelay();
+    const found = findDemoCardByPublicId(publicId);
+    if (!found || found.card.status !== 'ACTIVE') {
+      throw new ApiError('Carte introuvable ou indisponible.', {
+        status: 404,
+        code: 'CARD_NOT_FOUND',
+      });
+    }
+    // Champ anti-robot rempli : réponse identique, rien n'est enregistré (comme le backend).
+    if (request.website) return { message: 'Merci ! Vos coordonnées ont bien été transmises.' };
+    if (!request.consent) {
+      throw new ApiError('Votre accord est nécessaire pour transmettre vos coordonnées.', {
+        status: 422,
+        code: 'CONSENT_REQUIRED',
+      });
+    }
+    if (!request.email && !request.phone) {
+      throw new ApiError('Un email ou un téléphone est requis.', {
+        status: 422,
+        code: 'CONTACT_UNREACHABLE',
+      });
+    }
+    const now = demoNow();
+    found.data.contacts ??= [];
+    recordDemoContactRequest(found.data.contacts, {
+      contact: {
+        id: crypto.randomUUID(),
+        firstName: request.firstName,
+        lastName: request.lastName,
+        company: request.company,
+        jobTitle: request.jobTitle,
+        email: request.email,
+        phone: request.phone,
+        category: 'PROSPECT',
+        leadStatus: 'NEW',
+        source: 'CARD_FORM',
+        tags: [],
+        consent: {
+          given: true,
+          givenAt: now,
+          origin: 'FORM',
+          textVersion: 'card-form-v1',
+          marketing: request.marketingConsent,
+        },
+        createdAt: now,
+      },
+      message: request.message,
+      sourceCardId: found.card.id,
+      notes: [],
+      interactions: [],
+      reminders: [],
+    });
+    return { message: 'Merci ! Vos coordonnées ont bien été transmises.' };
   },
 
   async report() {

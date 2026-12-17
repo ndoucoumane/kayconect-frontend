@@ -1,7 +1,9 @@
 import type { Card } from '@/types/card';
+import type { ContactDetail } from '@/types/contact';
 import type { DesignOverrides } from '@/types/design';
 import type { QrSettings } from '@/types/qr';
 import type { Profile } from '@/types/profile';
+import { demoContacts } from './demo-contacts';
 import { DEMO_ACCOUNT_ID, demoCards, demoProfiles } from './demo-data';
 
 /**
@@ -23,6 +25,7 @@ type AccountData = {
   profiles: Profile[];
   designs?: Record<string, DemoCardDesign>;
   qrCodes?: Record<string, DemoQrCode>;
+  contacts?: ContactDetail[];
 };
 type StoreShape = Record<string, AccountData>;
 
@@ -34,6 +37,7 @@ function seed(): StoreShape {
     [DEMO_ACCOUNT_ID]: {
       cards: structuredClone(demoCards),
       profiles: structuredClone(demoProfiles),
+      contacts: structuredClone(demoContacts),
     },
   };
 }

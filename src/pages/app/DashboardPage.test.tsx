@@ -12,6 +12,13 @@ async function signIn(
   tokenStore.save(await authService.login({ email, password }), true);
 }
 
+// Précompile les pages (chargées à la demande) : les tests mesurent l'affichage, pas la compilation.
+beforeAll(async () => {
+  await import('@/layouts/app/AppLayout');
+  await import('@/pages/app/DashboardPage');
+  await import('@/pages/app/contacts/ContactsPage');
+}, 30_000);
+
 describe('Tableau de bord', () => {
   it('présente la carte principale, les indicateurs et les actions rapides', async () => {
     await signIn();
@@ -86,7 +93,7 @@ describe('Tableau de bord', () => {
 });
 
 describe('Navigation de l’espace', () => {
-  it('signale la page courante et ouvre les sections à venir', async () => {
+  it('signale la page courante et ouvre les autres sections', async () => {
     await signIn();
     const { router } = renderRoute('/espace');
     const nav = await screen.findByRole('navigation', { name: 'Espace KayConect' });
@@ -96,7 +103,9 @@ describe('Navigation de l’espace', () => {
     );
 
     await userEvent.click(within(nav).getByRole('link', { name: 'Contacts' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Contacts' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Vos contacts professionnels' }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/espace/contacts');
     expect(within(nav).getByRole('link', { name: 'Contacts' })).toHaveAttribute(
       'aria-current',
