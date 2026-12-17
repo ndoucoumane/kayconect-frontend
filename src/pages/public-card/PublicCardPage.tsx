@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router';
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
 import { LogoMark } from '@/components/shared/Logo';
 import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
@@ -9,6 +9,7 @@ import { routes } from '@/constants/routes';
 import { CardPreviewContent } from '@/features/cards/components/CardPreviewContent';
 import { DEFAULT_DESIGN } from '@/features/design/default-design';
 import { publicCardService } from '@/features/public-card/api';
+import { ContactRequestDialog } from '@/features/public-card/components/ContactRequestDialog';
 import { publicCardQuery } from '@/features/public-card/queries';
 import { publicCardToPreview } from '@/features/public-card/to-preview';
 import { useTransientMessage } from '@/hooks/use-transient-message';
@@ -53,6 +54,7 @@ function CardMeta({ card }: { card: PublicCard }) {
 
 function PublicCardView({ card }: { card: PublicCard }) {
   const [shareFeedback, showShareFeedback] = useTransientMessage(3000);
+  const [contactOpen, setContactOpen] = useState(false);
   const vcardUrl = publicCardService.vcardUrl(card);
   const shareUrl = card.actions.share ?? card.permanentUrl;
 
@@ -97,10 +99,19 @@ function PublicCardView({ card }: { card: PublicCard }) {
             addContact: vcardUrl ? { href: vcardUrl } : { onClick: () => void downloadVCard() },
             onShare: () => void share(),
             shareFeedback,
+            onLeaveContact: () => setContactOpen(true),
             onAction: (type) => void publicCardService.report(card.publicId, type),
           }}
         />
       </main>
+      {contactOpen && (
+        <ContactRequestDialog
+          open
+          onClose={() => setContactOpen(false)}
+          publicId={card.publicId}
+          ownerName={card.profile.fullName}
+        />
+      )}
       <footer className="flex flex-col items-center gap-1 px-4 py-8 text-center text-sm text-steel-600">
         <Link
           to={routes.home}

@@ -170,6 +170,15 @@ function dayTotals(cardId: string, date: string): AnalyticsTotals {
   totals.qrScans = share('qr', 0.42);
   totals.nfcScans = cardId === 'demo-card-nfc' ? share('nfc', 0.5) : share('nfc', 0.08);
   totals.linkVisits = share('link', 0.28);
+  // Chaque scan aboutit à une visite : les scans restent sous 90 % des visites.
+  const rawScans = totals.qrScans + totals.nfcScans + totals.linkVisits;
+  const cap = Math.floor(views * 0.9);
+  if (rawScans > cap && rawScans > 0) {
+    const ratio = cap / rawScans;
+    totals.qrScans = Math.floor(totals.qrScans * ratio);
+    totals.nfcScans = Math.floor(totals.nfcScans * ratio);
+    totals.linkVisits = Math.floor(totals.linkVisits * ratio);
+  }
   totals.scans = totals.qrScans + totals.nfcScans + totals.linkVisits;
   totals.phoneClicks = share('phone', 0.07);
   totals.whatsappClicks = share('wa', 0.12);
