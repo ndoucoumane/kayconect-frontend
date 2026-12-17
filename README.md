@@ -102,3 +102,11 @@ src/
 - **Vue d'ensemble** (`/espace`) : carte principale, indicateurs des 30 derniers jours comparés aux 30 précédents (visites, scans, contacts enregistrés = téléchargements vCard, clics), actions rapides, sources des scans, résumé des cartes.
 - **Données** : services `cards`, `profiles` et `analytics` (implémentation API + démonstration), requêtes TanStack Query dans `features/*/queries.ts`. Les statistiques de démonstration sont générées de façon déterministe (`src/mocks/demo-data.ts`) et signalées par le badge « Données de démonstration ».
 - **Page publique d'une carte** : le backend redirige `/p/{publicId}` vers `/cards/{publicId}` (et `/cards/unavailable`) — c'est donc la route du frontend.
+
+## Cartes et profils
+
+- **Mes cartes** (`/espace/cartes`) : filtre par statut, actions limitées aux transitions autorisées par le backend (`features/cards/card-actions.ts`), confirmation avant suspension et archivage.
+- **Création** (`/espace/cartes/nouvelle`) : profil existant ou nouveau, présentation, alias vérifié en direct ; la carte est créée en brouillon puis ouverte dans l'éditeur.
+- **Éditeur** (`/espace/cartes/:id/modifier`) : carte, identité, coordonnées (visibilité par champ), réseaux, portfolio et documents ; aperçu en direct (`CardPreviewContent`, réutilisable par la page publique), garde des modifications non enregistrées.
+- **Profil partagé** : un profil peut alimenter plusieurs cartes ; l'éditeur le signale. La mise à jour d'un profil est un remplacement complet : les réseaux non gérés par l'éditeur (GitHub, Behance…) sont conservés.
+- **Démonstration** : `src/mocks/demo-store.ts` conserve les modifications dans le navigateur (les documents PDF restent disponibles jusqu'au rechargement).

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { resetAuthMock } from '@/features/auth/api/auth-mock';
+import { resetDemoStore } from '@/mocks/demo-store';
 import { tokenStore } from '@/services/api/token-store';
 
 // Les pages sont chargées à la demande : sous charge (tests en parallèle), le premier import d'un
@@ -39,6 +40,7 @@ afterEach(() => {
   // Chaque test repart d'une session anonyme et des comptes de démonstration d'origine.
   tokenStore.clear();
   resetAuthMock();
+  resetDemoStore();
   window.localStorage.clear();
   window.sessionStorage.clear();
 });

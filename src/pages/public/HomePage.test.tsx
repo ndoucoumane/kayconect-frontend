@@ -8,6 +8,11 @@ async function renderHome() {
   await screen.findByRole('heading', { level: 1 });
 }
 
+// Précompile la page (chargée à la demande) : le test mesure l'affichage, pas la compilation à la volée.
+beforeAll(async () => {
+  await import('@/pages/public/HomePage');
+}, 30_000);
+
 describe('HomePage', () => {
   it('présente toutes les sections du site vitrine', async () => {
     await renderHome();

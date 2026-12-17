@@ -49,10 +49,10 @@ export function EmptyState(props: Omit<StatePanelProps, 'tone'>) {
 }
 
 type ErrorStateProps = {
-  title?: string;
-  description?: ReactNode;
-  onRetry?: () => void;
-  className?: string;
+  title?: string | undefined;
+  description?: ReactNode | undefined;
+  onRetry?: (() => void) | undefined;
+  className?: string | undefined;
 };
 
 /** État d'erreur de chargement, avec possibilité de réessayer. */

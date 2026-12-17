@@ -140,23 +140,6 @@ const authRoutes: RouteObject[] = [
 /** Sections de l'espace connecté livrées dans les lots suivants. */
 const plannedAppPages: { path: string; title: string; description: string }[] = [
   {
-    path: 'cartes',
-    title: 'Mes cartes',
-    description:
-      'Consultez, modifiez, partagez et gérez le statut de toutes vos cartes depuis cette page.',
-  },
-  {
-    path: 'cartes/nouvelle',
-    title: 'Créer une carte',
-    description:
-      'L’assistant de création de carte, avec prévisualisation en direct, arrive très prochainement.',
-  },
-  {
-    path: 'cartes/:cardId/modifier',
-    title: 'Modifier ma carte',
-    description: 'L’éditeur de profil professionnel et de carte arrive très prochainement.',
-  },
-  {
     path: 'cartes/:cardId/qr-code',
     title: 'QR Code de ma carte',
     description:
@@ -200,6 +183,24 @@ const appSpaceRoutes: RouteObject[] = [
         index: true,
         lazy: async () => ({
           Component: (await import('@/pages/app/DashboardPage')).DashboardPage,
+        }),
+      },
+      {
+        path: 'cartes',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/cards/CardsListPage')).CardsListPage,
+        }),
+      },
+      {
+        path: 'cartes/nouvelle',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/cards/CreateCardPage')).CreateCardPage,
+        }),
+      },
+      {
+        path: 'cartes/:cardId/modifier',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/cards/CardEditorPage')).CardEditorPage,
         }),
       },
       ...plannedAppPages.map(({ path, title, description }) => ({

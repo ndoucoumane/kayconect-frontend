@@ -29,7 +29,7 @@ export function SegmentedControl<T extends string>({
   return (
     <fieldset
       className={cn(
-        'inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-canvas p-1',
+        'inline-flex max-w-full min-w-0 gap-1 overflow-x-auto rounded-xl border border-border bg-canvas p-1',
         className,
       )}
     >
