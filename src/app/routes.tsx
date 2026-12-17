@@ -32,6 +32,17 @@ const plannedPages: { path: string; title: string; description: string }[] = [
       'La présentation complète de l’offre dédiée aux entreprises et aux organisations arrive prochainement.',
   },
   {
+    path: routes.publicCardUnavailable,
+    title: 'Carte indisponible',
+    description:
+      'Cette carte n’est pas ou plus accessible. Elle a peut-être été suspendue ou archivée par son propriétaire.',
+  },
+  {
+    path: routes.publicCardPattern,
+    title: 'Carte de visite',
+    description: 'L’affichage des cartes publiques KayConect arrive très prochainement.',
+  },
+  {
     path: routes.help,
     title: 'Centre d’aide',
     description:
@@ -126,20 +137,79 @@ const authRoutes: RouteObject[] = [
   { path: backendEmailPaths.resetPassword, loader: forwardTo(routes.resetPassword) },
 ];
 
-/** Espace connecté. */
+/** Sections de l'espace connecté livrées dans les lots suivants. */
+const plannedAppPages: { path: string; title: string; description: string }[] = [
+  {
+    path: 'cartes',
+    title: 'Mes cartes',
+    description:
+      'Consultez, modifiez, partagez et gérez le statut de toutes vos cartes depuis cette page.',
+  },
+  {
+    path: 'cartes/nouvelle',
+    title: 'Créer une carte',
+    description:
+      'L’assistant de création de carte, avec prévisualisation en direct, arrive très prochainement.',
+  },
+  {
+    path: 'cartes/:cardId/modifier',
+    title: 'Modifier ma carte',
+    description: 'L’éditeur de profil professionnel et de carte arrive très prochainement.',
+  },
+  {
+    path: 'cartes/:cardId/qr-code',
+    title: 'QR Code de ma carte',
+    description:
+      'Téléchargez le QR Code de votre carte en PNG ou en SVG et copiez son lien permanent.',
+  },
+  {
+    path: 'contacts',
+    title: 'Contacts',
+    description:
+      'Retrouvez les professionnels rencontrés grâce à votre carte, avec recherche, tags et notes.',
+  },
+  {
+    path: 'statistiques',
+    title: 'Statistiques',
+    description:
+      'L’analyse détaillée des visites, scans et interactions de chacune de vos cartes arrive bientôt.',
+  },
+  {
+    path: 'parametres',
+    title: 'Paramètres',
+    description: 'Gérez vos informations de compte, votre mot de passe et vos sessions ouvertes.',
+  },
+];
+
+/** Espace connecté (réservé aux utilisateurs authentifiés). */
 const appSpaceRoutes: RouteObject[] = [
   {
     path: routes.app,
     lazy: async () => {
-      const { AppHomePage } = await import('@/pages/app/AppHomePage');
+      const { AppLayout } = await import('@/layouts/app/AppLayout');
       return {
         element: (
           <RequireAuth>
-            <AppHomePage />
+            <AppLayout />
           </RequireAuth>
         ),
       };
     },
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('@/pages/app/DashboardPage')).DashboardPage,
+        }),
+      },
+      ...plannedAppPages.map(({ path, title, description }) => ({
+        path,
+        lazy: async () => {
+          const { AppComingSoonPage } = await import('@/pages/app/AppComingSoonPage');
+          return { element: <AppComingSoonPage title={title} description={description} /> };
+        },
+      })),
+    ],
   },
 ];
 

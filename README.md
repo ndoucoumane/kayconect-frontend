@@ -95,3 +95,10 @@ src/
 - **Requêtes** : le client Axios ajoute le jeton, renouvelle la session sur une réponse 401 puis rejoue la requête une seule fois.
 - **Liens des emails** : le backend envoie `/verify-email`, `/reset-password` et `/login` ; ces chemins redirigent vers `/verifier-email`, `/reinitialiser-mot-de-passe` et `/connexion` en conservant `?token=…`.
 - **Routes** : `/connexion`, `/inscription`, `/mot-de-passe-oublie`, `/reinitialiser-mot-de-passe`, `/verifier-email`, et `/espace` (réservée aux utilisateurs connectés).
+
+## Espace connecté
+
+- **Gabarit** : `src/layouts/app/` — barre latérale (tiroir `<dialog>` sur mobile), barre supérieure avec menu du compte.
+- **Vue d'ensemble** (`/espace`) : carte principale, indicateurs des 30 derniers jours comparés aux 30 précédents (visites, scans, contacts enregistrés = téléchargements vCard, clics), actions rapides, sources des scans, résumé des cartes.
+- **Données** : services `cards`, `profiles` et `analytics` (implémentation API + démonstration), requêtes TanStack Query dans `features/*/queries.ts`. Les statistiques de démonstration sont générées de façon déterministe (`src/mocks/demo-data.ts`) et signalées par le badge « Données de démonstration ».
+- **Page publique d'une carte** : le backend redirige `/p/{publicId}` vers `/cards/{publicId}` (et `/cards/unavailable`) — c'est donc la route du frontend.

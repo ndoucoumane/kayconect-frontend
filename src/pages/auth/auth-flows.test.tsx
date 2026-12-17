@@ -52,7 +52,8 @@ describe('Espace connecté', () => {
   it('déconnecte et revient à l’accueil', async () => {
     const { router } = renderRoute('/connexion');
     await fillLogin(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password);
-    await userEvent.click(await screen.findByRole('button', { name: 'Se déconnecter' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Menu du compte' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Se déconnecter' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect(window.localStorage.getItem('kayconect.refreshToken')).toBeNull();
   });

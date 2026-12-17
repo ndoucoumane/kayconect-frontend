@@ -17,6 +17,14 @@ export const endpoints = {
   users: {
     me: '/users/me',
   },
+  cards: {
+    list: '/cards',
+    detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}`,
+    analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
+  },
+  profiles: {
+    detail: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}`,
+  },
   public: {
     plans: '/public/plans',
   },
