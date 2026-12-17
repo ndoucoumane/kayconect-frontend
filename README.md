@@ -79,3 +79,10 @@ src/
 - **Styles** : Tailwind uniquement, combinaison de classes via `cn()`. Les valeurs de design (couleurs, typographie, rayons) passent par les tokens définis dans `src/styles/index.css`.
 - **Pages** : chargées à la demande (`lazy`) dans `src/app/routes.tsx`.
 - **Accessibilité** : HTML sémantique, navigation clavier, `prefers-reduced-motion` respecté globalement.
+
+## Design System
+
+- **Tokens** : `src/styles/index.css` (`@theme` Tailwind). La palette (`brand-*`, `night`, `ink`, `steel-*`) est fixe ; les composants utilisent les rôles sémantiques (`fg`, `fg-muted`, `accent`, `border`, `canvas`), redéfinis automatiquement dans une zone `surface-night` (sections bleu nuit).
+- **Typographie** : Manrope, hébergée localement (`@fontsource-variable/manrope`). Échelle : `text-display`, `text-title-xl|lg|md|sm`, `text-body-lg`, `text-body`, `text-eyebrow`. Toute nouvelle taille doit aussi être déclarée dans `src/lib/cn.ts` (tailwind-merge).
+- **Composants de base** : `src/components/ui/` ; composants transverses (logo, header, footer, apparition progressive) : `src/components/shared/`.
+- **Vitrine** : `http://localhost:3000/design-system`, en développement uniquement (exclue du build de production).

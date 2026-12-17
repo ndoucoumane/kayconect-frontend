@@ -1,28 +1,175 @@
 @import 'tailwindcss';
 
-/*
- * Les design tokens KayConect (couleurs, typographie, espacements, rayons)
- * seront définis ici via @theme au Lot 1 — Design System.
- */
+/* ==========================================================================
+ * KayConect — Design tokens
+ *
+ * Deux niveaux :
+ *  1. Palette (valeurs fixes) : brand-*, night, ink, steel-*, statuts.
+ *  2. Rôles sémantiques (fg, accent, border, canvas) : ce sont eux que les
+ *     composants utilisent. Ils sont redéfinis localement par `surface-night`,
+ *     ce qui permet aux mêmes composants de s'afficher sur fond bleu nuit.
+ * ========================================================================== */
+
+@theme {
+  /* Typographie */
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Palette — bleu KayConect */
+  --color-brand-50: #eef1fd;
+  --color-brand-100: #dde3fb;
+  --color-brand-200: #bac7f6;
+  --color-brand-300: #93a6f2;
+  --color-brand-400: #5f7ae9;
+  --color-brand-500: #3a5ae2;
+  --color-brand-600: #2445d8;
+  --color-brand-700: #1c36ad;
+  --color-brand-800: #14265f;
+  --color-brand-900: #0e1a45;
+
+  /* Palette — neutres */
+  --color-night: #101a3b;
+  --color-night-soft: #182450;
+  --color-ink: #101114;
+  --color-ink-hover: #2a2d35;
+  --color-steel-600: #626875;
+  --color-steel-400: #9299a5;
+  --color-mist: #f7f8fc;
+  --color-line: #e7e9ef;
+  --color-line-strong: #d3d7e0;
+
+  /* Palette — statuts */
+  --color-success-50: #e9f6ef;
+  --color-success-600: #14794c;
+  --color-success-700: #0f5f3b;
+  --color-warning-50: #fdf5e4;
+  --color-warning-600: #9a6200;
+  --color-warning-700: #7a4d00;
+  --color-danger-50: #fdeded;
+  --color-danger-600: #c4282f;
+  --color-danger-700: #a01f25;
+
+  /* Rôles sémantiques (surchargés par surface-night) */
+  --color-canvas: #ffffff;
+  --color-canvas-muted: var(--color-mist);
+  --color-fg: var(--color-ink);
+  --color-fg-muted: var(--color-steel-600);
+  --color-fg-subtle: var(--color-steel-400);
+  --color-accent: var(--color-brand-600);
+  --color-border: var(--color-line);
+
+  /* Échelle typographique — titres éditoriaux, fluides entre 375 px et 1440 px */
+  --text-display: clamp(2.625rem, 1.6rem + 4.4vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 800;
+
+  --text-title-xl: clamp(2.125rem, 1.5rem + 2.7vw, 3.75rem);
+  --text-title-xl--line-height: 1.06;
+  --text-title-xl--letter-spacing: -0.04em;
+  --text-title-xl--font-weight: 800;
+
+  --text-title-lg: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+  --text-title-lg--line-height: 1.12;
+  --text-title-lg--letter-spacing: -0.03em;
+  --text-title-lg--font-weight: 750;
+
+  --text-title-md: 1.375rem;
+  --text-title-md--line-height: 1.25;
+  --text-title-md--letter-spacing: -0.02em;
+  --text-title-md--font-weight: 700;
+
+  --text-title-sm: 1.0625rem;
+  --text-title-sm--line-height: 1.35;
+  --text-title-sm--letter-spacing: -0.012em;
+  --text-title-sm--font-weight: 700;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.22em;
+  --text-eyebrow--font-weight: 700;
+
+  /* Ombres — volontairement rares et légères */
+  --shadow-float: 0 1px 2px rgb(16 26 59 / 0.04), 0 16px 40px -16px rgb(16 26 59 / 0.18);
+  --shadow-dialog: 0 24px 64px -24px rgb(16 26 59 / 0.35);
+
+  /* Mouvement */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.7s var(--ease-out-soft) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Zone bleu nuit : inverse les rôles sémantiques pour tous les descendants. */
+@utility surface-night {
+  background-color: var(--color-night);
+  color: #ffffff;
+  --color-canvas: var(--color-night);
+  --color-canvas-muted: var(--color-night-soft);
+  --color-fg: #ffffff;
+  --color-fg-muted: #b6bed6;
+  --color-fg-subtle: #8f98b5;
+  --color-accent: var(--color-brand-300);
+  --color-border: rgb(255 255 255 / 0.12);
+}
+
+/* Anneau de focus clavier commun à tous les éléments interactifs. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    /* Les ancres ne passent pas sous le header sticky. */
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-white text-neutral-900 antialiased;
+    @apply bg-canvas font-sans text-body text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  ::selection {
+    background-color: var(--color-brand-100);
+    color: var(--color-brand-900);
+  }
+
+  /* Empêche le défilement de la page derrière une modale native ouverte. */
+  :root:has(dialog[open][data-scroll-lock]) {
+    overflow: hidden;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
