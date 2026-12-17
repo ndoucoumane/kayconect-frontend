@@ -12,10 +12,11 @@ export function Accent({ className, ...props }: HTMLAttributes<HTMLSpanElement>)
 }
 
 type HeadingLevel = 'h1' | 'h2' | 'h3';
-type HeadingSize = 'display' | 'xl' | 'lg' | 'md' | 'sm';
+type HeadingSize = 'display' | 'hero' | 'xl' | 'lg' | 'md' | 'sm';
 
 const headingSizes: Record<HeadingSize, string> = {
   display: 'text-display',
+  hero: 'text-hero',
   xl: 'text-title-xl',
   lg: 'text-title-lg',
   md: 'text-title-md',

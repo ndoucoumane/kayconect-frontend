@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { LogoMark } from '@/components/shared/Logo';
+import { QrGlyph } from '@/components/shared/QrGlyph';
 import { cn } from '@/lib/cn';
 
 /** Bloc de démonstration : titre, note d'usage, contenu. */
@@ -56,26 +57,6 @@ export function Swatch({
   );
 }
 
-/** Motif décoratif évoquant un QR Code (illustration uniquement, non scannable). */
-function QrPattern({ className }: { className?: string }) {
-  const cells = Array.from({ length: 49 }, (_, index) => {
-    const row = Math.floor(index / 7);
-    const col = index % 7;
-    const finder = (row < 2 && col < 2) || (row < 2 && col > 4) || (row > 4 && col < 2);
-    return finder || (row * 3 + col * 5 + row * col) % 4 === 0;
-  });
-  return (
-    <div aria-hidden="true" className={cn('grid grid-cols-7 gap-px', className)}>
-      {cells.map((on, index) => (
-        <span
-          key={index}
-          className={cn('aspect-square rounded-[1px]', on ? 'bg-ink' : 'bg-transparent')}
-        />
-      ))}
-    </div>
-  );
-}
-
 /** Illustration de carte de visite numérique, utilisée comme visuel de démonstration. */
 export function BusinessCardIllustration({ tone = 'light' }: { tone?: 'light' | 'night' }) {
   return (
@@ -89,7 +70,7 @@ export function BusinessCardIllustration({ tone = 'light' }: { tone?: 'light' | 
       <div className="flex w-[62%] max-w-64 -rotate-6 flex-col gap-3 rounded-xl bg-white p-4 shadow-float transition-transform duration-500 group-hover/card:-rotate-3">
         <div className="flex items-center justify-between">
           <LogoMark className="size-6" />
-          <QrPattern className="size-9" />
+          <QrGlyph className="size-9" />
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="h-2 w-2/3 rounded-full bg-ink" />
