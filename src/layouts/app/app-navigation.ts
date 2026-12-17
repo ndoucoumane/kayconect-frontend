@@ -1,5 +1,6 @@
 import {
   ChartColumn,
+  Gem,
   IdCard,
   LayoutDashboard,
   Settings,
@@ -18,5 +19,6 @@ export const appNavigation: AppNavItem[] = [
   { label: 'Créer une carte', to: routes.appNewCard, icon: SquarePlus },
   { label: 'Contacts', to: routes.appContacts, icon: Users },
   { label: 'Statistiques', to: routes.appStatistics, icon: ChartColumn },
+  { label: 'Abonnement', to: routes.appSubscription, icon: Gem },
   { label: 'Paramètres', to: routes.appSettings, icon: Settings },
 ];

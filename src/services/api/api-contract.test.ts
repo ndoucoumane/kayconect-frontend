@@ -13,6 +13,7 @@ import { profilesApi } from '@/features/profiles/api/profiles-api';
 import { publicCardApi } from '@/features/public-card/api/public-card-api';
 import { pricingApi } from '@/features/pricing/api/pricing-api';
 import { qrApi } from '@/features/qr/api/qr-api';
+import { subscriptionApi } from '@/features/subscription/api/subscription-api';
 import contract from './__contract__/openapi-operations.json';
 import { httpClient } from './http-client';
 
@@ -219,6 +220,17 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
       await contactsApi.export('vcf');
     },
   },
+  subscriptionApi: {
+    get: () => subscriptionApi.get(),
+    startTrial: () => subscriptionApi.startTrial('PRO'),
+    checkout: () => subscriptionApi.checkout('PRO', 'YEARLY'),
+    cancelPayment: () => subscriptionApi.cancelPayment(ID),
+    cancel: () => subscriptionApi.cancel(),
+    resume: () => subscriptionApi.resume(),
+    payments: () => subscriptionApi.payments(),
+    invoices: () => subscriptionApi.invoices(),
+    invoicePdf: () => subscriptionApi.invoicePdf({ id: ID, number: 'KC-2026-000001' }),
+  },
   pricingApi: {
     plans: () => pricingApi.plans(),
     cardProducts: () => pricingApi.cardProducts(),
@@ -244,6 +256,7 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
 const services: Record<string, object> = {
   authApi,
   pricingApi,
+  subscriptionApi,
   cardsApi,
   profilesApi,
   analyticsApi,

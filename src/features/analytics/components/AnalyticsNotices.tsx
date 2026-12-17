@@ -1,6 +1,8 @@
 import { Info } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
 import { ErrorState } from '@/components/ui/StatePanel';
+import { TextLink } from '@/components/ui/TextLink';
+import { routes } from '@/constants/routes';
 import { toApiError } from '@/services/api/api-error';
 import { HISTORY_LIMITED } from '../compare-periods';
 
@@ -10,7 +12,10 @@ export function ComparisonLimitNote({ message }: { message: string | null }) {
   return (
     <p className="flex items-start gap-2 text-sm text-steel-600">
       <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <span>Évolutions non affichées. {message}</span>
+      <span>
+        Évolutions non affichées. {message}{' '}
+        <TextLink to={routes.appSubscription}>Voir les offres</TextLink>
+      </span>
     </p>
   );
 }
@@ -20,7 +25,15 @@ export function AnalyticsError({ error, onRetry }: { error: Error; onRetry: () =
   const apiError = toApiError(error);
   if (apiError.code === HISTORY_LIMITED) {
     return (
-      <Alert tone="info" title="Période non incluse dans votre offre">
+      <Alert
+        tone="info"
+        title="Période non incluse dans votre offre"
+        action={
+          <TextLink to={routes.appSubscription} arrow>
+            Voir les offres
+          </TextLink>
+        }
+      >
         {apiError.message}
       </Alert>
     );

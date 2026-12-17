@@ -207,6 +207,12 @@ const appSpaceRoutes: RouteObject[] = [
         }),
       },
       {
+        path: 'abonnement',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/subscription/SubscriptionPage')).SubscriptionPage,
+        }),
+      },
+      {
         path: 'parametres',
         lazy: async () => ({
           Component: (await import('@/pages/app/settings/SettingsPage')).SettingsPage,

@@ -2,6 +2,7 @@ import type { Card } from '@/types/card';
 import type { ContactDetail } from '@/types/contact';
 import type { DesignOverrides } from '@/types/design';
 import type { QrSettings } from '@/types/qr';
+import type { BillingPeriod, Payment } from '@/types/subscription';
 import type { Profile } from '@/types/profile';
 import { demoContacts } from './demo-contacts';
 import { DEMO_ACCOUNT_ID, demoCards, demoProfiles } from './demo-data';
@@ -20,12 +21,26 @@ export type DemoCardDesign = {
 /** Réglages de rendu du QR Code d'une carte. */
 export type DemoQrCode = QrSettings & { renderVersion: number; regeneratedAt?: string | undefined };
 
+/** Abonnement de démonstration ; absent : offre gratuite. */
+export type DemoSubscription = {
+  planCode: string;
+  trial: boolean;
+  billingPeriod?: BillingPeriod | undefined;
+  periodStart: string;
+  periodEnd: string;
+  cancelAtPeriodEnd: boolean;
+};
+
 type AccountData = {
   cards: Card[];
   profiles: Profile[];
   designs?: Record<string, DemoCardDesign>;
   qrCodes?: Record<string, DemoQrCode>;
   contacts?: ContactDetail[];
+  subscription?: DemoSubscription;
+  /** L'essai gratuit n'est proposé qu'une fois. */
+  trialUsed?: boolean;
+  payments?: Payment[];
 };
 type StoreShape = Record<string, AccountData>;
 

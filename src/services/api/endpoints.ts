@@ -65,6 +65,20 @@ export const endpoints = {
     document: (profileId: string, documentId: string) =>
       `/profiles/${encodeURIComponent(profileId)}/documents/${encodeURIComponent(documentId)}`,
   },
+  subscription: {
+    me: '/subscriptions/me',
+    checkout: '/subscriptions/me/checkout',
+    trial: '/subscriptions/me/trial',
+    payments: '/subscriptions/me/payments',
+    cancelPayment: (paymentId: string) =>
+      `/subscriptions/me/payments/${encodeURIComponent(paymentId)}/cancel`,
+    cancel: '/subscriptions/me/cancel',
+    resume: '/subscriptions/me/resume',
+  },
+  invoices: {
+    list: '/invoices',
+    pdf: (invoiceId: string) => `/invoices/${encodeURIComponent(invoiceId)}/pdf`,
+  },
   public: {
     plans: '/public/plans',
     cardProducts: '/public/card-products',

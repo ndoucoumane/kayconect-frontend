@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
 import { Accent, Eyebrow, Heading, SectionHeading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
+import { useAuth } from '@/features/auth/session/use-auth';
 import { routes } from '@/constants/routes';
 import { FinalCtaSection } from '@/features/marketing/components/FinalCtaSection';
 import { PhysicalCard } from '@/features/marketing/components/PhysicalCard';
@@ -93,7 +94,18 @@ function PlanCard({
   teamTrial?: Plan | undefined;
 }) {
   const highlighted = code === 'PRO';
-  const { audience, pitch, intro, cta, to } = presentation[code];
+  const { status } = useAuth();
+  const { audience, pitch, intro, ...action } = presentation[code];
+  // Connecté : l'offre personnelle se choisit dans l'espace, avec la périodicité affichée.
+  const { cta, to } =
+    status !== 'authenticated' || code === 'BUSINESS'
+      ? action
+      : code === 'FREE'
+        ? { cta: 'Accéder à mon espace', to: routes.app }
+        : {
+            cta: `Choisir ${plan.name}`,
+            to: `${routes.appSubscription}?offre=${plan.code}&periode=${period === 'YEARLY' ? 'annuel' : 'mensuel'}`,
+          };
   const price = displayedPrice(plan, period);
   const features =
     code === 'FREE'

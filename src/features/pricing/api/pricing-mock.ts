@@ -7,7 +7,7 @@ import type { PricingService } from './pricing-service';
  * physiques). En production, les prix viennent de GET /public/plans et se modifient dans
  * l'administration, sans redéploiement du frontend.
  */
-const plans: Plan[] = [
+export const demoPlans: Plan[] = [
   {
     code: 'FREE',
     scope: 'PERSONAL',
@@ -148,7 +148,7 @@ const deliveryZones: DeliveryZone[] = [
 export const pricingMock: PricingService = {
   async plans() {
     await demoDelay(200);
-    return structuredClone(plans);
+    return structuredClone(demoPlans);
   },
   async cardProducts() {
     await demoDelay(200);

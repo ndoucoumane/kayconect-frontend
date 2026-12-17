@@ -140,6 +140,15 @@ src/
 - **Statistiques** (`/espace/statistiques`) : par carte ou toutes cartes publiées, sur 7, 30 ou 90 jours (dans l'adresse) ; visites, scans, clics de contact, téléchargements vCard et leur évolution ; courbe visites/scans (palette validée par le script de la compétence de visualisation : `#2445D8` / `#EB6834`) avec infobulle, navigation clavier et vue tableau ; détail des clics, sources des scans, provenance, comparaison des cartes.
 - **Historique limité par l'offre** : l'offre gratuite donne accès aux 30 derniers jours (`ANALYTICS_HISTORY_LIMITED`). La comparaison avec la période précédente disparaît alors (message du backend affiché sous les indicateurs) et une période de 90 jours affiche une explication plutôt qu'une erreur.
 
+## Abonnement
+
+- **Route** : `/espace/abonnement` (menu « Abonnement »). Depuis la page Tarifs, un utilisateur connecté y arrive avec l'offre et la périodicité choisies (`?offre=PRO&periode=annuel`).
+- **Offre actuelle** (`GET /subscriptions/me`) : statut (gratuit, essai, active, résiliée, échéance dépassée), échéance, consommation des cartes et profils, modèles premium, historique des statistiques.
+- **Essai** (`POST /subscriptions/me/trial`) : proposé une seule fois, avant tout abonnement. **Commande** (`POST /subscriptions/me/checkout`) : le backend renvoie une référence `KC-…` et des consignes de règlement (virement ou mobile money) ; l'offre est activée quand l'administration confirme le paiement, puis la facture est émise. Une nouvelle commande remplace celle en attente.
+- **Résiliation** à l'échéance et reprise ; **historique** des commandes ; **factures et avoirs** en PDF (`GET /invoices/{id}/pdf`).
+- **Statistiques** : la limite d'historique de l'offre est lue ici ; une période hors offre n'est plus demandée au backend (plus de 422), et les messages proposent « Voir les offres ».
+- **Démonstration** : compte en offre Gratuit ; l'essai fonctionne, une commande reste en attente (aucune confirmation de paiement possible sans l'administration).
+
 ## Paramètres
 
 - **Route** : `/espace/parametres`.

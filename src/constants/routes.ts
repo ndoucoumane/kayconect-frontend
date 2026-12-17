@@ -18,6 +18,7 @@ export const routes = {
   appContacts: '/espace/contacts',
   appStatistics: '/espace/statistiques',
   appSettings: '/espace/parametres',
+  appSubscription: '/espace/abonnement',
   /** Page publique d'une carte : cible de la redirection du backend (/p/{publicId} → /cards/{publicId}). */
   publicCardPattern: '/cards/:publicId',
   publicCardUnavailable: '/cards/unavailable',
