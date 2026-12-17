@@ -1,0 +1,54 @@
+# Contrôles du frontend à chaque push et pull request : format, types, lint, tests, builds.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valeurs publiques de build ; aucune variable VITE_* ne doit contenir de secret.
+      VITE_API_BASE_URL: https://api.example.invalid/api/v1
+      VITE_PUBLIC_APP_URL: https://app.example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:coverage
+      - name: Build (démonstration)
+        run: npm run build
+        env:
+          VITE_DATA_SOURCE: mock
+      - name: Build (API réelle)
+        run: npm run build
+        env:
+          VITE_DATA_SOURCE: api
+      - name: Aucune donnée de démonstration dans le build API
+        run: |
+          if grep -rlE "demo@kayconect|Teranga-Connexion" dist/assets; then
+            echo "Le build API contient des identifiants de démonstration." >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: couverture
+          path: coverage/
+          retention-days: 7

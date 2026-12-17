@@ -15,7 +15,7 @@ import {
   type ContactFormInput,
   type ContactFormValues,
 } from '@/schemas/contact';
-import type { ContactDetail, ContactInput } from '@/types/contact';
+import type { Contact, ContactDetail, ContactInput } from '@/types/contact';
 import { categoryLabels, leadStatusMeta } from '../contact-labels';
 import { contactTagsQuery, useSaveContact } from '../queries';
 import { TagInput } from './TagInput';
@@ -67,7 +67,7 @@ type ContactFormDialogProps = {
   onClose: () => void;
   /** Contact à modifier ; absent : création. */
   detail?: ContactDetail | undefined;
-  onSaved: (detail: ContactDetail) => void;
+  onSaved: (contact: Contact) => void;
 };
 
 /** Ajout ou modification d'un contact. */

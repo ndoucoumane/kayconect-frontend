@@ -15,6 +15,26 @@ export type Account = {
   updatedAt: string;
 };
 
+/** Informations personnelles modifiables (PUT /users/me, remplacement complet ; l'email ne change pas ici). */
+export type AccountUpdateInput = {
+  firstName: string;
+  lastName: string;
+  phone?: string | undefined;
+  locale: string;
+};
+
+/** Appareil connecté (GET /users/me/sessions), le plus récemment utilisé en premier. */
+export type AccountSession = {
+  id: string;
+  userAgent?: string | undefined;
+  ipAddress?: string | undefined;
+  createdAt: string;
+  lastUsedAt?: string | undefined;
+  expiresAt: string;
+  /** Session de cet appareil. */
+  current: boolean;
+};
+
 /** Réponse des endpoints /auth/login et /auth/refresh. */
 export type AuthTokens = {
   accessToken: string;

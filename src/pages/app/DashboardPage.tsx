@@ -8,6 +8,10 @@ import { Accent, Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
 import { routes } from '@/constants/routes';
 import { relativeChange } from '@/features/analytics/aggregate';
+import {
+  AnalyticsError,
+  ComparisonLimitNote,
+} from '@/features/analytics/components/AnalyticsNotices';
 import { isDemoMode } from '@/features/auth/api';
 import { ResendVerification } from '@/features/auth/components/ResendVerification';
 import { useAuth } from '@/features/auth/session/use-auth';
@@ -66,11 +70,8 @@ function ActivitySection({ analytics, hasPublishedCards }: ActivitySectionProps)
           title="Pas encore de statistiques"
           description="Publiez votre carte : ses visites, scans et contacts enregistrés apparaîtront ici."
         />
-      ) : analytics.isError ? (
-        <ErrorState
-          title="Les statistiques n’ont pas pu être chargées"
-          onRetry={analytics.refetch}
-        />
+      ) : analytics.error ? (
+        <AnalyticsError error={analytics.error} onRetry={analytics.refetch} />
       ) : analytics.isPending ? (
         <div aria-busy="true" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {indicators.map((item) => (
@@ -84,10 +85,10 @@ function ActivitySection({ analytics, hasPublishedCards }: ActivitySectionProps)
               <StatTile
                 label={label}
                 value={analytics.current.totals[key]}
-                change={relativeChange(
-                  analytics.current.totals[key],
-                  analytics.previous.totals[key],
-                )}
+                change={
+                  analytics.previous &&
+                  relativeChange(analytics.current.totals[key], analytics.previous.totals[key])
+                }
                 periodLabel={periodLabel}
                 series={analytics.current.series.map((point) => ({
                   period: point.period,
@@ -98,6 +99,7 @@ function ActivitySection({ analytics, hasPublishedCards }: ActivitySectionProps)
           ))}
         </ul>
       )}
+      {!analytics.error && <ComparisonLimitNote message={analytics.previousLimit} />}
     </section>
   );
 }
@@ -166,7 +168,7 @@ export function DashboardPage() {
           <ActivitySection analytics={analytics} hasPublishedCards={hasPublishedCards} />
           <QuickActions card={featured} />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {hasPublishedCards && !analytics.isPending && !analytics.isError && (
+            {hasPublishedCards && !analytics.isPending && !analytics.error && (
               <ScanSources totals={analytics.current.totals} />
             )}
             <CardsOverview cards={cards} />

@@ -47,6 +47,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
+      variant="showcase"
       title="Bon retour parmi nous"
       description="Connectez-vous pour gérer vos cartes, vos contacts et vos statistiques."
       footer={

@@ -33,6 +33,13 @@ describe('toApiError', () => {
     expect(error.message).toMatch(/Impossible de joindre le serveur/);
   });
 
+  it('fournit un message adapté au statut quand le serveur ne détaille pas l’erreur', () => {
+    expect(toApiError(axiosErrorWith(403, '')).message).toMatch(/pas l’autorisation/);
+    expect(toApiError(axiosErrorWith(429, null)).message).toMatch(/Trop de tentatives/);
+    expect(toApiError(axiosErrorWith(503, '<html>')).message).toMatch(/momentanément indisponible/);
+    expect(toApiError(new AxiosError('timeout', 'ECONNABORTED')).message).toMatch(/trop de temps/);
+  });
+
   it('produit un message générique pour une erreur inconnue', () => {
     expect(toApiError(new Error('boom')).message).toMatch(/erreur inattendue/);
   });

@@ -37,6 +37,18 @@ describe('contacts (démonstration)', () => {
     ).rejects.toMatchObject({ code: 'TOO_MANY_TAGS' });
   });
 
+  it('normalise les tags comme le backend (minuscules, espaces réduits)', async () => {
+    const created = await contactsMock.create({
+      ...minimal,
+      company: 'Bâtir Sénégal',
+      phone: '+221770000001',
+      tags: ['  Salon   BTP ', 'salon btp'],
+    });
+    expect(created.tags).toEqual(['salon btp']);
+    const page = await contactsMock.list({ tag: 'Salon BTP' });
+    expect(page.content.map((contact) => contact.id)).toContain(created.id);
+  });
+
   it('enregistre un consentement déclaré puis efface le contact', async () => {
     const created = await contactsMock.create({
       company: 'Exemple SA',
@@ -44,18 +56,20 @@ describe('contacts (démonstration)', () => {
       consentDeclared: true,
       marketingConsent: true,
     });
-    expect(created.contact).toMatchObject({
+    // Comme le backend (ContactResponse) : le contact seul, sans notes ni activité.
+    expect(created).not.toHaveProperty('notes');
+    expect(created).toMatchObject({
       source: 'MANUAL',
       category: 'PROSPECT',
       leadStatus: 'NEW',
     });
-    expect(created.contact.consent).toMatchObject({
+    expect(created.consent).toMatchObject({
       given: true,
       origin: 'DECLARED',
       marketing: true,
     });
-    await contactsMock.erase(created.contact.id);
-    await expect(contactsMock.get(created.contact.id)).rejects.toMatchObject({ status: 404 });
+    await contactsMock.erase(created.id);
+    await expect(contactsMock.get(created.id)).rejects.toMatchObject({ status: 404 });
   });
 
   it('exporte un CSV lisible par les tableurs et protégé contre les formules', async () => {

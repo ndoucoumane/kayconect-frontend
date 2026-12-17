@@ -180,7 +180,7 @@ export const profilesMock: ProfilesService = {
       ...link,
       visibility: link.visibility ?? 'PUBLIC',
     }));
-    return touch(profile);
+    return touch(profile).socialLinks;
   },
 
   async addLink(profileId, input) {

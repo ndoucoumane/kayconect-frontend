@@ -1,12 +1,13 @@
 import { Alert } from '@/components/ui/Alert';
+import { USE_API } from '@/config/env';
 import { DEMO_ACCOUNT, DEMO_EMAIL_TOKEN } from '@/mocks/demo-accounts';
-import { isDemoMode } from '../api';
 
 type DemoModeNoticeProps = { variant: 'login' | 'email' | 'token' };
 
 /** Signale le mode démonstration : aucune donnée n'est envoyée au serveur, aucun email n'est expédié. */
 export function DemoModeNotice({ variant }: DemoModeNoticeProps) {
-  if (!isDemoMode) return null;
+  // Constante de compilation : dans un build « api », les identifiants de démonstration sont retirés.
+  if (USE_API) return null;
   return (
     <Alert tone="warning" title="Mode démonstration" className="mb-6">
       {variant === 'login' && (

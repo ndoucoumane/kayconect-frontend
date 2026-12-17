@@ -20,12 +20,6 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 /** Destinations déjà référencées par la navigation, livrées dans les lots suivants. */
 const plannedPages: { path: string; title: string; description: string }[] = [
   {
-    path: routes.pricing,
-    title: 'Tarifs',
-    description:
-      'Le détail des formules KayConect, pour les professionnels comme pour les entreprises, sera bientôt publié ici.',
-  },
-  {
     path: routes.business,
     title: 'KayConect Business',
     description:
@@ -127,14 +121,6 @@ const authRoutes: RouteObject[] = [
 ];
 
 /** Sections de l'espace connecté livrées dans les lots suivants. */
-const plannedAppPages: { path: string; title: string; description: string }[] = [
-  {
-    path: 'parametres',
-    title: 'Paramètres',
-    description: 'Gérez vos informations de compte, votre mot de passe et vos sessions ouvertes.',
-  },
-];
-
 /** Page publique d'une carte (cible de la redirection du backend /p/{publicId}), sans gabarit du site. */
 const publicCardRoutes: RouteObject[] = [
   {
@@ -220,13 +206,12 @@ const appSpaceRoutes: RouteObject[] = [
           Component: (await import('@/pages/app/cards/CardEditorPage')).CardEditorPage,
         }),
       },
-      ...plannedAppPages.map(({ path, title, description }) => ({
-        path,
-        lazy: async () => {
-          const { AppComingSoonPage } = await import('@/pages/app/AppComingSoonPage');
-          return { element: <AppComingSoonPage title={title} description={description} /> };
-        },
-      })),
+      {
+        path: 'parametres',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/settings/SettingsPage')).SettingsPage,
+        }),
+      },
     ],
   },
 ];
@@ -244,6 +229,12 @@ export const appRoutes: RouteObject[] = [
           {
             index: true,
             lazy: async () => ({ Component: (await import('@/pages/public/HomePage')).HomePage }),
+          },
+          {
+            path: routes.pricing,
+            lazy: async () => ({
+              Component: (await import('@/pages/public/PricingPage')).PricingPage,
+            }),
           },
           ...plannedPages.map(({ path, title, description }) => ({
             path,

@@ -1,6 +1,6 @@
 import { endpoints } from '@/services/api/endpoints';
 import { httpClient } from '@/services/api/http-client';
-import type { Account, AuthTokens, MessageResponse } from '@/types/auth';
+import type { Account, AccountSession, AuthTokens, MessageResponse } from '@/types/auth';
 import type { AuthService } from './auth-service';
 
 /** Implémentation REST : backend KayConect (Spring Boot). */
@@ -61,5 +61,23 @@ export const authApi: AuthService = {
   async getCurrentAccount() {
     const { data } = await httpClient.get<Account>(endpoints.users.me);
     return data;
+  },
+
+  async updateAccount(input) {
+    const { data } = await httpClient.put<Account>(endpoints.users.me, input);
+    return data;
+  },
+
+  async changePassword(currentPassword, newPassword) {
+    await httpClient.put(endpoints.users.password, { currentPassword, newPassword });
+  },
+
+  async listSessions() {
+    const { data } = await httpClient.get<AccountSession[]>(endpoints.users.sessions);
+    return data;
+  },
+
+  async revokeSession(sessionId) {
+    await httpClient.delete(endpoints.users.session(sessionId));
   },
 };

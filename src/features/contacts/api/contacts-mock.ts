@@ -37,14 +37,17 @@ function validate(input: ContactInput) {
   }
   if (!input.email && !input.phone)
     throw rule('CONTACT_UNREACHABLE', 'Un email ou un téléphone est requis.');
-  const tags = input.tags ?? [];
+  const tags = (input.tags ?? []).map(normalizeTag);
   if (tags.length > MAX_CONTACT_TAGS) {
     throw rule('TOO_MANY_TAGS', `Un contact peut avoir au plus ${MAX_CONTACT_TAGS} tags.`);
   }
-  if (tags.some((tag) => tag.trim().length === 0 || tag.length > MAX_TAG_LENGTH)) {
+  if (tags.some((tag) => tag.length === 0 || tag.length > MAX_TAG_LENGTH)) {
     throw rule('INVALID_TAG', 'Tag invalide (1 à 40 caractères).');
   }
 }
+
+/** Comme le backend (ContactTag.normalize) : minuscules, espaces superflus retirés. */
+export const normalizeTag = (tag: string) => tag.trim().replace(/\s+/g, ' ').toLowerCase();
 
 function apply(target: ContactDetail, input: ContactInput, keepConsentFromForm: boolean) {
   const now = demoNow();
@@ -57,7 +60,7 @@ function apply(target: ContactDetail, input: ContactInput, keepConsentFromForm: 
     phone: input.phone,
     category: input.category ?? target.contact.category,
     leadStatus: input.leadStatus ?? target.contact.leadStatus,
-    tags: input.tags ? [...new Set(input.tags.map((tag) => tag.trim()))] : target.contact.tags,
+    tags: input.tags ? [...new Set(input.tags.map(normalizeTag))] : target.contact.tags,
   });
   // Un consentement recueilli par le formulaire de la carte ne se remplace pas par une déclaration.
   if (!keepConsentFromForm) {
@@ -94,7 +97,7 @@ export const contactsMock: ContactsService = {
     const filtered = contacts()
       .map((item) => item.contact)
       .filter((contact) => {
-        if (tag && !contact.tags.includes(tag)) return false;
+        if (tag && !contact.tags.includes(normalizeTag(tag))) return false;
         if (category && contact.category !== category) return false;
         if (status && contact.leadStatus !== status) return false;
         if (!query) return true;
@@ -144,7 +147,7 @@ export const contactsMock: ContactsService = {
     apply(created, input, false);
     contacts().push(created);
     saveDemoStore();
-    return structuredClone(created);
+    return structuredClone(created.contact);
   },
 
   async update(contactId, input) {
@@ -153,7 +156,7 @@ export const contactsMock: ContactsService = {
     const target = find(contactId);
     apply(target, input, target.contact.consent.origin === 'FORM');
     saveDemoStore();
-    return structuredClone(target);
+    return structuredClone(target.contact);
   },
 
   async erase(contactId) {

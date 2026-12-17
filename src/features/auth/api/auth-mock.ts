@@ -2,7 +2,7 @@ import { DEMO_ACCOUNT, DEMO_EMAIL_TOKEN } from '@/mocks/demo-accounts';
 import { checkPassword } from '@/lib/password-policy';
 import { ApiError } from '@/services/api/api-error';
 import { tokenStore } from '@/services/api/token-store';
-import type { Account, AuthTokens } from '@/types/auth';
+import type { Account, AccountSession, AuthTokens } from '@/types/auth';
 import type { AuthService } from './auth-service';
 
 /**
@@ -57,20 +57,37 @@ function saveAccounts(accounts: StoredAccount[]) {
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
 
-/** Sessions de démonstration (refresh token → compte), conservées pour survivre au rechargement. */
+/** Session de démonstration : comme le backend, son identifiant survit à la rotation du refresh token. */
+type DemoSession = {
+  accountId: string;
+  id: string;
+  userAgent?: string | undefined;
+  createdAt: string;
+  lastUsedAt: string;
+  expiresAt: string;
+};
+
+/** Sessions de démonstration (refresh token → session), conservées pour survivre au rechargement. */
 const SESSIONS_KEY = 'kayconect.demo.sessions';
 const sessions = {
-  read(): Record<string, string> {
+  read(): Record<string, DemoSession> {
     try {
-      return JSON.parse(window.localStorage.getItem(SESSIONS_KEY) ?? '{}') as Record<
+      const raw = JSON.parse(window.localStorage.getItem(SESSIONS_KEY) ?? '{}') as Record<
         string,
-        string
+        DemoSession | string
       >;
+      // Ancien format (refresh token → identifiant du compte) : converti à la lecture.
+      return Object.fromEntries(
+        Object.entries(raw).map(([token, value]) => [
+          token,
+          typeof value === 'string' ? newSession(value) : value,
+        ]),
+      );
     } catch {
       return {};
     }
   },
-  write(value: Record<string, string>) {
+  write(value: Record<string, DemoSession>) {
     try {
       window.localStorage.setItem(SESSIONS_KEY, JSON.stringify(value));
     } catch {
@@ -80,8 +97,8 @@ const sessions = {
   get(token: string) {
     return this.read()[token];
   },
-  set(token: string, accountId: string) {
-    this.write({ ...this.read(), [token]: accountId });
+  set(token: string, session: DemoSession) {
+    this.write({ ...this.read(), [token]: session });
   },
   delete(token: string) {
     const { [token]: _removed, ...rest } = this.read();
@@ -96,15 +113,29 @@ const sessions = {
   },
 };
 
-function issueTokens(accountId: string): AuthTokens {
-  const refreshToken = `demo-refresh-${crypto.randomUUID()}`;
-  sessions.set(refreshToken, accountId);
+const SESSION_DAYS_MS = 30 * 24 * 3600 * 1000;
+
+function newSession(accountId: string): DemoSession {
+  const now = new Date();
   return {
-    accessToken: `demo-access-${accountId}-${crypto.randomUUID()}`,
+    accountId,
+    id: crypto.randomUUID(),
+    userAgent: typeof navigator === 'undefined' ? undefined : navigator.userAgent,
+    createdAt: now.toISOString(),
+    lastUsedAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + SESSION_DAYS_MS).toISOString(),
+  };
+}
+
+function issueTokens(session: DemoSession): AuthTokens {
+  const refreshToken = `demo-refresh-${crypto.randomUUID()}`;
+  sessions.set(refreshToken, session);
+  return {
+    accessToken: `demo-access-${session.accountId}-${crypto.randomUUID()}`,
     tokenType: 'Bearer',
     expiresIn: 900,
     refreshToken,
-    refreshTokenExpiresAt: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
+    refreshTokenExpiresAt: session.expiresAt,
   };
 }
 
@@ -161,17 +192,17 @@ export const authMock: AuthService = {
         code: 'INVALID_CREDENTIALS',
       });
     }
-    return issueTokens(account.id);
+    return issueTokens(newSession(account.id));
   },
 
   async refresh(refreshToken) {
     await delay();
-    const accountId = sessions.get(refreshToken);
-    if (!accountId) {
+    const session = sessions.get(refreshToken);
+    if (!session) {
       throw new ApiError('Votre session a expiré. Veuillez vous reconnecter.', { status: 401 });
     }
     sessions.delete(refreshToken);
-    return issueTokens(accountId);
+    return issueTokens({ ...session, lastUsedAt: new Date().toISOString() });
   },
 
   async logout(refreshToken) {
@@ -211,13 +242,89 @@ export const authMock: AuthService = {
 
   async getCurrentAccount() {
     await delay();
-    const token = tokenStore.getAccessToken() ?? '';
-    const account = loadAccounts().find((item) => token.startsWith(`demo-access-${item.id}-`));
-    if (!account)
-      throw new ApiError('Votre session a expiré. Veuillez vous reconnecter.', { status: 401 });
+    return toAccount(requireCurrentAccount());
+  },
+
+  async updateAccount(input) {
+    await delay();
+    const account = requireCurrentAccount();
+    Object.assign(account, {
+      firstName: input.firstName,
+      lastName: input.lastName,
+      phone: input.phone,
+      locale: input.locale,
+      updatedAt: new Date().toISOString(),
+    });
+    saveAccounts(loadAccounts());
     return toAccount(account);
   },
+
+  async changePassword(currentPassword, newPassword) {
+    await delay();
+    const account = requireCurrentAccount();
+    if (account.password !== currentPassword) {
+      throw new ApiError('Le mot de passe actuel est incorrect.', {
+        status: 422,
+        code: 'INVALID_CURRENT_PASSWORD',
+      });
+    }
+    if (newPassword === currentPassword) {
+      throw new ApiError('Le nouveau mot de passe doit être différent de l’actuel.', {
+        status: 422,
+        code: 'PASSWORD_UNCHANGED',
+      });
+    }
+    if (checkPassword(newPassword, account.email).some((check) => !check.ok)) {
+      throw new ApiError('Ce mot de passe ne respecte pas la politique de sécurité.', {
+        status: 422,
+        code: 'WEAK_PASSWORD',
+      });
+    }
+    account.password = newPassword;
+    account.updatedAt = new Date().toISOString();
+    saveAccounts(loadAccounts());
+    // Comme le backend : les autres sessions sont déconnectées.
+    const current = tokenStore.getRefreshToken();
+    for (const [token, session] of Object.entries(sessions.read())) {
+      if (session.accountId === account.id && token !== current) sessions.delete(token);
+    }
+  },
+
+  async listSessions() {
+    await delay();
+    const account = requireCurrentAccount();
+    const current = tokenStore.getRefreshToken();
+    return Object.entries(sessions.read())
+      .filter(([, session]) => session.accountId === account.id)
+      .map(([token, session]): AccountSession => ({
+        id: session.id,
+        userAgent: session.userAgent,
+        createdAt: session.createdAt,
+        lastUsedAt: session.lastUsedAt,
+        expiresAt: session.expiresAt,
+        current: token === current,
+      }))
+      .sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? ''));
+  },
+
+  async revokeSession(sessionId) {
+    await delay();
+    const account = requireCurrentAccount();
+    const entry = Object.entries(sessions.read()).find(
+      ([, session]) => session.accountId === account.id && session.id === sessionId,
+    );
+    if (!entry) throw new ApiError('Session introuvable.', { status: 404, code: 'NOT_FOUND' });
+    sessions.delete(entry[0]);
+  },
 };
+
+function requireCurrentAccount(): StoredAccount {
+  const token = tokenStore.getAccessToken() ?? '';
+  const account = loadAccounts().find((item) => token.startsWith(`demo-access-${item.id}-`));
+  if (!account)
+    throw new ApiError('Votre session a expiré. Veuillez vous reconnecter.', { status: 401 });
+  return account;
+}
 
 /** Identifiant du compte de démonstration connecté (null si aucun). */
 export function currentDemoAccountId(): string | null {

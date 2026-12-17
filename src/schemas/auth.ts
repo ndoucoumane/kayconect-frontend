@@ -59,14 +59,17 @@ const phone = z
     message: 'Saisissez le numéro au format international, par exemple +221 77 123 45 67.',
   });
 
+const firstName = z
+  .string()
+  .trim()
+  .min(1, 'Saisissez votre prénom.')
+  .max(100, 'Le prénom est trop long.');
+const lastName = z.string().trim().min(1, 'Saisissez votre nom.').max(100, 'Le nom est trop long.');
+
 export const registerSchema = z
   .object({
-    firstName: z
-      .string()
-      .trim()
-      .min(1, 'Saisissez votre prénom.')
-      .max(100, 'Le prénom est trop long.'),
-    lastName: z.string().trim().min(1, 'Saisissez votre nom.').max(100, 'Le nom est trop long.'),
+    firstName,
+    lastName,
     email,
     phone,
     password: newPassword,
@@ -97,3 +100,38 @@ export const resetPasswordSchema = z
     }
   });
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;
+
+/** Informations personnelles (Paramètres) : l'email ne se modifie pas ici. */
+export const accountSchema = z.object({ firstName, lastName, phone });
+export type AccountFormInput = z.input<typeof accountSchema>;
+export type AccountFormValues = z.output<typeof accountSchema>;
+
+/** Changement de mot de passe connecté : la politique dépend de l'email du compte. */
+export const changePasswordSchema = (accountEmail: string) =>
+  z
+    .object({
+      currentPassword: z
+        .string()
+        .min(1, 'Saisissez votre mot de passe actuel.')
+        .max(PASSWORD_MAX_LENGTH),
+      password: newPassword,
+      confirmPassword: z.string().min(1, 'Confirmez votre nouveau mot de passe.'),
+    })
+    .superRefine((values, ctx) => {
+      refinePassword(values.password, accountEmail, ctx, 'password');
+      if (values.currentPassword && values.password === values.currentPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['password'],
+          message: 'Le nouveau mot de passe doit être différent de l’actuel.',
+        });
+      }
+      if (values.confirmPassword && values.password !== values.confirmPassword) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['confirmPassword'],
+          message: 'Les deux mots de passe ne correspondent pas.',
+        });
+      }
+    });
+export type ChangePasswordFormValues = z.infer<ReturnType<typeof changePasswordSchema>>;

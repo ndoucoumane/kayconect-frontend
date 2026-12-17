@@ -7,6 +7,7 @@ import type {
   ProfileLink,
   ProfileSummary,
   SlugAvailability,
+  SocialLink,
 } from '@/types/profile';
 import type { ProfilesService } from './profiles-service';
 
@@ -52,7 +53,7 @@ export const profilesApi: ProfilesService = {
   },
 
   async setSocialLinks(profileId, socialLinks) {
-    const { data } = await httpClient.put<Profile>(endpoints.profiles.socialLinks(profileId), {
+    const { data } = await httpClient.put<SocialLink[]>(endpoints.profiles.socialLinks(profileId), {
       socialLinks,
     });
     return data;

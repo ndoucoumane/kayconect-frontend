@@ -370,9 +370,9 @@ export function ContactsPage() {
         <ContactFormDialog
           open
           onClose={() => setFormOpen(false)}
-          onSaved={(detail) => {
+          onSaved={(contact) => {
             setFormOpen(false);
-            navigate(detail.contact.id);
+            navigate(contact.id);
           }}
         />
       )}

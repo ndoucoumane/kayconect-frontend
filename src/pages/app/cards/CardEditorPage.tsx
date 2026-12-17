@@ -300,7 +300,9 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
         )}
 
         <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,1fr)_320px]">
-          <form onSubmit={onSubmit} noValidate className="flex min-w-0 flex-col gap-6">
+          {/* Colonne principale. La section « Portfolio et ressources » (enregistrée immédiatement, avec ses
+              propres formulaires) est hors du formulaire de l'éditeur : pas de formulaires imbriqués. */}
+          <div className="flex min-w-0 flex-col gap-6">
             <nav aria-label="Sections du formulaire" className="flex gap-1 overflow-x-auto pb-1">
               {sections.map((section) => (
                 <a
@@ -313,13 +315,20 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
               ))}
             </nav>
             {errors.root?.server && <Alert tone="danger">{errors.root.server.message}</Alert>}
-            <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
-              <legend className="sr-only">Informations de la carte</legend>
-              <CardSection card={card} />
-              <IdentitySection profile={profile} />
-              <ContactSection />
-              <SocialSection />
-            </fieldset>
+            <form
+              id="editeur-carte"
+              onSubmit={onSubmit}
+              noValidate
+              className="flex min-w-0 flex-col"
+            >
+              <fieldset disabled={readOnly} className="flex min-w-0 flex-col gap-6">
+                <legend className="sr-only">Informations de la carte</legend>
+                <CardSection card={card} />
+                <IdentitySection profile={profile} />
+                <ContactSection />
+                <SocialSection />
+              </fieldset>
+            </form>
             <ResourcesSection profile={profile} disabled={readOnly} />
 
             {!readOnly && (
@@ -339,14 +348,20 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
                     >
                       Annuler
                     </Button>
-                    <Button type="submit" size="sm" loading={isSubmitting} disabled={!isDirty}>
+                    <Button
+                      type="submit"
+                      form="editeur-carte"
+                      size="sm"
+                      loading={isSubmitting}
+                      disabled={!isDirty}
+                    >
                       Enregistrer
                     </Button>
                   </div>
                 </div>
               </div>
             )}
-          </form>
+          </div>
 
           <aside aria-label="Aperçu en direct" className="hidden xl:block">
             <div className="sticky top-24 flex flex-col gap-3">

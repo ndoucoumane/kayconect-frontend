@@ -16,6 +16,9 @@ export const endpoints = {
   },
   users: {
     me: '/users/me',
+    password: '/users/me/password',
+    sessions: '/users/me/sessions',
+    session: (sessionId: string) => `/users/me/sessions/${encodeURIComponent(sessionId)}`,
   },
   cards: {
     list: '/cards',
@@ -64,6 +67,8 @@ export const endpoints = {
   },
   public: {
     plans: '/public/plans',
+    cardProducts: '/public/card-products',
+    deliveryZones: '/public/delivery-zones',
     card: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}`,
     events: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}/events`,
     contactRequest: (publicId: string) =>

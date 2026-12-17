@@ -1,3 +1,4 @@
+import { PROBLEM_JSON } from '@/services/api/api-error';
 import { endpoints } from '@/services/api/endpoints';
 import { httpClient } from '@/services/api/http-client';
 import type { Page } from '@/types/common';
@@ -34,15 +35,12 @@ export const contactsApi: ContactsService = {
   },
 
   async create(input) {
-    const { data } = await httpClient.post<ContactDetail>(endpoints.contacts.list, input);
+    const { data } = await httpClient.post<Contact>(endpoints.contacts.list, input);
     return data;
   },
 
   async update(contactId, input) {
-    const { data } = await httpClient.put<ContactDetail>(
-      endpoints.contacts.detail(contactId),
-      input,
-    );
+    const { data } = await httpClient.put<Contact>(endpoints.contacts.detail(contactId), input);
     return data;
   },
 
@@ -90,6 +88,8 @@ export const contactsApi: ContactsService = {
       format === 'csv' ? endpoints.contacts.exportCsv : endpoints.contacts.exportVcf,
       {
         responseType: 'blob',
+        // Le backend ne produit que le fichier : un Accept JSON serait refusé (406).
+        headers: { Accept: `${format === 'csv' ? 'text/csv' : 'text/vcard'}, ${PROBLEM_JSON}` },
       },
     );
     return {
