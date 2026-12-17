@@ -6,7 +6,7 @@ type SwitchProps = {
   onCheckedChange: (checked: boolean) => void;
   label: ReactNode;
   description?: ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   className?: string;
 };
 

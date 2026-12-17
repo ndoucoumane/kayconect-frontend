@@ -42,6 +42,7 @@ export const backendEmailPaths = {
 /** Chemins paramétrés. */
 export const paths = {
   editCard: (cardId: string) => `/espace/cartes/${encodeURIComponent(cardId)}/modifier`,
+  cardDesign: (cardId: string) => `/espace/cartes/${encodeURIComponent(cardId)}/design`,
   cardQrCode: (cardId: string) => `/espace/cartes/${encodeURIComponent(cardId)}/qr-code`,
   publicCard: (publicId: string) => `/cards/${encodeURIComponent(publicId)}`,
 };

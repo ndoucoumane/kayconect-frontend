@@ -14,6 +14,14 @@ async function signIn(
 
 const cardArticle = (name: string) => screen.getByRole('article', { name });
 
+// Précompile les pages (chargées à la demande) : les tests mesurent l'affichage, pas la compilation.
+beforeAll(async () => {
+  await import('@/layouts/app/AppLayout');
+  await import('@/pages/app/cards/CardsListPage');
+  await import('@/pages/app/cards/CreateCardPage');
+  await import('@/pages/app/cards/CardEditorPage');
+}, 30_000);
+
 describe('Mes cartes', () => {
   it('liste les cartes et filtre par statut', async () => {
     await signIn();

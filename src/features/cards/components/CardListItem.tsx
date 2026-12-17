@@ -1,4 +1,12 @@
-import { ExternalLink, MoreHorizontal, PencilLine, QrCode, ShieldAlert, Star } from 'lucide-react';
+import {
+  ExternalLink,
+  MoreHorizontal,
+  Palette,
+  PencilLine,
+  QrCode,
+  ShieldAlert,
+  Star,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -78,6 +86,16 @@ export function CardListItem({ card, profile, onAction, busy }: CardListItemProp
             <ButtonLink to={paths.editCard(card.id)} variant="secondary" size="sm">
               <PencilLine aria-hidden="true" />
               Modifier
+            </ButtonLink>
+          )}
+          {!archived && !card.organizationId && (
+            <ButtonLink
+              to={paths.cardDesign(card.id)}
+              variant="ghost"
+              size="sm"
+              aria-label={`Personnaliser le design de « ${card.label} »`}
+            >
+              <Palette aria-hidden="true" />
             </ButtonLink>
           )}
           {!archived && (

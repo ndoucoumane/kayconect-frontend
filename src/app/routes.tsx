@@ -198,6 +198,12 @@ const appSpaceRoutes: RouteObject[] = [
         }),
       },
       {
+        path: 'cartes/:cardId/design',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/cards/DesignStudioPage')).DesignStudioPage,
+        }),
+      },
+      {
         path: 'cartes/:cardId/modifier',
         lazy: async () => ({
           Component: (await import('@/pages/app/cards/CardEditorPage')).CardEditorPage,
