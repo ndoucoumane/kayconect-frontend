@@ -11,8 +11,16 @@ export const routes = {
   forgotPassword: '/mot-de-passe-oublie',
   resetPassword: '/reinitialiser-mot-de-passe',
   verifyEmail: '/verifier-email',
-  /** Espace utilisateur (tableau de bord livré au Lot 4). */
+  /** Espace utilisateur. */
   app: '/espace',
+  appCards: '/espace/cartes',
+  appNewCard: '/espace/cartes/nouvelle',
+  appContacts: '/espace/contacts',
+  appStatistics: '/espace/statistiques',
+  appSettings: '/espace/parametres',
+  /** Page publique d'une carte : cible de la redirection du backend (/p/{publicId} → /cards/{publicId}). */
+  publicCardPattern: '/cards/:publicId',
+  publicCardUnavailable: '/cards/unavailable',
   help: '/aide',
   contact: '/contact',
   terms: '/conditions-generales',
@@ -30,6 +38,13 @@ export const backendEmailPaths = {
   verifyEmail: '/verify-email',
   resetPassword: '/reset-password',
 } as const;
+
+/** Chemins paramétrés. */
+export const paths = {
+  editCard: (cardId: string) => `/espace/cartes/${encodeURIComponent(cardId)}/modifier`,
+  cardQrCode: (cardId: string) => `/espace/cartes/${encodeURIComponent(cardId)}/qr-code`,
+  publicCard: (publicId: string) => `/cards/${encodeURIComponent(publicId)}`,
+};
 
 /** Ancres des sections de la page d'accueil (Lot 2). */
 export const homeSections = {

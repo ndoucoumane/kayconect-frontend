@@ -1,0 +1,22 @@
+import {
+  ChartColumn,
+  IdCard,
+  LayoutDashboard,
+  Settings,
+  SquarePlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
+import { routes } from '@/constants/routes';
+
+export type AppNavItem = { label: string; to: string; icon: LucideIcon; end?: boolean };
+
+/** Navigation de l'espace connecté (barre latérale). */
+export const appNavigation: AppNavItem[] = [
+  { label: 'Vue d’ensemble', to: routes.app, icon: LayoutDashboard, end: true },
+  { label: 'Mes cartes', to: routes.appCards, icon: IdCard, end: true },
+  { label: 'Créer une carte', to: routes.appNewCard, icon: SquarePlus },
+  { label: 'Contacts', to: routes.appContacts, icon: Users },
+  { label: 'Statistiques', to: routes.appStatistics, icon: ChartColumn },
+  { label: 'Paramètres', to: routes.appSettings, icon: Settings },
+];

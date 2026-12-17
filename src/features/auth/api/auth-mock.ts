@@ -219,6 +219,12 @@ export const authMock: AuthService = {
   },
 };
 
+/** Identifiant du compte de démonstration connecté (null si aucun). */
+export function currentDemoAccountId(): string | null {
+  const token = tokenStore.getAccessToken() ?? '';
+  return loadAccounts().find((item) => token.startsWith(`demo-access-${item.id}-`))?.id ?? null;
+}
+
 /** Réinitialise l'état de démonstration (tests). */
 export function resetAuthMock() {
   memoryAccounts = null;
