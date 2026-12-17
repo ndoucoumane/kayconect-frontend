@@ -1,44 +1,23 @@
-import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import type { CSSProperties, HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-type RevealProps = HTMLAttributes<HTMLDivElement> & {
-  /** Décalage en millisecondes, pour échelonner les éléments d'une grille. */
+type RevealProps = HTMLAttributes<HTMLElement> & {
+  /** Élément rendu : `li` pour animer directement les éléments d'une liste. */
+  as?: 'div' | 'li';
+  /** Décalage en millisecondes (équivalent), pour échelonner les éléments d'une grille. */
   delay?: number;
 };
 
 /**
- * Apparition progressive au premier passage dans le viewport.
- * Sous prefers-reduced-motion, l'animation est neutralisée et le contenu s'affiche immédiatement.
+ * Apparition progressive liée au défilement (CSS `animation-timeline: view()`, voir `.reveal`).
+ * Le contenu reste visible par défaut : sans prise en charge du navigateur, avec
+ * prefers-reduced-motion, ou après un saut d'ancre, il s'affiche simplement à son état final.
  */
-export function Reveal({ delay = 0, className, style, ...props }: RevealProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -10% 0px' },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
+export function Reveal({ as: Tag = 'div', delay = 0, className, style, ...props }: RevealProps) {
+  const revealStyle = delay
+    ? ({ '--reveal-shift': `${Math.round(delay / 20)}%` } as CSSProperties)
+    : undefined;
   return (
-    <div
-      ref={ref}
-      className={cn(visible ? 'animate-fade-up' : 'opacity-0', className)}
-      style={{ animationDelay: delay ? `${delay}ms` : undefined, ...style }}
-      {...props}
-    />
+    <Tag className={cn('reveal', className)} style={{ ...revealStyle, ...style }} {...props} />
   );
 }

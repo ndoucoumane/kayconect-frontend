@@ -1,1 +1,2 @@
-export type SocialNetwork = 'linkedin' | 'facebook' | 'instagram' | 'x' | 'tiktok' | 'youtube';
+export type SocialNetwork =
+  'linkedin' | 'facebook' | 'instagram' | 'x' | 'tiktok' | 'youtube' | 'whatsapp';

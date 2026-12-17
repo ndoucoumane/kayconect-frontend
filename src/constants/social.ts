@@ -9,6 +9,7 @@ export const socialNetworkLabels: Record<SocialNetwork, string> = {
   x: 'X',
   tiktok: 'TikTok',
   youtube: 'YouTube',
+  whatsapp: 'WhatsApp',
 };
 
 /**

@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { SiteHeader } from '@/components/shared/SiteHeader';
 
@@ -17,6 +17,8 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      {/* Remonte en haut à chaque page et fait défiler jusqu'à l'ancre (#section) demandée. */}
+      <ScrollRestoration />
     </div>
   );
 }

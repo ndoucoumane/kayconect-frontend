@@ -8,9 +8,17 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it('affiche la page d’initialisation sur /', async () => {
+  it('affiche la page d’accueil sur /', async () => {
     renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: 'KayConect' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Une nouvelle façon de connecter/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('signale clairement une page prévue mais pas encore disponible', async () => {
+    renderAt('/tarifs');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tarifs' })).toBeInTheDocument();
+    expect(screen.getByText('Bientôt disponible')).toBeInTheDocument();
   });
 
   it('affiche la page 404 pour une route inconnue', async () => {
