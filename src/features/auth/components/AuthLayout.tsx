@@ -55,15 +55,17 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
 
       <aside
         aria-hidden="true"
-        className="relative isolate hidden overflow-hidden surface-night lg:flex lg:flex-col lg:justify-between lg:p-14 xl:p-16"
+        // Hauteur de l'écran, fixée pendant le défilement : le téléphone reste visible quelle que soit
+        // la longueur du formulaire (avec ou sans bandeau de démonstration).
+        className="relative isolate hidden overflow-hidden surface-night lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:p-14 xl:p-16"
       >
         <div className="pointer-events-none absolute -top-40 -right-40 -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgb(147_166_242/0.18),transparent)]" />
         <div>
           <Eyebrow>Identité professionnelle numérique</Eyebrow>
-          <p className="mt-5 max-w-md text-title-xl text-fg">
+          <p className="mt-5 max-w-md text-title-xl text-fg [@media(max-height:820px)]:text-title-lg">
             Le contact devient <Accent>connexion</Accent>.
           </p>
-          <ul className="mt-8 flex flex-col gap-3">
+          <ul className="mt-8 flex flex-col gap-3 [@media(max-height:820px)]:mt-5 [@media(max-height:820px)]:gap-2">
             {benefits.map((benefit) => (
               <li key={benefit} className="flex items-center gap-3 text-fg-muted">
                 <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
@@ -74,8 +76,9 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
             ))}
           </ul>
         </div>
-        <div className="relative mt-10 flex justify-center">
-          <PhoneCardPreview className="w-[240px] translate-y-16 rotate-[4deg] xl:w-[260px]" />
+        <div className="relative mt-10 flex min-h-0 flex-1 items-center justify-center">
+          {/* Largeur limitée par la hauteur disponible (rapport 9/19) : jamais coupé en bas. */}
+          <PhoneCardPreview className="w-[min(260px,calc((100dvh-28rem)*9/19))] rotate-[4deg] [@media(max-height:820px)]:w-[min(240px,calc((100dvh-22rem)*9/19))]" />
         </div>
       </aside>
     </div>
