@@ -19,11 +19,25 @@ export const endpoints = {
   },
   cards: {
     list: '/cards',
+    aliasAvailability: '/cards/alias-availability',
     detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}`,
+    alias: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/alias`,
+    action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
   },
   profiles: {
+    list: '/profiles',
+    slugAvailability: '/profiles/slug-availability',
+    slug: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/slug`,
     detail: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}`,
+    socialLinks: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/social-links`,
+    links: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/links`,
+    link: (profileId: string, linkId: string) =>
+      `/profiles/${encodeURIComponent(profileId)}/links/${encodeURIComponent(linkId)}`,
+    photo: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/photo`,
+    documents: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/documents`,
+    document: (profileId: string, documentId: string) =>
+      `/profiles/${encodeURIComponent(profileId)}/documents/${encodeURIComponent(documentId)}`,
   },
   public: {
     plans: '/public/plans',

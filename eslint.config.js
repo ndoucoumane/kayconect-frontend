@@ -28,6 +28,10 @@ export default defineConfig([
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
       ],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      // Les libellés riches (nom + description) imbriquent leur texte sur trois niveaux.
+      'jsx-a11y/label-has-associated-control': ['error', { depth: 3 }],
+      // Une région défilante nommée doit pouvoir recevoir le focus (accès clavier au contenu).
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel', 'region'] }],
     },
   },
 ]);

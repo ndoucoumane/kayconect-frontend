@@ -156,8 +156,9 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
-    /* Les ancres ne passent pas sous le header sticky. */
+    /* Les ancres ne passent pas sous le header sticky, ni un champ sous la barre d'enregistrement. */
     scroll-padding-top: 5rem;
+    scroll-padding-bottom: 8rem;
   }
 
   body {

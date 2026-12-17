@@ -5,6 +5,11 @@ function renderAt(path: string) {
   renderRoute(path);
 }
 
+// Précompile la page (chargée à la demande) : le test mesure l'affichage, pas la compilation à la volée.
+beforeAll(async () => {
+  await import('@/pages/public/HomePage');
+}, 30_000);
+
 describe('routes', () => {
   it('affiche la page d’accueil sur /', async () => {
     renderAt('/');
