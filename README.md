@@ -120,3 +120,11 @@ src/
 - **Rendu** : `CardPreviewContent` applique le design (couleurs, fond uni ou dégradé, polices, taille, boutons, disposition, ordre et visibilité des sections) ; il sert à l'éditeur, au studio et servira à la page publique.
 - **Polices** : les huit polices autorisées par le backend sont hébergées dans l'application (`@fontsource`) et chargées à la demande.
 - **Démonstration** : les deux modèles installés par le backend (« Classique », « Nuit ») ; le compte de démonstration est en offre gratuite, le modèle premium s'essaie mais ne s'enregistre pas.
+
+## QR Code et carte publique
+
+- **QR Code** (`/espace/cartes/:id/qr-code`) : il encode `{URL permanente}?src=qr` (jamais de coordonnées). Téléchargement PNG (512 à 2 048 px) ou SVG, réglages de rendu (couleurs, correction d'erreur, marge) avec les règles du backend (modules plus foncés que le fond, contraste ≥ 4,5:1). Changer le rendu ne modifie pas l'adresse encodée.
+- **En démonstration**, le QR Code est généré par le navigateur (bibliothèque `qrcode`, chargée à la demande) et signalé comme tel ; en mode API, images et fichiers viennent du backend.
+- **Carte publique** (`/cards/:publicId`, cible de la redirection `/p/{publicId}` du backend) : sans compte, design de la carte, actions actives (appel, WhatsApp, email, site, réseaux, liens, documents), ajout aux contacts (vCard du backend ; générée par le navigateur en démonstration), partage. Les clics et partages sont signalés à `POST /public/cards/{id}/events`.
+- **Indisponible** : brouillon, suspendue, archivée ou profil désactivé → page « Carte indisponible » (`/cards/unavailable`).
+- **Métadonnées** : titre, description, Open Graph (`og:title`, `og:description`, `og:image`, `og:url`) et `noindex` sont définis par profil. Limite d'une application monopage : les robots d'aperçu (WhatsApp, LinkedIn, Facebook) n'exécutent pas JavaScript ; pour des aperçus de lien riches, ces balises doivent être servies par le serveur (rendu côté serveur ou réponse HTML du backend sur `/cards/{publicId}`).

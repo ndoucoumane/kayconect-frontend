@@ -32,17 +32,6 @@ const plannedPages: { path: string; title: string; description: string }[] = [
       'La présentation complète de l’offre dédiée aux entreprises et aux organisations arrive prochainement.',
   },
   {
-    path: routes.publicCardUnavailable,
-    title: 'Carte indisponible',
-    description:
-      'Cette carte n’est pas ou plus accessible. Elle a peut-être été suspendue ou archivée par son propriétaire.',
-  },
-  {
-    path: routes.publicCardPattern,
-    title: 'Carte de visite',
-    description: 'L’affichage des cartes publiques KayConect arrive très prochainement.',
-  },
-  {
     path: routes.help,
     title: 'Centre d’aide',
     description:
@@ -140,12 +129,6 @@ const authRoutes: RouteObject[] = [
 /** Sections de l'espace connecté livrées dans les lots suivants. */
 const plannedAppPages: { path: string; title: string; description: string }[] = [
   {
-    path: 'cartes/:cardId/qr-code',
-    title: 'QR Code de ma carte',
-    description:
-      'Téléchargez le QR Code de votre carte en PNG ou en SVG et copiez son lien permanent.',
-  },
-  {
     path: 'contacts',
     title: 'Contacts',
     description:
@@ -161,6 +144,22 @@ const plannedAppPages: { path: string; title: string; description: string }[] = 
     path: 'parametres',
     title: 'Paramètres',
     description: 'Gérez vos informations de compte, votre mot de passe et vos sessions ouvertes.',
+  },
+];
+
+/** Page publique d'une carte (cible de la redirection du backend /p/{publicId}), sans gabarit du site. */
+const publicCardRoutes: RouteObject[] = [
+  {
+    path: routes.publicCardUnavailable,
+    lazy: async () => ({
+      Component: (await import('@/pages/public-card/CardUnavailablePage')).CardUnavailablePage,
+    }),
+  },
+  {
+    path: routes.publicCardPattern,
+    lazy: async () => ({
+      Component: (await import('@/pages/public-card/PublicCardPage')).PublicCardPage,
+    }),
   },
 ];
 
@@ -195,6 +194,12 @@ const appSpaceRoutes: RouteObject[] = [
         path: 'cartes/nouvelle',
         lazy: async () => ({
           Component: (await import('@/pages/app/cards/CreateCardPage')).CreateCardPage,
+        }),
+      },
+      {
+        path: 'cartes/:cardId/qr-code',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/cards/QrCodePage')).QrCodePage,
         }),
       },
       {
@@ -245,6 +250,7 @@ export const appRoutes: RouteObject[] = [
         ],
       },
       ...authRoutes,
+      ...publicCardRoutes,
       ...appSpaceRoutes,
       {
         path: '*',

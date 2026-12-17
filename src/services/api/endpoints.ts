@@ -25,6 +25,11 @@ export const endpoints = {
     action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
   },
+  qr: {
+    detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/qr-code`,
+    file: (cardId: string, format: 'png' | 'svg') =>
+      `/cards/${encodeURIComponent(cardId)}/qr-code.${format}`,
+  },
   design: {
     templates: '/design/templates',
     preview: '/design/preview',
@@ -46,5 +51,7 @@ export const endpoints = {
   },
   public: {
     plans: '/public/plans',
+    card: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}`,
+    events: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}/events`,
   },
 } as const;
