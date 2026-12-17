@@ -46,7 +46,7 @@ export function PhoneCardPreview({ className }: { className?: string }) {
         <div className="flex flex-1 flex-col px-[7%] pb-[7%]">
           <span
             aria-hidden="true"
-            className="-mt-[13%] flex aspect-square w-[30%] items-center justify-center rounded-full border-4 border-white bg-brand-100 text-lg font-extrabold tracking-tight text-brand-700"
+            className="relative -mt-[13%] flex aspect-square w-[30%] items-center justify-center rounded-full border-4 border-white bg-brand-100 text-lg font-extrabold tracking-tight text-brand-700"
           >
             {sampleProfile.initials}
           </span>

@@ -1,5 +1,6 @@
-import type { RouteObject } from 'react-router';
-import { routes } from '@/constants/routes';
+import { redirect, type RouteObject } from 'react-router';
+import { backendEmailPaths, routes } from '@/constants/routes';
+import { RedirectIfAuthenticated, RequireAuth } from '@/features/auth/session/guards';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { RootErrorBoundary } from '@/pages/system/RootErrorBoundary';
 
@@ -29,30 +30,6 @@ const plannedPages: { path: string; title: string; description: string }[] = [
     title: 'KayConect Business',
     description:
       'La présentation complète de l’offre dédiée aux entreprises et aux organisations arrive prochainement.',
-  },
-  {
-    path: routes.login,
-    title: 'Se connecter',
-    description:
-      'L’espace personnel KayConect ouvrira très prochainement. Vous pourrez y gérer vos cartes, vos contacts et vos statistiques.',
-  },
-  {
-    path: routes.register,
-    title: 'Créer ma carte',
-    description:
-      'La création de compte ouvrira très prochainement. Vous pourrez alors créer et partager votre première carte en quelques étapes.',
-  },
-  {
-    path: routes.forgotPassword,
-    title: 'Mot de passe oublié',
-    description:
-      'La récupération de mot de passe sera disponible à l’ouverture de l’espace personnel.',
-  },
-  {
-    path: routes.resetPassword,
-    title: 'Réinitialiser le mot de passe',
-    description:
-      'La réinitialisation de mot de passe sera disponible à l’ouverture de l’espace personnel.',
   },
   {
     path: routes.help,
@@ -85,10 +62,93 @@ const plannedPages: { path: string; title: string; description: string }[] = [
   },
 ];
 
+/** Redirige un lien d'email du backend vers la route française, en conservant ?token=…. */
+const forwardTo =
+  (target: string) =>
+  ({ request }: { request: Request }) =>
+    redirect(`${target}${new URL(request.url).search}`);
+
+/** Pages d'authentification (gabarit dédié, sans header ni footer du site). */
+const authRoutes: RouteObject[] = [
+  {
+    path: routes.login,
+    lazy: async () => {
+      const { LoginPage } = await import('@/pages/auth/LoginPage');
+      return {
+        element: (
+          <RedirectIfAuthenticated>
+            <LoginPage />
+          </RedirectIfAuthenticated>
+        ),
+      };
+    },
+  },
+  {
+    path: routes.register,
+    lazy: async () => {
+      const { RegisterPage } = await import('@/pages/auth/RegisterPage');
+      return {
+        element: (
+          <RedirectIfAuthenticated>
+            <RegisterPage />
+          </RedirectIfAuthenticated>
+        ),
+      };
+    },
+  },
+  {
+    path: routes.forgotPassword,
+    lazy: async () => {
+      const { ForgotPasswordPage } = await import('@/pages/auth/ForgotPasswordPage');
+      return {
+        element: (
+          <RedirectIfAuthenticated>
+            <ForgotPasswordPage />
+          </RedirectIfAuthenticated>
+        ),
+      };
+    },
+  },
+  {
+    path: routes.resetPassword,
+    lazy: async () => ({
+      Component: (await import('@/pages/auth/ResetPasswordPage')).ResetPasswordPage,
+    }),
+  },
+  {
+    path: routes.verifyEmail,
+    lazy: async () => ({
+      Component: (await import('@/pages/auth/VerifyEmailPage')).VerifyEmailPage,
+    }),
+  },
+  { path: backendEmailPaths.login, loader: forwardTo(routes.login) },
+  { path: backendEmailPaths.verifyEmail, loader: forwardTo(routes.verifyEmail) },
+  { path: backendEmailPaths.resetPassword, loader: forwardTo(routes.resetPassword) },
+];
+
+/** Espace connecté. */
+const appSpaceRoutes: RouteObject[] = [
+  {
+    path: routes.app,
+    lazy: async () => {
+      const { AppHomePage } = await import('@/pages/app/AppHomePage');
+      return {
+        element: (
+          <RequireAuth>
+            <AppHomePage />
+          </RequireAuth>
+        ),
+      };
+    },
+  },
+];
+
 /** Table des routes. Chaque page est chargée à la demande (code splitting). */
 export const appRoutes: RouteObject[] = [
   {
     errorElement: <RootErrorBoundary />,
+    // Affiché pendant le chargement de la première page (routes chargées à la demande).
+    hydrateFallbackElement: <div className="min-h-dvh bg-white" aria-busy="true" />,
     children: [
       {
         Component: PublicLayout,
@@ -107,6 +167,8 @@ export const appRoutes: RouteObject[] = [
           ...devRoutes,
         ],
       },
+      ...authRoutes,
+      ...appSpaceRoutes,
       {
         path: '*',
         lazy: async () => ({

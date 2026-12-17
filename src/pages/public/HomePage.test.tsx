@@ -1,12 +1,10 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { appRoutes } from '@/app/routes';
+import { renderRoute } from '@/test/render';
 import { faq } from '@/features/marketing/content';
 
 async function renderHome() {
-  const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] });
-  render(<RouterProvider router={router} />);
+  renderRoute('/');
   await screen.findByRole('heading', { level: 1 });
 }
 

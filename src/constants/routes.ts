@@ -10,6 +10,9 @@ export const routes = {
   register: '/inscription',
   forgotPassword: '/mot-de-passe-oublie',
   resetPassword: '/reinitialiser-mot-de-passe',
+  verifyEmail: '/verifier-email',
+  /** Espace utilisateur (tableau de bord livré au Lot 4). */
+  app: '/espace',
   help: '/aide',
   contact: '/contact',
   terms: '/conditions-generales',
@@ -17,6 +20,15 @@ export const routes = {
   legalNotice: '/mentions-legales',
   /** Vitrine du Design System — disponible en développement uniquement. */
   designSystem: '/design-system',
+} as const;
+
+/**
+ * Chemins utilisés par les liens des emails du backend (AccountLinks) : redirigés vers les routes françaises.
+ */
+export const backendEmailPaths = {
+  login: '/login',
+  verifyEmail: '/verify-email',
+  resetPassword: '/reset-password',
 } as const;
 
 /** Ancres des sections de la page d'accueil (Lot 2). */
