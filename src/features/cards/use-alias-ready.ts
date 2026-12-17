@@ -1,14 +1,26 @@
-import { useQuery } from '@tanstack/react-query';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { aliasProblem } from '@/schemas/card';
-import { aliasAvailabilityQuery } from './queries';
+import { env } from '@/config/env';
+import { useIdentifierAvailability } from '@/hooks/use-identifier-availability';
+import { cardsService } from './api';
+import { cardKeys } from './queries';
 
-/** Vrai si l'alias saisi est confirmé disponible (ou inchangé, ou vide). */
+const host = env.publicAppUrl.replace(/^https?:\/\//, '');
+
+/** Disponibilité d'un alias de carte pendant la saisie (statut affiché + possibilité d'enregistrer). */
+export function useAliasAvailability(value: string, current?: string) {
+  return useIdentifierAvailability(value, {
+    current,
+    queryKey: cardKeys.alias,
+    check: (alias) => cardsService.checkAlias(alias),
+    messages: {
+      available: (alias) => `Disponible : ${host}/c/${alias}`,
+      taken: 'Cet alias est déjà utilisé.',
+      reserved: 'Cet alias est réservé.',
+      invalid: (detail) => `Alias invalide : ${detail.charAt(0).toLowerCase()}${detail.slice(1)}`,
+    },
+  });
+}
+
+/** Vrai si l'alias saisi peut être enregistré (vide, inchangé ou confirmé disponible). */
 export function useAliasReady(value: string, current?: string) {
-  const alias = value.trim().toLowerCase();
-  const debounced = useDebouncedValue(alias);
-  const check = !!alias && alias !== current && !aliasProblem(alias) && alias === debounced;
-  const availability = useQuery({ ...aliasAvailabilityQuery(debounced), enabled: check });
-  if (!alias || alias === current) return true;
-  return check && availability.data?.available === true;
+  return useAliasAvailability(value, current).ready;
 }

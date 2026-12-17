@@ -148,6 +148,28 @@ describe('Éditeur de carte', () => {
     expect(router.state.location.pathname).toBe('/espace/cartes/demo-card-main/modifier');
   });
 
+  it('modifie l’identifiant public du profil après vérification', async () => {
+    await signIn();
+    renderRoute('/espace/cartes/demo-card-main/modifier');
+    const slug = await screen.findByLabelText(/Identifiant public du profil/);
+    expect(slug).toHaveValue('awa-diop');
+    expect(screen.getByText(/awa-diop\.vcf/)).toBeInTheDocument();
+
+    await userEvent.clear(slug);
+    await userEvent.type(slug, 'admin');
+    expect(await screen.findByText('Cet identifiant est réservé.')).toBeInTheDocument();
+
+    await userEvent.clear(slug);
+    await userEvent.type(slug, 'awa-diop-conseil');
+    expect(
+      await screen.findByText(/Disponible : votre fiche contact s’appellera awa-diop-conseil\.vcf/),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(await screen.findByText(/Modifications enregistrées/)).toBeInTheDocument();
+    expect(await screen.findByText(/awa-diop-conseil\.vcf/)).toBeInTheDocument();
+    expect(slug).toHaveValue('awa-diop-conseil');
+  });
+
   it('présente une carte archivée en lecture seule', async () => {
     await signIn();
     renderRoute('/espace/cartes/demo-card-old/modifier');

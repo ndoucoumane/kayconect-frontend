@@ -1,5 +1,12 @@
 import { currentDemoAccountId } from '@/features/auth/api/auth-mock';
-import { demoAccount, demoDelay, demoNow, saveDemoStore } from '@/mocks/demo-store';
+import {
+  allDemoProfiles,
+  demoAccount,
+  demoDelay,
+  demoNow,
+  saveDemoStore,
+} from '@/mocks/demo-store';
+import { checkIdentifier, suggestIdentifier } from '@/lib/public-identifier';
 import { ApiError } from '@/services/api/api-error';
 import type { Media, Profile, ProfileLink } from '@/types/profile';
 import {
@@ -34,6 +41,18 @@ function touch(profile: Profile) {
 
 const rule = (code: string, message: string, status = 422) =>
   new ApiError(message, { status, code });
+
+const slugTaken = (slug: string, exceptProfileId?: string) =>
+  allDemoProfiles().some((profile) => profile.slug === slug && profile.id !== exceptProfileId);
+
+/** Comme le backend : identifiant tiré du nom, suffixe aléatoire en cas de collision ou de mot réservé. */
+function generateSlug(firstName: string, lastName: string) {
+  const base = suggestIdentifier(`${firstName} ${lastName}`) || 'profil';
+  const withSuffix = () => `${base.slice(0, 56)}-${Math.random().toString(36).slice(2, 6)}`;
+  let candidate = checkIdentifier(base) ? withSuffix() : base;
+  while (slugTaken(candidate)) candidate = withSuffix();
+  return candidate;
+}
 
 /** Photo conservée en data URL si elle est petite (rechargement), sinon en URL temporaire. */
 function readAsUrl(file: File): Promise<string> {
@@ -89,6 +108,7 @@ export const profilesMock: ProfilesService = {
     const profile: Profile = {
       ...details,
       id: crypto.randomUUID(),
+      slug: generateSlug(details.firstName, details.lastName),
       status: 'ACTIVE',
       organizationOwned: false,
       socialLinks: [],
@@ -122,6 +142,29 @@ export const profilesMock: ProfilesService = {
     const next: Profile = { ...details, ...kept };
     account().profiles[index] = next;
     return touch(next);
+  },
+
+  async checkSlug(slug) {
+    await demoDelay(250);
+    const problem = checkIdentifier(slug);
+    if (problem) return { slug, available: false, reason: problem.reason };
+    return slugTaken(slug)
+      ? { slug, available: false, reason: 'TAKEN' }
+      : { slug, available: true };
+  },
+
+  async changeSlug(profileId, slug) {
+    await demoDelay();
+    const profile = findProfile(profileId);
+    if (slug === profile.slug) return structuredClone(profile);
+    const problem = checkIdentifier(slug);
+    if (problem?.reason === 'RESERVED') throw rule('SLUG_RESERVED', 'Cet identifiant est réservé.');
+    if (problem) throw rule('SLUG_INVALID', 'Identifiant invalide.');
+    if (slugTaken(slug, profileId)) {
+      throw rule('SLUG_ALREADY_USED', 'Cet identifiant de profil est déjà utilisé.', 409);
+    }
+    profile.slug = slug;
+    return touch(profile);
   },
 
   async setSocialLinks(profileId, links) {

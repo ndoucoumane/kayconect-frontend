@@ -47,6 +47,11 @@ export function demoAccount(accountId: string): AccountData {
   return data[accountId];
 }
 
+/** Tous les profils de la démonstration, tous comptes confondus (unicité des identifiants publics). */
+export function allDemoProfiles(): Profile[] {
+  return Object.values(load()).flatMap((data) => data.profiles);
+}
+
 export function saveDemoStore() {
   persist();
 }

@@ -1,70 +1,17 @@
 import { z } from 'zod';
 
-/** Alias public (/c/{alias}) : mêmes règles que PublicSlugs côté backend. */
-export const ALIAS_MIN_LENGTH = 3;
-export const ALIAS_MAX_LENGTH = 63;
-const RESERVED_ALIASES = new Set([
-  'admin',
-  'api',
-  'app',
-  'assets',
-  'auth',
-  'c',
-  'card',
-  'cards',
-  'contact',
-  'dashboard',
-  'docs',
-  'help',
-  'kayconect',
-  'login',
-  'logout',
-  'me',
-  'nfc',
-  'org',
-  'organization',
-  'organizations',
-  'p',
-  'platform',
-  'pricing',
-  'privacy',
-  'profile',
-  'profiles',
-  'qr',
-  'register',
-  'settings',
-  'signup',
-  'static',
-  'support',
-  'terms',
-  'u',
-  'user',
-  'users',
-  'www',
-]);
+import { checkIdentifier, suggestIdentifier } from '@/lib/public-identifier';
 
-/** Proposition d'alias à partir d'un nom : « Awa Diop » → « awa-diop ». */
-export function suggestAlias(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, ALIAS_MAX_LENGTH);
-}
+/** Alias public d'une carte (/c/{alias}) : règles communes des identifiants publics. */
+export const suggestAlias = suggestIdentifier;
 
 /** Message d'erreur local pour un alias, ou null s'il est acceptable (sa disponibilité reste à vérifier). */
 export function aliasProblem(alias: string): string | null {
-  if (alias.length < ALIAS_MIN_LENGTH)
-    return `L’alias doit contenir au moins ${ALIAS_MIN_LENGTH} caractères.`;
-  if (alias.length > ALIAS_MAX_LENGTH)
-    return `L’alias ne doit pas dépasser ${ALIAS_MAX_LENGTH} caractères.`;
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(alias)) {
-    return 'Utilisez uniquement des lettres minuscules sans accent, des chiffres et des tirets.';
-  }
-  if (RESERVED_ALIASES.has(alias)) return 'Cet alias est réservé.';
-  return null;
+  const problem = checkIdentifier(alias);
+  if (!problem) return null;
+  return problem.reason === 'RESERVED'
+    ? 'Cet alias est réservé.'
+    : `Alias invalide : ${problem.message.charAt(0).toLowerCase()}${problem.message.slice(1)}`;
 }
 
 const alias = z

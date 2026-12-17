@@ -6,6 +6,7 @@ import type {
   ProfileLink,
   ProfileLinkInput,
   ProfileSummary,
+  SlugAvailability,
   SocialLink,
   Visibility,
 } from '@/types/profile';
@@ -24,6 +25,9 @@ export type ProfilesService = {
   create(details: ProfileDetails): Promise<Profile>;
   /** Remplacement complet : un champ absent est effacé. */
   update(profileId: string, details: ProfileDetails): Promise<Profile>;
+  /** Disponibilité d'un identifiant public de profil (unique sur toute la plateforme). */
+  checkSlug(slug: string): Promise<SlugAvailability>;
+  changeSlug(profileId: string, slug: string): Promise<Profile>;
   /** Liste complète des réseaux, dans l'ordre d'affichage. */
   setSocialLinks(profileId: string, links: SocialLink[]): Promise<Profile>;
   addLink(profileId: string, link: ProfileLinkInput): Promise<ProfileLink>;

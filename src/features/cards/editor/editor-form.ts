@@ -10,6 +10,8 @@ import type { CardPreviewData } from '../components/CardPreviewContent';
 export const cardEditorSchema = profileFormSchema.extend({
   ...cardFormSchema.shape,
   alias: z.string().trim().toLowerCase(),
+  /** Identifiant public du profil (nom de la fiche contact) ; obligatoire côté backend. */
+  slug: z.string().trim().toLowerCase(),
 });
 export type CardEditorInput = z.input<typeof cardEditorSchema>;
 export type CardEditorValues = z.output<typeof cardEditorSchema>;
@@ -23,6 +25,7 @@ export function toEditorValues(card: Card, profile: Profile): CardEditorInput {
     label: card.label,
     headline: text(card.headline),
     alias: text(card.alias),
+    slug: text(profile.slug),
     firstName: profile.firstName,
     lastName: profile.lastName,
     jobTitle: text(profile.jobTitle),
@@ -47,7 +50,7 @@ export function toEditorValues(card: Card, profile: Profile): CardEditorInput {
       const existing = profile.socialLinks.find((link) => link.platform === platform);
       return { platform, url: existing?.url ?? '', visibility: existing?.visibility ?? 'PUBLIC' };
     }),
-  } satisfies ProfileFormInput & { label: string; headline: string; alias: string };
+  } satisfies ProfileFormInput & { label: string; headline: string; alias: string; slug: string };
 }
 
 const orUndefined = (value: string) => (value === '' ? undefined : value);

@@ -6,6 +6,7 @@ export const profileKeys = {
   all: ['profiles'] as const,
   list: () => [...profileKeys.all, 'list'] as const,
   detail: (profileId: string) => [...profileKeys.all, 'detail', profileId] as const,
+  slug: (slug: string) => [...profileKeys.all, 'slug', slug] as const,
 };
 
 export const profilesListQuery = () =>
@@ -95,4 +96,12 @@ export function useProfileDocuments(profileId: string) {
     onSuccess: invalidate,
   });
   return { upload, remove };
+}
+
+export function useChangeSlug(profileId: string) {
+  const invalidate = useInvalidateProfiles();
+  return useMutation({
+    mutationFn: (slug: string) => profilesService.changeSlug(profileId, slug),
+    onSuccess: invalidate,
+  });
 }

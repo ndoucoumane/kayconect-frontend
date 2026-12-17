@@ -42,7 +42,8 @@ import {
 } from '@/features/cards/editor/editor-form';
 import { cardQuery, cardsListQuery, useCardAlias, useUpdateCard } from '@/features/cards/queries';
 import { useAliasReady } from '@/features/cards/use-alias-ready';
-import { profileQuery, useSaveProfile } from '@/features/profiles/queries';
+import { profileQuery, useChangeSlug, useSaveProfile } from '@/features/profiles/queries';
+import { useSlugAvailability } from '@/features/profiles/use-slug-availability';
 import { applyServerErrors } from '@/lib/form-errors';
 import { toApiError } from '@/services/api/api-error';
 import type { Card } from '@/types/card';
@@ -80,6 +81,7 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
   const updateCard = useUpdateCard(card.id);
   const saveProfile = useSaveProfile(profile.id);
   const changeAlias = useCardAlias(card.id);
+  const changeSlug = useChangeSlug(profile.id);
   const lifecycle = useCardLifecycle((result) => {
     setFeedback(result);
     if (result.tone === 'success' && result.card && result.card.id !== card.id) {
@@ -105,6 +107,8 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
   } = form;
   const alias = useWatch({ control, name: 'alias' });
   const aliasReady = useAliasReady(alias ?? '', card.alias);
+  const slug = useWatch({ control, name: 'slug' });
+  const slugReady = useSlugAvailability(slug ?? '', profile.slug).ready;
   const sharedWith = cards.filter(
     (item) => item.profileId === profile.id && item.id !== card.id && item.status !== 'ARCHIVED',
   ).length;
@@ -127,6 +131,14 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
       setError('alias', { message: 'Choisissez un alias disponible, ou laissez le champ vide.' });
       return;
     }
+    if (!values.slug && profile.slug) {
+      setError('slug', { message: 'L’identifiant du profil est obligatoire.' });
+      return;
+    }
+    if (!slugReady) {
+      setError('slug', { message: 'Choisissez un identifiant disponible.' });
+      return;
+    }
     try {
       await updateCard.mutateAsync({
         profileId: profile.id,
@@ -139,6 +151,7 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
         details: toProfileDetails(values, profile),
         socialLinks: toSocialLinks(values, profile),
       });
+      if (values.slug && values.slug !== profile.slug) await changeSlug.mutateAsync(values.slug);
       reset(values);
       setFeedback({
         tone: 'success',
@@ -156,6 +169,9 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
           ALIAS_ALREADY_USED: 'alias',
           ALIAS_RESERVED: 'alias',
           ALIAS_INVALID: 'alias',
+          SLUG_ALREADY_USED: 'slug',
+          SLUG_RESERVED: 'slug',
+          SLUG_INVALID: 'slug',
         },
       );
     }

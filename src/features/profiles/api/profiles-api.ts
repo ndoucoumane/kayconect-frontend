@@ -1,7 +1,13 @@
 import { endpoints } from '@/services/api/endpoints';
 import { httpClient } from '@/services/api/http-client';
 import type { Page } from '@/types/common';
-import type { Media, Profile, ProfileLink, ProfileSummary } from '@/types/profile';
+import type {
+  Media,
+  Profile,
+  ProfileLink,
+  ProfileSummary,
+  SlugAvailability,
+} from '@/types/profile';
 import type { ProfilesService } from './profiles-service';
 
 function fileForm(file: File) {
@@ -30,6 +36,18 @@ export const profilesApi: ProfilesService = {
 
   async update(profileId, details) {
     const { data } = await httpClient.put<Profile>(endpoints.profiles.detail(profileId), details);
+    return data;
+  },
+
+  async checkSlug(slug) {
+    const { data } = await httpClient.get<SlugAvailability>(endpoints.profiles.slugAvailability, {
+      params: { slug },
+    });
+    return data;
+  },
+
+  async changeSlug(profileId, slug) {
+    const { data } = await httpClient.put<Profile>(endpoints.profiles.slug(profileId), { slug });
     return data;
   },
 

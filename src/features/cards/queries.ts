@@ -15,13 +15,6 @@ export const cardsListQuery = () =>
 export const cardQuery = (cardId: string) =>
   queryOptions({ queryKey: cardKeys.detail(cardId), queryFn: () => cardsService.get(cardId) });
 
-export const aliasAvailabilityQuery = (alias: string) =>
-  queryOptions({
-    queryKey: cardKeys.alias(alias),
-    queryFn: () => cardsService.checkAlias(alias),
-    staleTime: 10_000,
-  });
-
 /** Invalide tout ce qui dépend des cartes (listes, détails, tableau de bord). */
 function useInvalidateCards() {
   const queryClient = useQueryClient();

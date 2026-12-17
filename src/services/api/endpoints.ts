@@ -27,6 +27,8 @@ export const endpoints = {
   },
   profiles: {
     list: '/profiles',
+    slugAvailability: '/profiles/slug-availability',
+    slug: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/slug`,
     detail: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}`,
     socialLinks: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/social-links`,
     links: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/links`,

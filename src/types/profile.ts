@@ -1,3 +1,5 @@
+import type { IdentifierAvailability } from '@/lib/public-identifier';
+
 /** Backend : profiles.domain.ProfileStatus (INACTIVE = désactivé par son propriétaire, non exposé). */
 export type ProfileStatus = 'ACTIVE' | 'INACTIVE';
 
@@ -112,3 +114,6 @@ export type ProfileLinkInput = {
   position?: number | undefined;
   visibility?: Visibility | undefined;
 };
+
+/** Disponibilité d'un identifiant de profil (backend : SlugAvailabilityResponse). */
+export type SlugAvailability = IdentifierAvailability & { slug: string };

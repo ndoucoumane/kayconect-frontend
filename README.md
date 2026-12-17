@@ -108,5 +108,6 @@ src/
 - **Mes cartes** (`/espace/cartes`) : filtre par statut, actions limitées aux transitions autorisées par le backend (`features/cards/card-actions.ts`), confirmation avant suspension et archivage.
 - **Création** (`/espace/cartes/nouvelle`) : profil existant ou nouveau, présentation, alias vérifié en direct ; la carte est créée en brouillon puis ouverte dans l'éditeur.
 - **Éditeur** (`/espace/cartes/:id/modifier`) : carte, identité, coordonnées (visibilité par champ), réseaux, portfolio et documents ; aperçu en direct (`CardPreviewContent`, réutilisable par la page publique), garde des modifications non enregistrées.
+- **Identifiant public du profil** (« slug ») : modifiable dans l'éditeur, vérifié en direct (`GET /profiles/slug-availability`, `PUT /profiles/{id}/slug`), unique sur toute la plateforme ; il nomme la fiche contact téléchargée (`{slug}.vcf`). Alias de carte et identifiant de profil partagent les mêmes règles (`src/lib/public-identifier.ts`).
 - **Profil partagé** : un profil peut alimenter plusieurs cartes ; l'éditeur le signale. La mise à jour d'un profil est un remplacement complet : les réseaux non gérés par l'éditeur (GitHub, Behance…) sont conservés.
 - **Démonstration** : `src/mocks/demo-store.ts` conserve les modifications dans le navigateur (les documents PDF restent disponibles jusqu'au rechargement).

@@ -12,6 +12,7 @@ import { editableSocialPlatforms } from '@/constants/social-platforms';
 import { DocumentsManager } from '@/features/profiles/components/DocumentsManager';
 import { LinksManager } from '@/features/profiles/components/LinksManager';
 import { PhotoField } from '@/features/profiles/components/PhotoField';
+import { SlugField } from '@/features/profiles/components/SlugField';
 import { VisibilityToggle } from '@/features/profiles/components/VisibilityToggle';
 import type { Card } from '@/types/card';
 import type { Profile } from '@/types/profile';
@@ -164,6 +165,28 @@ export function IdentitySection({ profile }: { profile: Profile }) {
         </FormField>
         <CharacterCount value={bio ?? ''} max={2000} />
       </div>
+      <FormField
+        label="Identifiant public du profil"
+        required
+        hint={`Il donne son nom à la fiche contact que vos visiteurs téléchargent (${profile.slug ?? 'votre-nom'}.vcf) et vaut pour toutes les cartes de ce profil.`}
+        error={errors.slug?.message}
+      >
+        {(fieldControl) => (
+          <Controller
+            control={control}
+            name="slug"
+            render={({ field }) => (
+              <SlugField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                current={profile.slug}
+                control={fieldControl}
+              />
+            )}
+          />
+        )}
+      </FormField>
     </EditorSection>
   );
 }

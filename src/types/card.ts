@@ -1,3 +1,5 @@
+import type { IdentifierAvailability } from '@/lib/public-identifier';
+
 /** Statut d'une carte (backend : cards.domain.CardStatus). */
 export type CardStatus = 'DRAFT' | 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
 
@@ -42,11 +44,7 @@ export type UpdateCardInput = {
 };
 
 /** Disponibilité d'un alias (backend : AliasAvailabilityResponse). */
-export type AliasAvailability = {
-  alias: string;
-  available: boolean;
-  reason?: 'INVALID_FORMAT' | 'RESERVED' | 'TAKEN' | undefined;
-};
+export type AliasAvailability = IdentifierAvailability & { alias: string };
 
 /** Changements d'état d'une carte (POST /cards/{id}/{action}). */
 export type CardLifecycleAction =
