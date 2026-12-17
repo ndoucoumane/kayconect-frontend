@@ -1,5 +1,6 @@
 import type { Card } from '@/types/card';
 import type { DesignOverrides } from '@/types/design';
+import type { QrSettings } from '@/types/qr';
 import type { Profile } from '@/types/profile';
 import { DEMO_ACCOUNT_ID, demoCards, demoProfiles } from './demo-data';
 
@@ -14,7 +15,15 @@ export type DemoCardDesign = {
   overrides?: DesignOverrides | undefined;
 };
 
-type AccountData = { cards: Card[]; profiles: Profile[]; designs?: Record<string, DemoCardDesign> };
+/** Réglages de rendu du QR Code d'une carte. */
+export type DemoQrCode = QrSettings & { renderVersion: number; regeneratedAt?: string | undefined };
+
+type AccountData = {
+  cards: Card[];
+  profiles: Profile[];
+  designs?: Record<string, DemoCardDesign>;
+  qrCodes?: Record<string, DemoQrCode>;
+};
 type StoreShape = Record<string, AccountData>;
 
 const STORAGE_KEY = 'kayconect.demo.store';
@@ -58,6 +67,15 @@ export function demoAccount(accountId: string): AccountData {
 /** Tous les profils de la démonstration, tous comptes confondus (unicité des identifiants publics). */
 export function allDemoProfiles(): Profile[] {
   return Object.values(load()).flatMap((data) => data.profiles);
+}
+
+/** Recherche d'une carte et de son compte, tous comptes confondus (page publique). */
+export function findDemoCardByPublicId(publicId: string) {
+  for (const data of Object.values(load())) {
+    const card = data.cards.find((item) => item.publicId === publicId);
+    if (card) return { card, data };
+  }
+  return null;
 }
 
 export function saveDemoStore() {
