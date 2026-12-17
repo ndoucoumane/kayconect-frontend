@@ -1,1 +1,81 @@
-# kayconect-frontend
+# KayConect — Frontend
+
+**Le contact devient connexion.**
+
+Frontend de KayConect, plateforme de création et de gestion de cartes de visite numériques professionnelles.
+
+## Prérequis
+
+- Node.js **20.19+** (voir `.nvmrc`) ou 22.12+
+- npm 10+
+- Backend `kayconect-backend` (optionnel tant que `VITE_DATA_SOURCE=mock`)
+
+## Démarrage
+
+```bash
+npm install
+cp .env.example .env.local   # puis adapter les valeurs
+npm run dev                  # http://localhost:3000
+```
+
+Le port **3000** est imposé (`strictPort`) : c'est l'origine autorisée par défaut par la configuration CORS du backend (`kayconect.frontend.base-url`).
+
+## Scripts
+
+| Commande               | Rôle                                       |
+| ---------------------- | ------------------------------------------ |
+| `npm run dev`          | Serveur de développement Vite              |
+| `npm run build`        | Vérification TypeScript puis build de prod |
+| `npm run preview`      | Prévisualisation du build                  |
+| `npm run typecheck`    | Vérification TypeScript seule              |
+| `npm run lint`         | ESLint (TypeScript, hooks React, a11y)     |
+| `npm run format`       | Formatage Prettier (+ tri des classes)     |
+| `npm run format:check` | Contrôle du formatage                      |
+| `npm test`             | Tests Vitest + Testing Library (une passe) |
+
+## Variables d'environnement
+
+| Variable              | Exemple                        | Rôle                                     |
+| --------------------- | ------------------------------ | ---------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:8080/api/v1` | Base de l'API REST                       |
+| `VITE_PUBLIC_APP_URL` | `http://localhost:3000`        | URL publique (liens de cartes, QR Codes) |
+| `VITE_DATA_SOURCE`    | `mock` \| `api`                | Données de démonstration ou backend réel |
+
+Elles sont validées au démarrage (`src/config/env.ts`) : une valeur invalide arrête l'application avec un message explicite. Toute variable `VITE_*` est publique — **aucun secret** ne doit y figurer.
+
+## Structure
+
+```
+src/
+├── app/            Point d'assemblage : App, providers, table des routes
+├── config/         Configuration (variables d'environnement validées)
+├── pages/          Pages routées (une page = un écran), regroupées par espace
+├── layouts/        Gabarits de page (site public, authentification, application)
+├── components/
+│   ├── ui/         Design System : composants de base sans logique métier
+│   └── shared/     Composants transverses composés (header, footer, états vides…)
+├── features/       Modules métier (auth, cards, profiles, design-studio, qr-code,
+│                   contacts, analytics) : composants, hooks et services du domaine
+├── hooks/          Hooks React génériques, sans dépendance métier
+├── services/api/   Client Axios, registre des endpoints, normalisation des erreurs
+├── types/          Types TypeScript partagés (modèles du domaine, DTO)
+├── schemas/        Schémas Zod partagés (validation de formulaires)
+├── constants/      Constantes (routes, marque…)
+├── lib/            Utilitaires purs (cn, client TanStack Query…)
+├── mocks/          Données de démonstration, isolées des données réelles
+├── styles/         CSS global et design tokens Tailwind
+├── assets/         Images et ressources importées par le code
+└── test/           Configuration des tests
+```
+
+## Conventions
+
+- **Langue** : interface, messages d'erreur et commentaires en français ; identifiants de code en anglais.
+- **Imports** : alias `@/` pour `src/` ; `import type` obligatoire pour les types (règle ESLint).
+- **Nommage** : composants et pages en `PascalCase.tsx`, autres modules en `kebab-case.ts`, tests à côté du fichier testé (`*.test.ts[x]`).
+- **Exports** : exports nommés (pas d'`export default`), sauf contrainte d'outillage.
+- **Accès aux données** : un composant n'appelle jamais Axios ni une URL directement. Il passe par un hook TanStack Query, qui appelle un service, qui utilise `httpClient` et le registre `services/api/endpoints.ts`. Le basculement mock ↔ API se fait dans la couche services, selon `env.dataSource`.
+- **Erreurs** : la couche services rejette toujours une `ApiError` (message lisible, statut, code, erreurs par champ issues du `ProblemDetail` du backend).
+- **Styles** : Tailwind uniquement, combinaison de classes via `cn()`. Les valeurs de design (couleurs, typographie, rayons) passent par les tokens définis dans `src/styles/index.css`.
+- **Pages** : chargées à la demande (`lazy`) dans `src/app/routes.tsx`.
+- **Accessibilité** : HTML sémantique, navigation clavier, `prefers-reduced-motion` respecté globalement.
