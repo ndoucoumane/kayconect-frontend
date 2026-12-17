@@ -11,6 +11,7 @@ import { contactsApi } from '@/features/contacts/api/contacts-api';
 import { designApi } from '@/features/design/api/design-api';
 import { profilesApi } from '@/features/profiles/api/profiles-api';
 import { publicCardApi } from '@/features/public-card/api/public-card-api';
+import { pricingApi } from '@/features/pricing/api/pricing-api';
 import { qrApi } from '@/features/qr/api/qr-api';
 import contract from './__contract__/openapi-operations.json';
 import { httpClient } from './http-client';
@@ -218,6 +219,11 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
       await contactsApi.export('vcf');
     },
   },
+  pricingApi: {
+    plans: () => pricingApi.plans(),
+    cardProducts: () => pricingApi.cardProducts(),
+    deliveryZones: () => pricingApi.deliveryZones(),
+  },
   publicCardApi: {
     get: () => publicCardApi.get('k7Qm2xPa'),
     vcardUrl: () => publicCardApi.vcardUrl(publicCard),
@@ -237,6 +243,7 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
 
 const services: Record<string, object> = {
   authApi,
+  pricingApi,
   cardsApi,
   profilesApi,
   analyticsApi,

@@ -67,6 +67,8 @@ export const endpoints = {
   },
   public: {
     plans: '/public/plans',
+    cardProducts: '/public/card-products',
+    deliveryZones: '/public/delivery-zones',
     card: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}`,
     events: (publicId: string) => `/public/cards/${encodeURIComponent(publicId)}/events`,
     contactRequest: (publicId: string) =>

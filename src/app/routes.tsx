@@ -20,12 +20,6 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
 /** Destinations déjà référencées par la navigation, livrées dans les lots suivants. */
 const plannedPages: { path: string; title: string; description: string }[] = [
   {
-    path: routes.pricing,
-    title: 'Tarifs',
-    description:
-      'Le détail des formules KayConect, pour les professionnels comme pour les entreprises, sera bientôt publié ici.',
-  },
-  {
     path: routes.business,
     title: 'KayConect Business',
     description:
@@ -235,6 +229,12 @@ export const appRoutes: RouteObject[] = [
           {
             index: true,
             lazy: async () => ({ Component: (await import('@/pages/public/HomePage')).HomePage }),
+          },
+          {
+            path: routes.pricing,
+            lazy: async () => ({
+              Component: (await import('@/pages/public/PricingPage')).PricingPage,
+            }),
           },
           ...plannedPages.map(({ path, title, description }) => ({
             path,

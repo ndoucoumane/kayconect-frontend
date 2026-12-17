@@ -19,8 +19,10 @@ describe('routes', () => {
   });
 
   it('signale clairement une page prévue mais pas encore disponible', async () => {
-    renderAt('/tarifs');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Tarifs' })).toBeInTheDocument();
+    renderAt('/aide');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Centre d’aide' }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Bientôt disponible')).toBeInTheDocument();
   });
 
