@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, Eye, MoreHorizontal, Send } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Eye, MoreHorizontal, Palette, Send } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form';
 import { Link, useBlocker, useLocation, useNavigate, useParams } from 'react-router';
 import { PhoneFrame } from '@/components/shared/PhoneFrame';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Dialog } from '@/components/ui/Dialog';
@@ -42,6 +42,7 @@ import {
 } from '@/features/cards/editor/editor-form';
 import { cardQuery, cardsListQuery, useCardAlias, useUpdateCard } from '@/features/cards/queries';
 import { useAliasReady } from '@/features/cards/use-alias-ready';
+import { cardDesignQuery } from '@/features/design/queries';
 import { profileQuery, useChangeSlug, useSaveProfile } from '@/features/profiles/queries';
 import { useSlugAvailability } from '@/features/profiles/use-slug-availability';
 import { applyServerErrors } from '@/lib/form-errors';
@@ -63,9 +64,11 @@ export type EditorNotice = { notice?: string };
 function Preview({ card, profile }: { card: Card; profile: Profile }) {
   const { control } = useFormContext<CardEditorInput, unknown, CardEditorValues>();
   const values = useWatch({ control }) as Partial<CardEditorInput>;
+  // L'aperçu reprend le design de la carte (modèle par défaut tant qu'il n'est pas chargé).
+  const design = useQuery(cardDesignQuery(card.id));
   return (
     <PhoneFrame label={`Aperçu de la carte « ${card.label} »`}>
-      <CardPreviewContent data={toPreviewData(values, profile)} />
+      <CardPreviewContent data={toPreviewData(values, profile)} design={design.data?.design} />
     </PhoneFrame>
   );
 }
@@ -217,6 +220,12 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
               <Eye aria-hidden="true" />
               Aperçu
             </Button>
+            {!readOnly && !card.organizationId && (
+              <ButtonLink to={paths.cardDesign(card.id)} variant="secondary" size="sm">
+                <Palette aria-hidden="true" />
+                Design Studio
+              </ButtonLink>
+            )}
             {card.status === 'ACTIVE' && (
               <a
                 href={publicUrl}

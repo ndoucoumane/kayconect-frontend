@@ -25,6 +25,11 @@ export const endpoints = {
     action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
   },
+  design: {
+    templates: '/design/templates',
+    preview: '/design/preview',
+    card: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/design`,
+  },
   profiles: {
     list: '/profiles',
     slugAvailability: '/profiles/slug-availability',

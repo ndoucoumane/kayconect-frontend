@@ -111,3 +111,12 @@ src/
 - **Identifiant public du profil** (« slug ») : modifiable dans l'éditeur, vérifié en direct (`GET /profiles/slug-availability`, `PUT /profiles/{id}/slug`), unique sur toute la plateforme ; il nomme la fiche contact téléchargée (`{slug}.vcf`). Alias de carte et identifiant de profil partagent les mêmes règles (`src/lib/public-identifier.ts`).
 - **Profil partagé** : un profil peut alimenter plusieurs cartes ; l'éditeur le signale. La mise à jour d'un profil est un remplacement complet : les réseaux non gérés par l'éditeur (GitHub, Behance…) sont conservés.
 - **Démonstration** : `src/mocks/demo-store.ts` conserve les modifications dans le navigateur (les documents PDF restent disponibles jusqu'au rechargement).
+
+## Design Studio
+
+- **Route** : `/espace/cartes/:id/design` (accès depuis « Mes cartes » et l'éditeur de carte).
+- **Contrat backend** (`/design/templates`, `/cards/{id}/design`) : un modèle (gratuit ou premium, versionné) et des personnalisations partielles. Seules les différences avec le modèle sont envoyées (`diffOverrides`) ; une carte épinglée sur une ancienne version reçoit le design complet pour un résultat exact.
+- **Lisibilité** : les contrastes exigés par le backend (texte ≥ 4,5:1 sur le fond — aux deux extrémités d'un dégradé — et sur les blocs, texte secondaire ≥ 3:1) sont vérifiés en direct ; un design illisible ne peut pas être enregistré.
+- **Rendu** : `CardPreviewContent` applique le design (couleurs, fond uni ou dégradé, polices, taille, boutons, disposition, ordre et visibilité des sections) ; il sert à l'éditeur, au studio et servira à la page publique.
+- **Polices** : les huit polices autorisées par le backend sont hébergées dans l'application (`@fontsource`) et chargées à la demande.
+- **Démonstration** : les deux modèles installés par le backend (« Classique », « Nuit ») ; le compte de démonstration est en offre gratuite, le modèle premium s'essaie mais ne s'enregistre pas.

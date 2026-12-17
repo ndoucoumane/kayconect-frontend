@@ -1,4 +1,5 @@
 import type { Card } from '@/types/card';
+import type { DesignOverrides } from '@/types/design';
 import type { Profile } from '@/types/profile';
 import { DEMO_ACCOUNT_ID, demoCards, demoProfiles } from './demo-data';
 
@@ -6,7 +7,14 @@ import { DEMO_ACCOUNT_ID, demoCards, demoProfiles } from './demo-data';
  * Magasin MODIFIABLE de la démonstration (VITE_DATA_SOURCE=mock) : cartes et profils par compte,
  * initialisés à partir des données d'exemple et conservés dans le navigateur.
  */
-type AccountData = { cards: Card[]; profiles: Profile[] };
+/** Design choisi pour une carte : modèle, version épinglée et personnalisations. */
+export type DemoCardDesign = {
+  templateKey: string;
+  version: number;
+  overrides?: DesignOverrides | undefined;
+};
+
+type AccountData = { cards: Card[]; profiles: Profile[]; designs?: Record<string, DemoCardDesign> };
 type StoreShape = Record<string, AccountData>;
 
 const STORAGE_KEY = 'kayconect.demo.store';
