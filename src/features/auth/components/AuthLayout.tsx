@@ -139,8 +139,7 @@ function ShowcaseLayout({
               Vos cartes, vos nouveaux contacts et l’activité de vos rencontres, au même endroit.
             </p>
           </div>
-          {/* Largeur limitée par la hauteur disponible (rapport 1,1) : jamais coupée en bas. */}
-          <LoginShowcase className="w-[min(100%,calc((100dvh-20rem)*1.1))]" />
+          <LoginShowcase />
         </div>
       </aside>
 
