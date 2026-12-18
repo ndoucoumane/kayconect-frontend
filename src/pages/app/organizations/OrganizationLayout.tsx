@@ -22,6 +22,7 @@ const tabs: { path: string; label: string; permission: Permission }[] = [
   { path: 'membres', label: 'Membres', permission: 'MEMBER_READ' },
   { path: 'services', label: 'Services', permission: 'MEMBER_READ' },
   { path: 'cartes', label: 'Cartes', permission: 'ORGANIZATION_READ' },
+  { path: 'contacts', label: 'Contacts', permission: 'CONTACTS_COLLECT' },
   { path: 'design', label: 'Design', permission: 'ORGANIZATION_READ' },
   { path: 'abonnement', label: 'Abonnement', permission: 'BILLING_MANAGE' },
   { path: 'parametres', label: 'Paramètres', permission: 'ORGANIZATION_READ' },

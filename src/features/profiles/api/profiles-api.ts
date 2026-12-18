@@ -52,6 +52,13 @@ export const profilesApi: ProfilesService = {
     return data;
   },
 
+  async setActive(profileId, active) {
+    const { data } = await httpClient.post<Profile>(
+      endpoints.profiles.activation(profileId, active ? 'activate' : 'deactivate'),
+    );
+    return data;
+  },
+
   async setSocialLinks(profileId, socialLinks) {
     const { data } = await httpClient.put<SocialLink[]>(endpoints.profiles.socialLinks(profileId), {
       socialLinks,

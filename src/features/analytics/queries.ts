@@ -8,7 +8,16 @@ export const analyticsKeys = {
   all: ['analytics'] as const,
   card: (cardId: string, range: DateRange) =>
     [...analyticsKeys.all, cardId, range.from, range.to] as const,
+  scans: (cardId: string, range: DateRange) =>
+    [...analyticsKeys.all, 'scans', cardId, range.from, range.to] as const,
 };
+
+export const scanStatisticsQuery = (cardId: string, range: DateRange) =>
+  queryOptions({
+    queryKey: analyticsKeys.scans(cardId, range),
+    queryFn: () => analyticsService.scans(cardId, range),
+    staleTime: 5 * 60_000,
+  });
 
 /**
  * Indicateurs d'une carte. Avec `historyDays` (limite de l'offre), une période qui commence avant

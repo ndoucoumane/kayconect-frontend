@@ -28,6 +28,7 @@ export const endpoints = {
     alias: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/alias`,
     action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
+    scanStats: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/scan-stats`,
   },
   contacts: {
     list: '/contacts',
@@ -40,6 +41,7 @@ export const endpoints = {
       `/contacts/${encodeURIComponent(contactId)}/notes/${encodeURIComponent(noteId)}`,
     interactions: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/interactions`,
     reminders: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/reminders`,
+    dueReminders: '/contacts/reminders/due',
     reminder: (reminderId: string) => `/contacts/reminders/${encodeURIComponent(reminderId)}`,
   },
   qr: {
@@ -56,6 +58,8 @@ export const endpoints = {
     list: '/profiles',
     slugAvailability: '/profiles/slug-availability',
     slug: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/slug`,
+    activation: (profileId: string, action: 'activate' | 'deactivate') =>
+      `/profiles/${encodeURIComponent(profileId)}/${action}`,
     detail: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}`,
     socialLinks: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/social-links`,
     links: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/links`,

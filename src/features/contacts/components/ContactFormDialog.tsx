@@ -68,12 +68,20 @@ type ContactFormDialogProps = {
   /** Contact à modifier ; absent : création. */
   detail?: ContactDetail | undefined;
   onSaved: (contact: Contact) => void;
+  /** Création d'un contact d'entreprise pour cette organisation. */
+  organizationId?: string | undefined;
 };
 
 /** Ajout ou modification d'un contact. */
-export function ContactFormDialog({ open, onClose, detail, onSaved }: ContactFormDialogProps) {
+export function ContactFormDialog({
+  open,
+  onClose,
+  detail,
+  onSaved,
+  organizationId,
+}: ContactFormDialogProps) {
   const save = useSaveContact(detail?.contact.id);
-  const tags = useQuery(contactTagsQuery());
+  const tags = useQuery(contactTagsQuery(detail?.contact.organizationId ?? organizationId));
   const consentFromForm = detail?.contact.consent.origin === 'FORM';
   const {
     register,
@@ -89,7 +97,8 @@ export function ContactFormDialog({ open, onClose, detail, onSaved }: ContactFor
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      onSaved(await save.mutateAsync(toInput(values)));
+      const input = toInput(values);
+      onSaved(await save.mutateAsync(detail ? input : { ...input, organizationId }));
     } catch (error) {
       applyServerErrors(
         error,

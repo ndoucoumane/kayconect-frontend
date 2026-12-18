@@ -12,3 +12,11 @@ export const contactDetails = {
   address: 'Mermoz Sacré-Cœur, Dakar, Sénégal',
   whatsappUrl: 'https://wa.me/221771285612',
 } as const;
+
+/** Immatriculation de l'éditeur (mentions légales). */
+export const legalIdentity = {
+  /** Identifiant fiscal. */
+  ninea: '010455576',
+  /** Registre du commerce et du crédit mobilier. */
+  rccm: 'SN KLK 2023 A 2868',
+} as const;

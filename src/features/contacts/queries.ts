@@ -5,8 +5,9 @@ import { contactsService } from './api';
 export const contactKeys = {
   all: ['contacts'] as const,
   list: (filters: ContactFilters) => [...contactKeys.all, 'list', filters] as const,
-  tags: () => [...contactKeys.all, 'tags'] as const,
+  tags: (organizationId?: string) => [...contactKeys.all, 'tags', organizationId ?? null] as const,
   detail: (contactId: string) => [...contactKeys.all, 'detail', contactId] as const,
+  dueReminders: () => [...contactKeys.all, 'reminders', 'due'] as const,
 };
 
 export const contactsListQuery = (filters: ContactFilters) =>
@@ -17,14 +18,31 @@ export const contactsListQuery = (filters: ContactFilters) =>
     placeholderData: keepPreviousData,
   });
 
-export const contactTagsQuery = () =>
-  queryOptions({ queryKey: contactKeys.tags(), queryFn: () => contactsService.tags() });
+export const contactTagsQuery = (organizationId?: string) =>
+  queryOptions({
+    queryKey: contactKeys.tags(organizationId),
+    queryFn: () => contactsService.tags(organizationId),
+  });
 
 export const contactQuery = (contactId: string) =>
   queryOptions({
     queryKey: contactKeys.detail(contactId),
     queryFn: () => contactsService.get(contactId),
   });
+
+export const dueRemindersQuery = () =>
+  queryOptions({
+    queryKey: contactKeys.dueReminders(),
+    queryFn: () => contactsService.dueReminders(),
+  });
+
+export function useCompleteReminder() {
+  const invalidate = useInvalidateContacts();
+  return useMutation({
+    mutationFn: (reminderId: string) => contactsService.setReminderDone(reminderId, true),
+    onSuccess: invalidate,
+  });
+}
 
 function useInvalidateContacts() {
   const queryClient = useQueryClient();

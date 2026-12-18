@@ -12,11 +12,13 @@ import { ErrorState } from '@/components/ui/StatePanel';
 import { Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
 import { paths } from '@/constants/routes';
+import { hasBeenPublished } from '@/features/cards/card-status';
 import { CardStatusBadge } from '@/features/cards/components/CardStatusBadge';
 import { cardQuery } from '@/features/cards/queries';
 import { ColorField } from '@/features/design/components/ColorField';
 import { qrService } from '@/features/qr/api';
 import { QrImage } from '@/features/qr/components/QrImage';
+import { QrScanStats } from '@/features/qr/components/QrScanStats';
 import { qrQuery, useUpdateQr } from '@/features/qr/queries';
 import { qrColorProblem } from '@/features/qr/qr-render';
 import { useTransientMessage } from '@/hooks/use-transient-message';
@@ -273,6 +275,7 @@ function QrCodeView({
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
+          {hasBeenPublished(card) && <QrScanStats cardId={card.id} />}
           <section
             aria-labelledby="rendu-titre"
             className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-5"

@@ -43,7 +43,12 @@ import {
 import { cardQuery, cardsListQuery, useCardAlias, useUpdateCard } from '@/features/cards/queries';
 import { useAliasReady } from '@/features/cards/use-alias-ready';
 import { cardDesignQuery } from '@/features/design/queries';
-import { profileQuery, useChangeSlug, useSaveProfile } from '@/features/profiles/queries';
+import {
+  profileQuery,
+  useChangeSlug,
+  useProfileActivation,
+  useSaveProfile,
+} from '@/features/profiles/queries';
 import { useSlugAvailability } from '@/features/profiles/use-slug-availability';
 import { applyServerErrors } from '@/lib/form-errors';
 import { toApiError } from '@/services/api/api-error';
@@ -85,6 +90,8 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
   const saveProfile = useSaveProfile(profile.id);
   const changeAlias = useCardAlias(card.id);
   const changeSlug = useChangeSlug(profile.id);
+  const activation = useProfileActivation(profile.id);
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const lifecycle = useCardLifecycle((result) => {
     setFeedback(result);
     if (result.tone === 'success' && result.card && result.card.id !== card.id) {
@@ -185,6 +192,43 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
     (item) => item.action === 'publish' || item.action === 'reactivate',
   );
   const secondaryActions = actions.filter((item) => item !== primaryAction);
+  const canToggleProfile = !readOnly && !profile.organizationOwned;
+  const menuItems = [
+    ...secondaryActions.map((meta) => ({
+      label: meta.label,
+      tone:
+        meta.action === 'archive' || meta.action === 'suspend'
+          ? ('danger' as const)
+          : ('default' as const),
+      onSelect: () => lifecycle.run(card, meta),
+    })),
+    ...(canToggleProfile && profile.status === 'ACTIVE'
+      ? [
+          {
+            label: 'Désactiver le profil',
+            tone: 'danger' as const,
+            onSelect: () => setConfirmDeactivate(true),
+          },
+        ]
+      : []),
+  ];
+
+  const toggleProfile = (active: boolean) =>
+    activation.mutate(active, {
+      onSuccess: () => {
+        setConfirmDeactivate(false);
+        setFeedback({
+          tone: 'success',
+          message: active
+            ? 'Profil réactivé : la carte peut de nouveau être publiée.'
+            : 'Profil désactivé : il n’est plus affiché publiquement.',
+        });
+      },
+      onError: (error) => {
+        setConfirmDeactivate(false);
+        setFeedback({ tone: 'danger', message: toApiError(error).message });
+      },
+    });
   const publicUrl = card.aliasUrl ?? card.permanentUrl;
 
   return (
@@ -250,17 +294,12 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
                 {primaryAction.action === 'publish' ? 'Publier' : 'Réactiver'}
               </Button>
             )}
-            {secondaryActions.length > 0 && (
+            {menuItems.length > 0 && (
               <DropdownMenu
                 label="Plus d’actions pour cette carte"
                 trigger={<MoreHorizontal aria-hidden="true" className="size-5" />}
                 triggerClassName="border-line hover:bg-mist flex size-9 items-center justify-center rounded-lg border bg-white transition-colors"
-                items={secondaryActions.map((meta) => ({
-                  label: meta.label,
-                  tone:
-                    meta.action === 'archive' || meta.action === 'suspend' ? 'danger' : 'default',
-                  onSelect: () => lifecycle.run(card, meta),
-                }))}
+                items={menuItems}
               />
             )}
           </div>
@@ -285,6 +324,17 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
           <Alert tone="warning" title="Profil désactivé">
             Ce profil n’est pas affiché publiquement : la carte ne peut pas être publiée tant qu’il
             reste désactivé.
+            {canToggleProfile && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-3"
+                disabled={activation.isPending}
+                onClick={() => toggleProfile(true)}
+              >
+                Réactiver le profil
+              </Button>
+            )}
           </Alert>
         )}
         {profile.organizationOwned && (
@@ -392,6 +442,20 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
         description="Vos modifications de la carte et du profil seront perdues."
         confirmLabel="Quitter sans enregistrer"
         cancelLabel="Rester sur la page"
+      />
+      <ConfirmDialog
+        open={confirmDeactivate}
+        onClose={() => setConfirmDeactivate(false)}
+        onConfirm={() => toggleProfile(false)}
+        tone="danger"
+        pending={activation.isPending}
+        title="Désactiver ce profil ?"
+        description={
+          sharedWith > 0
+            ? `Le profil est conservé mais n’est plus affiché publiquement, ni sur cette carte ni sur les ${sharedWith + 1} cartes qui l’utilisent. Vous pourrez le réactiver à tout moment.`
+            : 'Le profil est conservé mais n’est plus affiché publiquement. Vous pourrez le réactiver à tout moment.'
+        }
+        confirmLabel="Désactiver le profil"
       />
       {lifecycle.dialog}
     </FormProvider>

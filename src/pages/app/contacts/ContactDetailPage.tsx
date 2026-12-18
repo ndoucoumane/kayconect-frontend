@@ -44,12 +44,16 @@ function Detail({ detail }: { detail: ContactDetail }) {
   const name = contactName(contact);
   const country = countries.find((item) => item.code === detail.countryCode)?.name;
   const place = [detail.city, country].filter(Boolean).join(', ');
+  // Un contact d'entreprise revient à la liste de son organisation.
+  const listPath = contact.organizationId
+    ? `${routes.appOrganization(contact.organizationId)}/contacts`
+    : routes.appContacts;
 
   return (
     <div className="flex flex-col gap-8">
       <title>{`${name} — Contacts — ${brand.name}`}</title>
       <Link
-        to={routes.appContacts}
+        to={listPath}
         className="flex w-fit items-center gap-1.5 rounded-sm text-sm font-semibold text-steel-600 focus-ring hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -280,7 +284,7 @@ function Detail({ detail }: { detail: ContactDetail }) {
         onClose={() => setConfirmErase(false)}
         onConfirm={() =>
           erase.mutate(contact.id, {
-            onSuccess: () => navigate(routes.appContacts, { replace: true }),
+            onSuccess: () => navigate(listPath, { replace: true }),
             onError: (error) => {
               setConfirmErase(false);
               setNotice(null);

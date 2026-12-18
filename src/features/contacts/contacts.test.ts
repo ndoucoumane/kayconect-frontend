@@ -72,6 +72,44 @@ describe('contacts (démonstration)', () => {
     await expect(contactsMock.get(created.id)).rejects.toMatchObject({ status: 404 });
   });
 
+  it('liste les rappels échus non faits, les plus anciens d’abord', async () => {
+    const { id } = await contactsMock.create({
+      ...minimal,
+      company: 'Rappel SA',
+      phone: '+221770000001',
+    });
+    const late = await contactsMock.addReminder(id, {
+      title: 'Relancer',
+      dueAt: '2020-01-02T09:00:00Z',
+    });
+    await contactsMock.addReminder(id, { title: 'Plus tard', dueAt: '2999-01-01T09:00:00Z' });
+    const older = await contactsMock.addReminder(id, {
+      title: 'Appeler',
+      dueAt: '2020-01-01T09:00:00Z',
+    });
+    const due = (await contactsMock.dueReminders()).filter((item) => item.contactId === id);
+    expect(due.map((item) => item.id)).toEqual([older.id, late.id]);
+    await contactsMock.setReminderDone(older.id, true);
+    expect((await contactsMock.dueReminders()).map((item) => item.id)).not.toContain(older.id);
+  });
+
+  it('sépare les contacts personnels de ceux d’une organisation', async () => {
+    const orgId = 'org-test';
+    const created = await contactsMock.create({
+      ...minimal,
+      company: 'Entreprise SA',
+      phone: '+221770000002',
+      tags: ['Salon'],
+      organizationId: orgId,
+    });
+    const shared = await contactsMock.list({ organizationId: orgId });
+    expect(shared.content.map((c) => c.id)).toEqual([created.id]);
+    expect((await contactsMock.list({ size: 100 })).content.map((c) => c.id)).not.toContain(
+      created.id,
+    );
+    expect(await contactsMock.tags(orgId)).toEqual(['salon']);
+  });
+
   it('exporte un CSV lisible par les tableurs et protégé contre les formules', async () => {
     await contactsMock.create({ ...minimal, company: '=HYPERLINK("x")', email: 'a@b.sn' });
     const { blob, filename } = await contactsMock.export('csv');

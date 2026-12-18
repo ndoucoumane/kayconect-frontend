@@ -15,6 +15,7 @@ import {
 import { isDemoMode } from '@/features/auth/api';
 import { ResendVerification } from '@/features/auth/components/ResendVerification';
 import { useAuth } from '@/features/auth/session/use-auth';
+import { DueReminders } from '@/features/dashboard/components/DueReminders';
 import { CardsOverview } from '@/features/dashboard/components/CardsOverview';
 import { FeaturedCardPanel } from '@/features/dashboard/components/FeaturedCardPanel';
 import { QuickActions } from '@/features/dashboard/components/QuickActions';
@@ -132,6 +133,8 @@ export function DashboardPage() {
           sécuriser votre compte.
         </Alert>
       )}
+
+      <DueReminders />
 
       {cardsQuery.isPending ? (
         <DashboardSkeleton />

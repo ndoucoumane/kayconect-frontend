@@ -105,3 +105,11 @@ export function useChangeSlug(profileId: string) {
     onSuccess: invalidate,
   });
 }
+
+export function useProfileActivation(profileId: string) {
+  const invalidate = useInvalidateProfiles();
+  return useMutation({
+    mutationFn: (active: boolean) => profilesService.setActive(profileId, active),
+    onSuccess: invalidate,
+  });
+}

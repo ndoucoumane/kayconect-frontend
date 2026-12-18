@@ -1,4 +1,4 @@
-import { contactDetails } from '@/constants/brand';
+import { contactDetails, legalIdentity } from '@/constants/brand';
 
 /** Bloc de texte : paragraphe, ou liste à puces. */
 export type LegalBlock = string | { list: string[] };
@@ -28,6 +28,8 @@ export const legalNotice: LegalDocument = {
         {
           list: [
             'Service : KayConect, carte de visite numérique professionnelle.',
+            `NINEA : ${legalIdentity.ninea}.`,
+            `RCCM : ${legalIdentity.rccm}.`,
             'Responsable de la publication : Mor Ndao.',
             `Adresse : ${contactDetails.address}.`,
             `Téléphone : ${contactDetails.phoneDisplay}.`,

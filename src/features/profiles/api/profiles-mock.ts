@@ -169,6 +169,13 @@ export const profilesMock: ProfilesService = {
     return touch(profile);
   },
 
+  async setActive(profileId, active) {
+    await demoDelay();
+    const profile = findProfile(profileId);
+    profile.status = active ? 'ACTIVE' : 'INACTIVE';
+    return touch(profile);
+  },
+
   async setSocialLinks(profileId, links) {
     await demoDelay();
     if (links.length > MAX_SOCIAL_LINKS) {

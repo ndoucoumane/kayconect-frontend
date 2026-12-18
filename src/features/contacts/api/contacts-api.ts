@@ -17,15 +17,17 @@ function filenameFrom(header: unknown, fallback: string) {
 }
 
 export const contactsApi: ContactsService = {
-  async list({ q, tag, category, status, page = 0, size = 20 } = {}) {
+  async list({ organizationId, q, tag, category, status, page = 0, size = 20 } = {}) {
     const { data } = await httpClient.get<Page<Contact>>(endpoints.contacts.list, {
-      params: { q: q || undefined, tag, category, status, page, size },
+      params: { organizationId, q: q || undefined, tag, category, status, page, size },
     });
     return data;
   },
 
-  async tags() {
-    const { data } = await httpClient.get<string[]>(endpoints.contacts.tags);
+  async tags(organizationId) {
+    const { data } = await httpClient.get<string[]>(endpoints.contacts.tags, {
+      params: { organizationId },
+    });
     return data;
   },
 
@@ -83,10 +85,16 @@ export const contactsApi: ContactsService = {
     return data;
   },
 
-  async export(format) {
+  async dueReminders() {
+    const { data } = await httpClient.get<ContactReminder[]>(endpoints.contacts.dueReminders);
+    return data;
+  },
+
+  async export(format, organizationId) {
     const response = await httpClient.get<Blob>(
       format === 'csv' ? endpoints.contacts.exportCsv : endpoints.contacts.exportVcf,
       {
+        params: { organizationId },
         responseType: 'blob',
         // Le backend ne produit que le fichier : un Accept JSON serait refusé (406).
         headers: { Accept: `${format === 'csv' ? 'text/csv' : 'text/vcard'}, ${PROBLEM_JSON}` },

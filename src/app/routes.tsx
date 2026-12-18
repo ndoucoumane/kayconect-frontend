@@ -247,6 +247,13 @@ const appSpaceRoutes: RouteObject[] = [
             }),
           },
           {
+            path: 'contacts',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationContactsPage'))
+                .OrganizationContactsPage,
+            }),
+          },
+          {
             path: 'design',
             lazy: async () => ({
               Component: (await import('@/pages/app/organizations/OrganizationDesignPage'))

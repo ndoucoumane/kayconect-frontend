@@ -152,6 +152,10 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
     update: () => profilesApi.update(ID, profileDetails),
     checkSlug: () => profilesApi.checkSlug('awa-diop'),
     changeSlug: () => profilesApi.changeSlug(ID, 'awa-diop'),
+    setActive: async () => {
+      await profilesApi.setActive(ID, false);
+      await profilesApi.setActive(ID, true);
+    },
     setSocialLinks: () =>
       profilesApi.setSocialLinks(ID, [
         { platform: 'LINKEDIN', url: 'https://linkedin.com/in/a', visibility: 'PUBLIC' },
@@ -178,6 +182,7 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
   },
   analyticsApi: {
     forCard: () => analyticsApi.forCard(ID, { from: '2026-11-18', to: '2026-12-17' }),
+    scans: () => analyticsApi.scans(ID, { from: '2026-11-18', to: '2026-12-17' }),
   },
   designApi: {
     listTemplates: () => designApi.listTemplates(),
@@ -205,8 +210,11 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
     },
   },
   contactsApi: {
-    list: () => contactsApi.list({ q: 'awa', tag: 'Salon', category: 'CLIENT', status: 'NEW' }),
-    tags: () => contactsApi.tags(),
+    list: async () => {
+      await contactsApi.list({ q: 'awa', tag: 'Salon', category: 'CLIENT', status: 'NEW' });
+      await contactsApi.list({ organizationId: ID });
+    },
+    tags: () => contactsApi.tags(ID),
     get: () => contactsApi.get(ID),
     create: () => contactsApi.create(contactInput),
     update: () => contactsApi.update(ID, contactInput),
@@ -217,9 +225,10 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
     addReminder: () =>
       contactsApi.addReminder(ID, { title: 'Relancer', dueAt: '2026-12-20T10:00:00Z' }),
     setReminderDone: () => contactsApi.setReminderDone(ID, true),
+    dueReminders: () => contactsApi.dueReminders(),
     export: async () => {
       await contactsApi.export('csv');
-      await contactsApi.export('vcf');
+      await contactsApi.export('vcf', ID);
     },
   },
   organizationsApi: {
