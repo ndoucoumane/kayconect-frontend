@@ -2,6 +2,7 @@ import type { Card } from '@/types/card';
 import type { ContactDetail } from '@/types/contact';
 import type { DesignOverrides } from '@/types/design';
 import type { QrSettings } from '@/types/qr';
+import type { CardOrder, NfcChip, PhysicalCard } from '@/types/physical-card';
 import type { BillingPeriod, Payment } from '@/types/subscription';
 import type { Profile } from '@/types/profile';
 import { demoContacts } from './demo-contacts';
@@ -41,6 +42,9 @@ type AccountData = {
   /** L'essai gratuit n'est proposé qu'une fois. */
   trialUsed?: boolean;
   payments?: Payment[];
+  cardOrders?: CardOrder[];
+  physicalCards?: PhysicalCard[];
+  nfcChips?: NfcChip[];
 };
 type StoreShape = Record<string, AccountData>;
 

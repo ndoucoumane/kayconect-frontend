@@ -149,6 +149,14 @@ src/
 - **Statistiques** : la limite d'historique de l'offre est lue ici ; une période hors offre n'est plus demandée au backend (plus de 422), et les messages proposent « Voir les offres ».
 - **Démonstration** : compte en offre Gratuit ; l'essai fonctionne, une commande reste en attente (aucune confirmation de paiement possible sans l'administration).
 
+## Cartes physiques et NFC
+
+- **Route** : `/espace/cartes-physiques` (menu « Cartes physiques ») : commandes, exemplaires reçus (`GET /physical-cards`) et puces NFC.
+- **Commande** (`/espace/cartes-physiques/commander`, `POST /card-orders`) : supports du catalogue (`/public/card-products`, en rupture : « Bientôt disponible »), quantité, carte numérique liée, nom et fonction imprimés ; livraison par zone (`/public/delivery-zones`) ou retrait gratuit ; récapitulatif TTC. Réglée d'avance : référence `CMD-…` et consignes valables 7 jours.
+- **Suivi** (`/espace/cartes-physiques/commandes/:id`) : étapes (règlement, fabrication, expédition ou retrait, livraison), transporteur, annulation tant que la commande n'est pas réglée, facture PDF, exemplaires produits.
+- **Puces NFC** (`/nfc/sessions`, `/nfc/chips`) : session sécurisée (URL à écrire, jeton de 10 minutes), écriture et lecture de l'UID avec Web NFC (Chrome sur Android, `src/lib/web-nfc.ts`), ou saisie de l'UID après écriture avec une autre application ; désactivation en cas de perte ou de vol.
+- **Démonstration** : les supports PVC sont en stock ; une commande reste en attente (le règlement est confirmé par l'administration).
+
 ## Paramètres
 
 - **Route** : `/espace/parametres`.

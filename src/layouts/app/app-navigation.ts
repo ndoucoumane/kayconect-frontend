@@ -3,6 +3,7 @@ import {
   Gem,
   IdCard,
   LayoutDashboard,
+  Nfc,
   Settings,
   SquarePlus,
   Users,
@@ -19,6 +20,7 @@ export const appNavigation: AppNavItem[] = [
   { label: 'Créer une carte', to: routes.appNewCard, icon: SquarePlus },
   { label: 'Contacts', to: routes.appContacts, icon: Users },
   { label: 'Statistiques', to: routes.appStatistics, icon: ChartColumn },
+  { label: 'Cartes physiques', to: routes.appPhysicalCards, icon: Nfc },
   { label: 'Abonnement', to: routes.appSubscription, icon: Gem },
   { label: 'Paramètres', to: routes.appSettings, icon: Settings },
 ];

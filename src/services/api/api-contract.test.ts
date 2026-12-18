@@ -11,6 +11,7 @@ import { contactsApi } from '@/features/contacts/api/contacts-api';
 import { designApi } from '@/features/design/api/design-api';
 import { profilesApi } from '@/features/profiles/api/profiles-api';
 import { publicCardApi } from '@/features/public-card/api/public-card-api';
+import { physicalCardsApi } from '@/features/physical-cards/api/physical-cards-api';
 import { pricingApi } from '@/features/pricing/api/pricing-api';
 import { qrApi } from '@/features/qr/api/qr-api';
 import { subscriptionApi } from '@/features/subscription/api/subscription-api';
@@ -220,6 +221,34 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
       await contactsApi.export('vcf');
     },
   },
+  physicalCardsApi: {
+    placeOrder: () =>
+      physicalCardsApi.placeOrder({
+        items: [
+          { productCode: 'PVC_NFC', quantity: 2, digitalCardId: ID, printedTitle: 'Directrice' },
+        ],
+        fulfillment: 'DELIVERY',
+        deliveryZoneCode: 'DAKAR',
+        recipientName: 'Awa Diop',
+        recipientPhone: '+221771234567',
+        addressLine: 'Sacré-Cœur 3',
+        city: 'Dakar',
+        countryCode: 'SN',
+        deliveryNotes: 'Après 14 h',
+      }),
+    orders: () => physicalCardsApi.orders(),
+    order: () => physicalCardsApi.order(ID),
+    cancelOrder: () => physicalCardsApi.cancelOrder(ID),
+    physicalCards: () => physicalCardsApi.physicalCards(),
+    chips: () => physicalCardsApi.chips(),
+    openNfcSession: () => physicalCardsApi.openNfcSession({ digitalCardId: ID }),
+    confirmNfcSession: () =>
+      physicalCardsApi.confirmNfcSession(
+        { id: ID, token: 'jeton' },
+        { uid: '04:A2:3B:4C:5D:6E:80', model: 'NTAG215' },
+      ),
+    deactivateChip: () => physicalCardsApi.deactivateChip(ID, 'Perte'),
+  },
   subscriptionApi: {
     get: () => subscriptionApi.get(),
     startTrial: () => subscriptionApi.startTrial('PRO'),
@@ -257,6 +286,7 @@ const services: Record<string, object> = {
   authApi,
   pricingApi,
   subscriptionApi,
+  physicalCardsApi,
   cardsApi,
   profilesApi,
   analyticsApi,

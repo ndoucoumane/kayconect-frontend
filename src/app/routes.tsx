@@ -207,6 +207,25 @@ const appSpaceRoutes: RouteObject[] = [
         }),
       },
       {
+        path: 'cartes-physiques',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/physical-cards/PhysicalCardsPage'))
+            .PhysicalCardsPage,
+        }),
+      },
+      {
+        path: 'cartes-physiques/commander',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/physical-cards/OrderCardsPage')).OrderCardsPage,
+        }),
+      },
+      {
+        path: 'cartes-physiques/commandes/:orderId',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/physical-cards/CardOrderPage')).CardOrderPage,
+        }),
+      },
+      {
         path: 'abonnement',
         lazy: async () => ({
           Component: (await import('@/pages/app/subscription/SubscriptionPage')).SubscriptionPage,

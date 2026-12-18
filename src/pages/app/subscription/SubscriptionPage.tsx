@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, Copy, CreditCard, Download, Sparkles } from 'lucide-react';
+import { Check, CreditCard, Download, Sparkles } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
+import { CopyButton } from '@/components/shared/CopyButton';
 import { Alert } from '@/components/ui/Alert';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -273,7 +274,6 @@ function PendingPayment({
   onNotice: (message: string) => void;
 }) {
   const cancel = useCancelPayment();
-  const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -311,21 +311,7 @@ function PendingPayment({
           <code className="text-lg font-extrabold tracking-wider text-ink">
             {payment.reference}
           </code>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(payment.reference);
-                setCopied(true);
-              } catch {
-                setCopied(false);
-              }
-            }}
-          >
-            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-            {copied ? 'Copiée' : 'Copier'}
-          </Button>
+          <CopyButton value={payment.reference} />
         </div>
         {payment.instructions && (
           <p className="text-[0.9375rem] leading-relaxed text-ink">{payment.instructions}</p>

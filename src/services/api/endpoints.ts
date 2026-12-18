@@ -65,6 +65,18 @@ export const endpoints = {
     document: (profileId: string, documentId: string) =>
       `/profiles/${encodeURIComponent(profileId)}/documents/${encodeURIComponent(documentId)}`,
   },
+  cardOrders: {
+    list: '/card-orders',
+    detail: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}`,
+    cancel: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}/cancel`,
+  },
+  physicalCards: '/physical-cards',
+  nfc: {
+    sessions: '/nfc/sessions',
+    confirm: (sessionId: string) => `/nfc/sessions/${encodeURIComponent(sessionId)}/confirm`,
+    chips: '/nfc/chips',
+    deactivate: (chipId: string) => `/nfc/chips/${encodeURIComponent(chipId)}/deactivate`,
+  },
   subscription: {
     me: '/subscriptions/me',
     checkout: '/subscriptions/me/checkout',

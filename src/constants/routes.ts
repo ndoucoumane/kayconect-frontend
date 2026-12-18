@@ -19,6 +19,9 @@ export const routes = {
   appStatistics: '/espace/statistiques',
   appSettings: '/espace/parametres',
   appSubscription: '/espace/abonnement',
+  appPhysicalCards: '/espace/cartes-physiques',
+  appOrderCards: '/espace/cartes-physiques/commander',
+  appCardOrder: (orderId: string) => `/espace/cartes-physiques/commandes/${orderId}`,
   /** Page publique d'une carte : cible de la redirection du backend (/p/{publicId} → /cards/{publicId}). */
   publicCardPattern: '/cards/:publicId',
   publicCardUnavailable: '/cards/unavailable',
