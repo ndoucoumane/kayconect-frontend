@@ -21,6 +21,7 @@ export const endpoints = {
     session: (sessionId: string) => `/users/me/sessions/${encodeURIComponent(sessionId)}`,
   },
   cards: {
+    assigned: '/cards/assigned',
     list: '/cards',
     aliasAvailability: '/cards/alias-availability',
     detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}`,
@@ -65,6 +66,36 @@ export const endpoints = {
     document: (profileId: string, documentId: string) =>
       `/profiles/${encodeURIComponent(profileId)}/documents/${encodeURIComponent(documentId)}`,
   },
+  organizations: {
+    list: '/organizations',
+    detail: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}`,
+    logo: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/logo`,
+    members: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/members`,
+    member: (orgId: string, membershipId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(membershipId)}`,
+    memberUnits: (orgId: string, membershipId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(membershipId)}/units`,
+    leave: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/members/me/leave`,
+    invitations: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/invitations`,
+    invitationAction: (orgId: string, invitationId: string, action: 'resend' | 'revoke') =>
+      `/organizations/${encodeURIComponent(orgId)}/invitations/${encodeURIComponent(invitationId)}/${action}`,
+    units: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/units`,
+    unit: (orgId: string, unitId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/units/${encodeURIComponent(unitId)}`,
+    profiles: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/profiles`,
+    cards: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/cards`,
+    cardHolder: (orgId: string, cardId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/cards/${encodeURIComponent(cardId)}/holder`,
+    design: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/design`,
+    analytics: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/analytics`,
+    subscription: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/subscription`,
+  },
+  invitations: {
+    mine: '/invitations',
+    resolve: '/invitations/resolve',
+    action: (invitationId: string, action: 'accept' | 'decline') =>
+      `/invitations/${encodeURIComponent(invitationId)}/${action}`,
+  },
   cardOrders: {
     list: '/card-orders',
     detail: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}`,
@@ -79,13 +110,6 @@ export const endpoints = {
   },
   subscription: {
     me: '/subscriptions/me',
-    checkout: '/subscriptions/me/checkout',
-    trial: '/subscriptions/me/trial',
-    payments: '/subscriptions/me/payments',
-    cancelPayment: (paymentId: string) =>
-      `/subscriptions/me/payments/${encodeURIComponent(paymentId)}/cancel`,
-    cancel: '/subscriptions/me/cancel',
-    resume: '/subscriptions/me/resume',
   },
   invoices: {
     list: '/invoices',

@@ -17,16 +17,6 @@ const devRoutes: RouteObject[] = import.meta.env.DEV
     ]
   : [];
 
-/** Destinations déjà référencées par la navigation, livrées dans les lots suivants. */
-const plannedPages: { path: string; title: string; description: string }[] = [
-  {
-    path: routes.business,
-    title: 'KayConect Business',
-    description:
-      'La présentation complète de l’offre dédiée aux entreprises et aux organisations arrive prochainement.',
-  },
-];
-
 /** Redirige un lien d'email du backend vers la route française, en conservant ?token=…. */
 const forwardTo =
   (target: string) =>
@@ -89,6 +79,24 @@ const authRoutes: RouteObject[] = [
   { path: backendEmailPaths.login, loader: forwardTo(routes.login) },
   { path: backendEmailPaths.verifyEmail, loader: forwardTo(routes.verifyEmail) },
   { path: backendEmailPaths.resetPassword, loader: forwardTo(routes.resetPassword) },
+  // Liens des emails du backend vers l'espace connecté (la garde d'authentification prend le relais).
+  { path: backendEmailPaths.invitation, loader: forwardTo(routes.appInvitation) },
+  { path: backendEmailPaths.billing, loader: () => redirect(routes.appSubscription) },
+  {
+    path: backendEmailPaths.organizationMembers,
+    loader: ({ params }: { params: { orgId?: string } }) =>
+      redirect(`${routes.appOrganization(params.orgId ?? '')}/membres`),
+  },
+  {
+    path: backendEmailPaths.organizationBilling,
+    loader: ({ params }: { params: { orgId?: string } }) =>
+      redirect(`${routes.appOrganization(params.orgId ?? '')}/abonnement`),
+  },
+  {
+    path: backendEmailPaths.cardOrder,
+    loader: ({ params }: { params: { orderId?: string } }) =>
+      redirect(routes.appCardOrder(params.orderId ?? '')),
+  },
 ];
 
 /** Sections de l'espace connecté livrées dans les lots suivants. */
@@ -197,6 +205,77 @@ const appSpaceRoutes: RouteObject[] = [
         }),
       },
       {
+        path: 'entreprise',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/organizations/OrganizationsPage'))
+            .OrganizationsPage,
+        }),
+      },
+      {
+        path: 'entreprise/:orgId',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/organizations/OrganizationLayout'))
+            .OrganizationLayout,
+        }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationOverviewPage'))
+                .OrganizationOverviewPage,
+            }),
+          },
+          {
+            path: 'membres',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationMembersPage'))
+                .OrganizationMembersPage,
+            }),
+          },
+          {
+            path: 'services',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationUnitsPage'))
+                .OrganizationUnitsPage,
+            }),
+          },
+          {
+            path: 'cartes',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationCardsPage'))
+                .OrganizationCardsPage,
+            }),
+          },
+          {
+            path: 'design',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationDesignPage'))
+                .OrganizationDesignPage,
+            }),
+          },
+          {
+            path: 'abonnement',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationSubscriptionPage'))
+                .OrganizationSubscriptionPage,
+            }),
+          },
+          {
+            path: 'parametres',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/organizations/OrganizationSettingsPage'))
+                .OrganizationSettingsPage,
+            }),
+          },
+        ],
+      },
+      {
+        path: 'invitations',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/organizations/InvitationPage')).InvitationPage,
+        }),
+      },
+      {
         path: 'abonnement',
         lazy: async () => ({
           Component: (await import('@/pages/app/subscription/SubscriptionPage')).SubscriptionPage,
@@ -225,6 +304,12 @@ export const appRoutes: RouteObject[] = [
           {
             index: true,
             lazy: async () => ({ Component: (await import('@/pages/public/HomePage')).HomePage }),
+          },
+          {
+            path: routes.business,
+            lazy: async () => ({
+              Component: (await import('@/pages/public/BusinessPage')).BusinessPage,
+            }),
           },
           {
             path: routes.help,
@@ -258,13 +343,6 @@ export const appRoutes: RouteObject[] = [
               Component: (await import('@/pages/public/PricingPage')).PricingPage,
             }),
           },
-          ...plannedPages.map(({ path, title, description }) => ({
-            path,
-            lazy: async () => {
-              const { ComingSoonPage } = await import('@/pages/public/ComingSoonPage');
-              return { element: <ComingSoonPage title={title} description={description} /> };
-            },
-          })),
           ...devRoutes,
         ],
       },

@@ -326,6 +326,12 @@ function requireCurrentAccount(): StoredAccount {
   return account;
 }
 
+/** Compte de démonstration (sans mot de passe), pour les membres d'une organisation. */
+export function demoAccountById(accountId: string): Account | null {
+  const account = loadAccounts().find((item) => item.id === accountId);
+  return account ? toAccount(account) : null;
+}
+
 /** Identifiant du compte de démonstration connecté (null si aucun). */
 export function currentDemoAccountId(): string | null {
   const token = tokenStore.getAccessToken() ?? '';

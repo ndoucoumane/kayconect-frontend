@@ -19,6 +19,9 @@ export const routes = {
   appStatistics: '/espace/statistiques',
   appSettings: '/espace/parametres',
   appSubscription: '/espace/abonnement',
+  appOrganizations: '/espace/entreprise',
+  appOrganization: (orgId: string) => `/espace/entreprise/${orgId}`,
+  appInvitation: '/espace/invitations',
   appPhysicalCards: '/espace/cartes-physiques',
   appOrderCards: '/espace/cartes-physiques/commander',
   appCardOrder: (orderId: string) => `/espace/cartes-physiques/commandes/${orderId}`,
@@ -41,6 +44,11 @@ export const backendEmailPaths = {
   login: '/login',
   verifyEmail: '/verify-email',
   resetPassword: '/reset-password',
+  invitation: '/invitations/accept',
+  billing: '/billing',
+  organizationMembers: '/organizations/:orgId/members',
+  organizationBilling: '/organizations/:orgId/billing',
+  cardOrder: '/card-orders/:orderId',
 } as const;
 
 /** Chemins paramétrés. */

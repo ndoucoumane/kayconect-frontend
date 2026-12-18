@@ -12,9 +12,10 @@ import { designApi } from '@/features/design/api/design-api';
 import { profilesApi } from '@/features/profiles/api/profiles-api';
 import { publicCardApi } from '@/features/public-card/api/public-card-api';
 import { physicalCardsApi } from '@/features/physical-cards/api/physical-cards-api';
+import { organizationsApi } from '@/features/organizations/api/organizations-api';
 import { pricingApi } from '@/features/pricing/api/pricing-api';
 import { qrApi } from '@/features/qr/api/qr-api';
-import { subscriptionApi } from '@/features/subscription/api/subscription-api';
+import { subscriptionApi, subscriptionApiFor } from '@/features/subscription/api/subscription-api';
 import contract from './__contract__/openapi-operations.json';
 import { httpClient } from './http-client';
 
@@ -221,6 +222,82 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
       await contactsApi.export('vcf');
     },
   },
+  organizationsApi: {
+    list: () => organizationsApi.list(),
+    get: () => organizationsApi.get(ID),
+    create: () =>
+      organizationsApi.create({
+        name: 'Teranga Logistique',
+        legalName: 'Teranga Logistique SARL',
+        registrationNumber: 'SN-DKR-2026-B-123',
+        taxId: '0123456789',
+        email: 'contact@teranga.sn',
+        phone: '+221338000000',
+        website: 'https://teranga.sn',
+        addressLine: 'Mermoz',
+        city: 'Dakar',
+        countryCode: 'SN',
+        brandColor: '#2445D8',
+      }),
+    update: () => organizationsApi.update(ID, { name: 'Teranga Logistique' }),
+    uploadLogo: () =>
+      organizationsApi.uploadLogo(ID, new File(['x'], 'logo.png', { type: 'image/png' })),
+    deleteLogo: () => organizationsApi.deleteLogo(ID),
+    members: () => organizationsApi.members(ID),
+    changeRole: () => organizationsApi.changeRole(ID, ID, 'MANAGER'),
+    assignUnits: () => organizationsApi.assignUnits(ID, ID, { departmentId: ID, teamIds: [ID] }),
+    removeMember: () => organizationsApi.removeMember(ID, ID),
+    leave: () => organizationsApi.leave(ID),
+    invitations: () => organizationsApi.invitations(ID),
+    invite: () => organizationsApi.invite(ID, { email: 'a@b.sn', role: 'MEMBER' }),
+    resendInvitation: () => organizationsApi.resendInvitation(ID, ID),
+    revokeInvitation: () => organizationsApi.revokeInvitation(ID, ID),
+    myInvitations: () => organizationsApi.myInvitations(),
+    resolveInvitation: () => organizationsApi.resolveInvitation('jeton'),
+    acceptInvitation: () => organizationsApi.acceptInvitation(ID),
+    declineInvitation: () => organizationsApi.declineInvitation(ID),
+    units: () => organizationsApi.units(ID),
+    createUnit: () =>
+      organizationsApi.createUnit(ID, {
+        type: 'TEAM',
+        name: 'Ventes',
+        description: 'Dakar',
+        parentId: ID,
+      }),
+    updateUnit: () => organizationsApi.updateUnit(ID, ID, { name: 'Ventes' }),
+    deleteUnit: () => organizationsApi.deleteUnit(ID, ID),
+    profiles: () => organizationsApi.profiles(ID),
+    createProfile: () =>
+      organizationsApi.createProfile(ID, {
+        firstName: 'Awa',
+        lastName: 'Diop',
+        jobTitle: 'Directrice',
+      }),
+    cards: () => organizationsApi.cards(ID),
+    createCard: () =>
+      organizationsApi.createCard(ID, { profileId: ID, label: 'Carte', holderMembershipId: ID }),
+    assignHolder: () => organizationsApi.assignHolder(ID, ID, ID),
+    releaseHolder: () => organizationsApi.releaseHolder(ID, ID),
+    assignedCards: () => organizationsApi.assignedCards(),
+    design: () => organizationsApi.design(ID),
+    saveDesign: () =>
+      organizationsApi.saveDesign(ID, { templateKey: 'kayconect-classic', upgradeToLatest: true }),
+    resetDesign: () => organizationsApi.resetDesign(ID),
+    analytics: () => organizationsApi.analytics(ID, { from: '2026-11-18', to: '2026-12-17' }),
+  },
+  organizationSubscriptionApi: Object.fromEntries(
+    Object.keys(subscriptionApiFor(ID)).map((method) => [
+      method,
+      () => {
+        const api = subscriptionApiFor(ID);
+        if (method === 'checkout') return api.checkout('BUSINESS', 'YEARLY', 5);
+        if (method === 'startTrial') return api.startTrial('BUSINESS', 5);
+        if (method === 'cancelPayment') return api.cancelPayment(ID);
+        if (method === 'invoicePdf') return api.invoicePdf({ id: ID, number: 'KC-2026-000002' });
+        return (api[method as keyof typeof api] as () => Promise<unknown>)();
+      },
+    ]),
+  ),
   physicalCardsApi: {
     placeOrder: () =>
       physicalCardsApi.placeOrder({
@@ -287,6 +364,8 @@ const services: Record<string, object> = {
   pricingApi,
   subscriptionApi,
   physicalCardsApi,
+  organizationsApi,
+  organizationSubscriptionApi: subscriptionApiFor(ID),
   cardsApi,
   profilesApi,
   analyticsApi,

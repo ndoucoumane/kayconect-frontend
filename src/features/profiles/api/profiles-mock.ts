@@ -4,6 +4,7 @@ import {
   demoAccount,
   demoDelay,
   demoNow,
+  findAccessibleProfile,
   saveDemoStore,
 } from '@/mocks/demo-store';
 import { checkIdentifier, suggestIdentifier } from '@/lib/public-identifier';
@@ -28,7 +29,8 @@ function account() {
 }
 
 function findProfile(profileId: string): Profile {
-  const profile = account().profiles.find((item) => item.id === profileId);
+  account();
+  const profile = findAccessibleProfile(currentDemoAccountId() ?? '', profileId);
   if (!profile) throw new ApiError('Profil introuvable.', { status: 404, code: 'NOT_FOUND' });
   return profile;
 }

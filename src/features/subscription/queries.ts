@@ -1,33 +1,44 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { analyticsKeys } from '@/features/analytics/queries';
 import type { BillingPeriod } from '@/types/subscription';
-import { subscriptionService } from './api';
+import { subscriptionServiceFor } from './api';
+
+/** Portée d'un abonnement : personnel, ou une organisation (identifiant). */
+const scopeKey = (organizationId?: string) => organizationId ?? 'me';
 
 export const subscriptionKeys = {
   all: ['subscription'] as const,
-  overview: ['subscription', 'overview'] as const,
-  payments: ['subscription', 'payments'] as const,
-  invoices: ['subscription', 'invoices'] as const,
+  scope: (organizationId?: string) => ['subscription', scopeKey(organizationId)] as const,
+  overview: (organizationId?: string) =>
+    ['subscription', scopeKey(organizationId), 'overview'] as const,
+  payments: (organizationId?: string) =>
+    ['subscription', scopeKey(organizationId), 'payments'] as const,
+  invoices: (organizationId?: string) =>
+    ['subscription', scopeKey(organizationId), 'invoices'] as const,
 };
 
-export const subscriptionQuery = () =>
-  queryOptions({ queryKey: subscriptionKeys.overview, queryFn: () => subscriptionService.get() });
-
-export const paymentsQuery = () =>
+export const subscriptionQuery = (organizationId?: string) =>
   queryOptions({
-    queryKey: subscriptionKeys.payments,
-    queryFn: () => subscriptionService.payments(),
+    queryKey: subscriptionKeys.overview(organizationId),
+    queryFn: () => subscriptionServiceFor(organizationId).get(),
   });
 
-export const invoicesQuery = () =>
+export const paymentsQuery = (organizationId?: string) =>
   queryOptions({
-    queryKey: subscriptionKeys.invoices,
-    queryFn: () => subscriptionService.invoices(),
+    queryKey: subscriptionKeys.payments(organizationId),
+    queryFn: () => subscriptionServiceFor(organizationId).payments(),
+  });
+
+export const invoicesQuery = (organizationId?: string) =>
+  queryOptions({
+    queryKey: subscriptionKeys.invoices(organizationId),
+    queryFn: () => subscriptionServiceFor(organizationId).invoices(),
   });
 
 /**
- * Historique de statistiques inclus dans l'offre (jours ; undefined : sans limite). `ready` reste faux
- * tant que l'offre n'est pas connue ; en cas d'échec, aucune limite n'est appliquée côté frontend.
+ * Historique de statistiques inclus dans l'offre personnelle (jours ; undefined : sans limite).
+ * `ready` reste faux tant que l'offre n'est pas connue ; en cas d'échec, aucune limite n'est
+ * appliquée côté frontend.
  */
 export function useHistoryLimit() {
   const subscription = useQuery(subscriptionQuery());
@@ -38,46 +49,61 @@ export function useHistoryLimit() {
 }
 
 /** L'offre change : limites, consommation, commandes et statistiques accessibles sont relus. */
-function useInvalidateSubscription() {
+function useInvalidateSubscription(organizationId?: string) {
   const queryClient = useQueryClient();
   return () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: subscriptionKeys.all }),
+      queryClient.invalidateQueries({ queryKey: subscriptionKeys.scope(organizationId) }),
       queryClient.invalidateQueries({ queryKey: analyticsKeys.all }),
     ]);
 }
 
-export function useStartTrial() {
-  const invalidate = useInvalidateSubscription();
+export function useStartTrial(organizationId?: string) {
+  const invalidate = useInvalidateSubscription(organizationId);
   return useMutation({
-    mutationFn: (planCode: string) => subscriptionService.startTrial(planCode),
+    mutationFn: ({ planCode, seats }: { planCode: string; seats?: number | undefined }) =>
+      subscriptionServiceFor(organizationId).startTrial(planCode, seats),
     onSuccess: invalidate,
   });
 }
 
-export function useCheckout() {
-  const invalidate = useInvalidateSubscription();
+export function useCheckout(organizationId?: string) {
+  const invalidate = useInvalidateSubscription(organizationId);
   return useMutation({
-    mutationFn: ({ planCode, billingPeriod }: { planCode: string; billingPeriod: BillingPeriod }) =>
-      subscriptionService.checkout(planCode, billingPeriod),
+    mutationFn: ({
+      planCode,
+      billingPeriod,
+      seats,
+    }: {
+      planCode: string;
+      billingPeriod: BillingPeriod;
+      seats?: number | undefined;
+    }) => subscriptionServiceFor(organizationId).checkout(planCode, billingPeriod, seats),
     onSuccess: invalidate,
   });
 }
 
-export function useCancelPayment() {
-  const invalidate = useInvalidateSubscription();
+export function useCancelPayment(organizationId?: string) {
+  const invalidate = useInvalidateSubscription(organizationId);
   return useMutation({
-    mutationFn: (paymentId: string) => subscriptionService.cancelPayment(paymentId),
+    mutationFn: (paymentId: string) =>
+      subscriptionServiceFor(organizationId).cancelPayment(paymentId),
     onSuccess: invalidate,
   });
 }
 
-export function useCancelSubscription() {
-  const invalidate = useInvalidateSubscription();
-  return useMutation({ mutationFn: () => subscriptionService.cancel(), onSuccess: invalidate });
+export function useCancelSubscription(organizationId?: string) {
+  const invalidate = useInvalidateSubscription(organizationId);
+  return useMutation({
+    mutationFn: () => subscriptionServiceFor(organizationId).cancel(),
+    onSuccess: invalidate,
+  });
 }
 
-export function useResumeSubscription() {
-  const invalidate = useInvalidateSubscription();
-  return useMutation({ mutationFn: () => subscriptionService.resume(), onSuccess: invalidate });
+export function useResumeSubscription(organizationId?: string) {
+  const invalidate = useInvalidateSubscription(organizationId);
+  return useMutation({
+    mutationFn: () => subscriptionServiceFor(organizationId).resume(),
+    onSuccess: invalidate,
+  });
 }

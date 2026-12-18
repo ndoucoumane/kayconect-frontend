@@ -11,6 +11,7 @@ import { brand } from '@/constants/brand';
 import { routes } from '@/constants/routes';
 import { cardStatusMeta } from '@/features/cards/card-status';
 import { CardListItem } from '@/features/cards/components/CardListItem';
+import { AssignedCards } from '@/features/organizations/components/AssignedCards';
 import {
   useCardLifecycle,
   type LifecycleFeedback,
@@ -148,6 +149,7 @@ export function CardsListPage() {
           )}
         </>
       )}
+      <AssignedCards />
       {lifecycle.dialog}
     </div>
   );

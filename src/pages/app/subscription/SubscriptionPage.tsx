@@ -6,6 +6,8 @@ import { CopyButton } from '@/components/shared/CopyButton';
 import { Alert } from '@/components/ui/Alert';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { FormField } from '@/components/ui/FormField';
+import { Input } from '@/components/ui/Input';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Spinner';
@@ -20,7 +22,7 @@ import {
   yearlySavingMonths,
 } from '@/features/pricing/plan-offer';
 import { plansQuery } from '@/features/pricing/queries';
-import { subscriptionService } from '@/features/subscription/api';
+import { subscriptionServiceFor } from '@/features/subscription/api';
 import {
   invoicesQuery,
   paymentsQuery,
@@ -158,14 +160,16 @@ function Meter({ label, used, max }: { label: string; used: number; max: number 
 
 function CurrentPlan({
   subscription,
+  organizationId,
   onNotice,
 }: {
   subscription: Subscription;
+  organizationId?: string | undefined;
   onNotice: (message: string) => void;
 }) {
-  const cancel = useCancelSubscription();
-  const resume = useResumeSubscription();
-  const renew = useCheckout();
+  const cancel = useCancelSubscription(organizationId);
+  const resume = useResumeSubscription(organizationId);
+  const renew = useCheckout(organizationId);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { badge, tone, text } = statusSummary(subscription);
@@ -184,6 +188,9 @@ function CurrentPlan({
       <div className="grid gap-5 sm:grid-cols-2">
         <Meter label="Cartes numériques" used={usage.cards} max={limits.maxCards} />
         <Meter label="Profils professionnels" used={usage.profiles} max={limits.maxProfiles} />
+        {limits.maxSeats !== undefined && usage.seats !== undefined && (
+          <Meter label="Sièges (membres et invitations)" used={usage.seats} max={limits.maxSeats} />
+        )}
       </div>
       <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-steel-600">
         <li className="flex items-center gap-2">
@@ -205,7 +212,11 @@ function CurrentPlan({
             onClick={() => {
               setError(null);
               renew.mutate(
-                { planCode: subscription.plan.code, billingPeriod: subscription.billingPeriod! },
+                {
+                  planCode: subscription.plan.code,
+                  billingPeriod: subscription.billingPeriod!,
+                  seats: subscription.plan.perSeat ? subscription.seats : undefined,
+                },
                 {
                   onSuccess: () =>
                     onNotice(
@@ -268,12 +279,14 @@ function CurrentPlan({
 
 function PendingPayment({
   payment,
+  organizationId,
   onNotice,
 }: {
   payment: Payment;
+  organizationId?: string | undefined;
   onNotice: (message: string) => void;
 }) {
-  const cancel = useCancelPayment();
+  const cancel = useCancelPayment(organizationId);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -290,6 +303,7 @@ function PendingPayment({
           </h2>
           <p className="mt-1 text-sm text-steel-600">
             {payment.planName} · {periodLabels[payment.billingPeriod]}
+            {payment.seats > 1 && ` · ${payment.seats} sièges`}
             {payment.expiresAt && ` · à régler avant le ${formatLongDate(payment.expiresAt)}`}
           </p>
         </div>
@@ -357,21 +371,28 @@ function PlanOption({
   period,
   subscription,
   highlighted,
+  organizationId,
   onNotice,
 }: {
   plan: Plan;
   period: BillingPeriod;
   subscription: Subscription;
   highlighted: boolean;
+  organizationId?: string | undefined;
   onNotice: (message: string) => void;
 }) {
-  const trial = useStartTrial();
-  const checkout = useCheckout();
+  const trial = useStartTrial(organizationId);
+  const checkout = useCheckout(organizationId);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Offre par collaborateur : au moins les sièges déjà occupés (membres et invitations).
+  const minSeats = Math.max(1, subscription.usage.seats ?? 1);
+  const [seats, setSeats] = useState(Math.max(minSeats, subscription.seats ?? 1));
   const price = displayedPrice(plan, period);
   const current = subscription.plan.code === plan.code;
-  const amount = period === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice;
+  const unitAmount = period === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice;
+  const amount = unitAmount !== undefined ? unitAmount * (plan.perSeat ? seats : 1) : undefined;
+  const seatsParam = plan.perSeat ? seats : undefined;
   // L'essai n'est proposé qu'une fois, avant tout abonnement (le backend refuse sinon).
   const canTry = Boolean(plan.trialDays) && !subscription.status;
 
@@ -404,6 +425,26 @@ function PlanOption({
           </li>
         ))}
       </ul>
+      {plan.perSeat && !plan.free && (
+        <FormField
+          label="Nombre de collaborateurs"
+          hint={`Au moins ${minSeats} : membres et invitations en attente.`}
+        >
+          {(field) => (
+            <Input
+              {...field}
+              type="number"
+              inputMode="numeric"
+              min={minSeats}
+              max={1000}
+              value={seats}
+              onChange={(event) =>
+                setSeats(Math.min(1000, Math.max(minSeats, Number(event.target.value) || minSeats)))
+              }
+            />
+          )}
+        </FormField>
+      )}
       {error && <Alert tone="danger">{error}</Alert>}
       {!plan.free && amount !== undefined && (
         <div className="mt-auto flex flex-col gap-2 pt-2">
@@ -412,11 +453,14 @@ function PlanOption({
               loading={trial.isPending}
               onClick={() => {
                 setError(null);
-                trial.mutate(plan.code, {
-                  onSuccess: () =>
-                    onNotice(`Votre essai ${plan.name} de ${plan.trialDays} jours a commencé.`),
-                  onError: (failure) => setError(toApiError(failure).message),
-                });
+                trial.mutate(
+                  { planCode: plan.code, seats: seatsParam },
+                  {
+                    onSuccess: () =>
+                      onNotice(`Votre essai ${plan.name} de ${plan.trialDays} jours a commencé.`),
+                    onError: (failure) => setError(toApiError(failure).message),
+                  },
+                );
               }}
             >
               <Sparkles aria-hidden="true" />
@@ -446,7 +490,7 @@ function PlanOption({
         onClose={() => setConfirm(false)}
         onConfirm={() =>
           checkout.mutate(
-            { planCode: plan.code, billingPeriod: period },
+            { planCode: plan.code, billingPeriod: period, seats: seatsParam },
             {
               onSuccess: () => {
                 setConfirm(false);
@@ -463,7 +507,10 @@ function PlanOption({
         }
         pending={checkout.isPending}
         title={`Commander ${plan.name} (${periodLabels[period].toLowerCase()}) ?`}
+        // Montant pour la période (et le nombre de sièges des offres par collaborateur).
         description={`Montant : ${amount !== undefined ? formatPrice(amount, plan.currency) : ''}${
+          plan.perSeat ? ` pour ${seats} collaborateur${seats > 1 ? 's' : ''}` : ''
+        }${
           subscription.status && !subscription.trial
             ? ', moins le temps restant sur votre offre actuelle'
             : ''
@@ -474,15 +521,15 @@ function PlanOption({
   );
 }
 
-function History() {
-  const payments = useQuery(paymentsQuery());
-  const invoices = useQuery(invoicesQuery());
+function History({ organizationId }: { organizationId?: string | undefined }) {
+  const payments = useQuery(paymentsQuery(organizationId));
+  const invoices = useQuery(invoicesQuery(organizationId));
   const [error, setError] = useState<string | null>(null);
 
   const download = async (invoice: Pick<Invoice, 'id' | 'number'>) => {
     setError(null);
     try {
-      const { blob, filename } = await subscriptionService.invoicePdf(invoice);
+      const { blob, filename } = await subscriptionServiceFor(organizationId).invoicePdf(invoice);
       saveBlob(blob, filename);
     } catch (failure) {
       setError(toApiError(failure).message);
@@ -605,36 +652,40 @@ function History() {
   );
 }
 
-/** Abonnement personnel : offre en cours, commande en attente, changement d'offre, historique. */
-export function SubscriptionPage() {
+/**
+ * Abonnement personnel, ou d'une organisation (`organizationId`, intégré à son espace) : offre en
+ * cours, commande en attente, changement d'offre, historique.
+ */
+export function SubscriptionPage({ organizationId }: { organizationId?: string | undefined }) {
   const [searchParams] = useSearchParams();
   const requested = searchParams.get('offre')?.toUpperCase();
   const [period, setPeriod] = useState<BillingPeriod>(
     searchParams.get('periode') === 'mensuel' ? 'MONTHLY' : 'YEARLY',
   );
   const [notice, setNotice] = useState<string | null>(null);
-  const subscription = useQuery(subscriptionQuery());
+  const subscription = useQuery(subscriptionQuery(organizationId));
   const plans = useQuery(plansQuery());
-  const personal = (plans.data ?? []).filter(
-    (plan) => plan.scope === 'PERSONAL' && !plan.quoteOnly,
-  );
+  const scope = organizationId ? 'ORGANIZATION' : 'PERSONAL';
+  const personal = (plans.data ?? []).filter((plan) => plan.scope === scope && !plan.quoteOnly);
   const savings = Math.max(0, ...personal.map(yearlySavingMonths));
 
   return (
     <div className="flex max-w-5xl flex-col gap-8">
-      <title>{`Abonnement — ${brand.name}`}</title>
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Eyebrow>Abonnement</Eyebrow>
-          {isDemoMode && <Badge tone="warning">Démonstration</Badge>}
-        </div>
-        <Heading as="h1" size="lg">
-          Votre offre
-        </Heading>
-        <p className="text-fg-muted">
-          Vos limites, vos commandes et vos factures. Les prix sont en francs CFA.
-        </p>
-      </header>
+      {!organizationId && <title>{`Abonnement — ${brand.name}`}</title>}
+      {!organizationId && (
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Eyebrow>Abonnement</Eyebrow>
+            {isDemoMode && <Badge tone="warning">Démonstration</Badge>}
+          </div>
+          <Heading as="h1" size="lg">
+            Votre offre
+          </Heading>
+          <p className="text-fg-muted">
+            Vos limites, vos commandes et vos factures. Les prix sont en francs CFA.
+          </p>
+        </header>
+      )}
 
       {notice && <Alert tone="success">{notice}</Alert>}
 
@@ -650,9 +701,17 @@ export function SubscriptionPage() {
         </div>
       ) : (
         <>
-          <CurrentPlan subscription={subscription.data} onNotice={setNotice} />
+          <CurrentPlan
+            subscription={subscription.data}
+            organizationId={organizationId}
+            onNotice={setNotice}
+          />
           {subscription.data.pendingPayment && (
-            <PendingPayment payment={subscription.data.pendingPayment} onNotice={setNotice} />
+            <PendingPayment
+              payment={subscription.data.pendingPayment}
+              organizationId={organizationId}
+              onNotice={setNotice}
+            />
           )}
 
           <Panel
@@ -689,6 +748,7 @@ export function SubscriptionPage() {
                     period={period}
                     subscription={subscription.data}
                     highlighted={requested === plan.code}
+                    organizationId={organizationId}
                     onNotice={setNotice}
                   />
                 ))}
@@ -696,7 +756,7 @@ export function SubscriptionPage() {
             )}
           </Panel>
 
-          <History />
+          <History organizationId={organizationId} />
         </>
       )}
     </div>

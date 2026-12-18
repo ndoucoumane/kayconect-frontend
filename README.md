@@ -157,6 +157,26 @@ src/
 - **Puces NFC** (`/nfc/sessions`, `/nfc/chips`) : session sécurisée (URL à écrire, jeton de 10 minutes), écriture et lecture de l'UID avec Web NFC (Chrome sur Android, `src/lib/web-nfc.ts`), ou saisie de l'UID après écriture avec une autre application ; désactivation en cas de perte ou de vol.
 - **Démonstration** : les supports PVC sont en stock ; une commande reste en attente (le règlement est confirmé par l'administration).
 
+## Espace entreprise
+
+- **Route** : `/espace/entreprise` (menu « Entreprise ») : mes organisations, invitations reçues, création d'une organisation (le créateur en est propriétaire).
+- **Organisation** (`/espace/entreprise/:id`) : onglets affichés selon le rôle (copie de la matrice `RolePermissions` du backend, `src/features/organizations/permissions.ts` ; le backend reste seul juge) :
+  - Vue d'ensemble : statistiques des 30 derniers jours, par collaborateur et par carte ;
+  - Membres : rôles, affectation aux services, retrait ; invitations par email (7 jours), renvoi, révocation ;
+  - Services : départements et équipes ;
+  - Cartes : cartes d'entreprise (profil d'entreprise + carte en brouillon), attribution à un collaborateur (le lien ne change pas), édition dans l'éditeur habituel ;
+  - Design : modèle et couleurs imposés à toutes les cartes de l'entreprise, avec contrôle de lisibilité et aperçu ;
+  - Abonnement (propriétaires) : offre Business par collaborateur (sièges), même page que l'abonnement personnel ;
+  - Paramètres : informations légales (RCCM, NINEA), logo, couleur de marque, quitter l'organisation.
+- **Invitation** : le lien de l'email (`/invitations/accept?token=`) ouvre `/espace/invitations` pour rejoindre ou refuser.
+- **Mes cartes** : les cartes attribuées par l'entreprise apparaissent dans « Cartes de votre entreprise ».
+- **Liens des emails du backend** : `/organizations/{id}/members`, `/organizations/{id}/billing`, `/billing` et `/card-orders/{id}` redirigent vers les pages correspondantes de l'espace.
+
+## Pages publiques
+
+- **Tarifs**, **Business** (`/entreprises`), **Contact** (téléphone, WhatsApp, email, adresse, LinkedIn ; formulaire qui prépare l'email), **Centre d'aide** (`/aide`, guides par thème avec recherche), **Conditions générales**, **Confidentialité** et **Mentions légales** (`src/features/legal/content.ts`).
+- Les coordonnées officielles sont centralisées dans `src/constants/brand.ts` (`contactDetails`) et `src/constants/social.ts`.
+
 ## Paramètres
 
 - **Route** : `/espace/parametres`.

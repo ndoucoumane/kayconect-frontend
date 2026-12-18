@@ -1,5 +1,5 @@
 import { currentDemoAccountId } from '@/features/auth/api/auth-mock';
-import { demoAccount, demoDelay, saveDemoStore } from '@/mocks/demo-store';
+import { demoAccount, demoDelay, findAccessibleCard, saveDemoStore } from '@/mocks/demo-store';
 import { demoTemplates } from '@/mocks/demo-templates';
 import { ApiError } from '@/services/api/api-error';
 import type { CardDesign } from '@/types/design';
@@ -20,7 +20,8 @@ function account() {
 const rule = (code: string, message: string) => new ApiError(message, { status: 422, code });
 
 function requireCard(cardId: string) {
-  const card = account().cards.find((item) => item.id === cardId);
+  account();
+  const card = findAccessibleCard(currentDemoAccountId() ?? '', cardId);
   if (!card) throw new ApiError('Carte introuvable.', { status: 404, code: 'NOT_FOUND' });
   return card;
 }

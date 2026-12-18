@@ -1,4 +1,5 @@
 import {
+  Building2,
   ChartColumn,
   Gem,
   IdCard,
@@ -21,6 +22,7 @@ export const appNavigation: AppNavItem[] = [
   { label: 'Contacts', to: routes.appContacts, icon: Users },
   { label: 'Statistiques', to: routes.appStatistics, icon: ChartColumn },
   { label: 'Cartes physiques', to: routes.appPhysicalCards, icon: Nfc },
+  { label: 'Entreprise', to: routes.appOrganizations, icon: Building2 },
   { label: 'Abonnement', to: routes.appSubscription, icon: Gem },
   { label: 'Paramètres', to: routes.appSettings, icon: Settings },
 ];
