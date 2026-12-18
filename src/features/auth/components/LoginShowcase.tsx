@@ -51,8 +51,8 @@ export function LoginShowcase({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn('flex w-full max-w-[600px] items-center gap-5', className)}
     >
-      {/* Hauteur du téléphone limitée par celle de l'écran : jamais coupé en bas. */}
-      <PhoneCardPreview className="w-[min(52%,calc((100dvh-18rem)*0.47))] shrink-0 -rotate-[3deg] shadow-dialog" />
+      {/* Même taille que sur l'accueil ; sur un écran peu haut, le bas déborde du cadre. */}
+      <PhoneCardPreview className="w-[min(290px,54%)] shrink-0 -rotate-[3deg] shadow-dialog" />
       <ul className="flex min-w-0 flex-1 flex-col gap-3">
         {activities.map(({ icon: Icon, iconClass, title, detail, when }) => (
           <li
@@ -71,10 +71,9 @@ export function LoginShowcase({ className }: { className?: string }) {
               <span className="block text-[0.8125rem] leading-tight font-bold text-ink">
                 {title}
               </span>
-              <span className="mt-0.5 block text-xs leading-tight text-steel-600">{detail}</span>
-            </span>
-            <span className="shrink-0 self-start text-[0.6875rem] font-medium text-steel-600">
-              {when}
+              <span className="mt-0.5 block text-xs leading-tight text-steel-600">
+                {detail} · <span className="whitespace-nowrap">{when}</span>
+              </span>
             </span>
           </li>
         ))}
