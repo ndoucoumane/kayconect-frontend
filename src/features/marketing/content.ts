@@ -148,7 +148,7 @@ export type Audience = {
   description: string;
   tags: string[];
   link: { label: string; to: string };
-  /** Photo professionnelle (à fournir) : à défaut, une illustration est affichée. */
+  /** Photo facultative : à défaut, une mise en scène studio dessinée est affichée. */
   image?: { src: string; alt: string };
 };
 

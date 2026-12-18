@@ -12,8 +12,7 @@ export const socialNetworkLabels: Record<SocialNetwork, string> = {
   whatsapp: 'WhatsApp',
 };
 
-/**
- * Comptes officiels KayConect affichés dans le footer.
- * Vide tant que les URL réelles ne sont pas communiquées : aucun lien factice n'est affiché.
- */
-export const socialLinks: SocialLink[] = [];
+/** Comptes officiels KayConect affichés dans le pied de page et la page Contact. */
+export const socialLinks: SocialLink[] = [
+  { network: 'linkedin', url: 'https://www.linkedin.com/in/mor-ndao-a59a43175/' },
+];

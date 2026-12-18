@@ -25,35 +25,6 @@ const plannedPages: { path: string; title: string; description: string }[] = [
     description:
       'La présentation complète de l’offre dédiée aux entreprises et aux organisations arrive prochainement.',
   },
-  {
-    path: routes.help,
-    title: 'Centre d’aide',
-    description:
-      'Des guides pas à pas pour créer, personnaliser et partager votre carte seront publiés ici.',
-  },
-  {
-    path: routes.contact,
-    title: 'Contact',
-    description:
-      'Le formulaire de contact de l’équipe KayConect sera bientôt disponible sur cette page.',
-  },
-  {
-    path: routes.terms,
-    title: 'Conditions générales',
-    description:
-      'Les conditions générales d’utilisation du service KayConect seront publiées sur cette page.',
-  },
-  {
-    path: routes.privacy,
-    title: 'Politique de confidentialité',
-    description:
-      'Notre politique de confidentialité, qui décrit le traitement de vos données personnelles, sera publiée sur cette page.',
-  },
-  {
-    path: routes.legalNotice,
-    title: 'Mentions légales',
-    description: 'Les mentions légales de KayConect seront publiées sur cette page.',
-  },
 ];
 
 /** Redirige un lien d'email du backend vers la route française, en conservant ?token=…. */
@@ -255,6 +226,32 @@ export const appRoutes: RouteObject[] = [
             index: true,
             lazy: async () => ({ Component: (await import('@/pages/public/HomePage')).HomePage }),
           },
+          {
+            path: routes.help,
+            lazy: async () => ({ Component: (await import('@/pages/public/HelpPage')).HelpPage }),
+          },
+          {
+            path: routes.contact,
+            lazy: async () => ({
+              Component: (await import('@/pages/public/ContactPage')).ContactPage,
+            }),
+          },
+          ...(
+            [
+              [routes.terms, 'termsOfService'],
+              [routes.privacy, 'privacyPolicy'],
+              [routes.legalNotice, 'legalNotice'],
+            ] as const
+          ).map(([path, key]) => ({
+            path,
+            lazy: async () => {
+              const [{ LegalPage }, content] = await Promise.all([
+                import('@/pages/public/LegalPage'),
+                import('@/features/legal/content'),
+              ]);
+              return { element: <LegalPage document={content[key]} /> };
+            },
+          })),
           {
             path: routes.pricing,
             lazy: async () => ({

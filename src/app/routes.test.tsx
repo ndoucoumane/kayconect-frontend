@@ -19,9 +19,9 @@ describe('routes', () => {
   });
 
   it('signale clairement une page prévue mais pas encore disponible', async () => {
-    renderAt('/aide');
+    renderAt('/entreprises');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Centre d’aide' }),
+      await screen.findByRole('heading', { level: 1, name: 'KayConect Business' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Bientôt disponible')).toBeInTheDocument();
   });
