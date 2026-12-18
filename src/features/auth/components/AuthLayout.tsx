@@ -130,7 +130,7 @@ function ShowcaseLayout({
           className="pointer-events-none absolute -bottom-40 -left-40 -z-10 size-[640px] rounded-full bg-[radial-gradient(closest-side,rgb(147_166_242/0.22),transparent)]"
         />
         {homeLink}
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-10 pt-10">
+        <div className="flex min-h-0 flex-1 flex-col justify-center gap-8 pt-6">
           <div className="max-w-lg">
             <p className="text-title-lg text-ink">
               Retrouvez votre <Accent>réseau professionnel</Accent>.
