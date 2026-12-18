@@ -86,11 +86,15 @@ export type ContactInput = {
   metOn?: string | undefined;
   metLocation?: string | undefined;
   tags?: string[] | undefined;
+  /** À la création seulement : contact d'entreprise (ignoré par le remplacement). */
+  organizationId?: string | undefined;
   consentDeclared: boolean;
   marketingConsent: boolean;
 };
 
 export type ContactFilters = {
+  /** Contacts d'entreprise de cette organisation ; absent : contacts personnels. */
+  organizationId?: string | undefined;
   q?: string | undefined;
   tag?: string | undefined;
   category?: ContactCategory | undefined;

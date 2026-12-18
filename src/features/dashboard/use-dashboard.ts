@@ -6,6 +6,7 @@ import { hasBeenPublished, pickFeaturedCard } from '@/features/cards/card-status
 import { cardsListQuery } from '@/features/cards/queries';
 import { profileQuery } from '@/features/profiles/queries';
 import { lastDays, previousRange } from '@/lib/dates';
+import { useHistoryLimit } from '@/features/subscription/queries';
 
 export const DASHBOARD_PERIOD_DAYS = 30;
 
@@ -24,13 +25,20 @@ export function useDashboard() {
     enabled: Boolean(featured),
   });
 
-  const analytics = useQueries({
-    queries: published.flatMap((card) => [
-      cardAnalyticsQuery(card.id, current),
-      cardAnalyticsQuery(card.id, previous),
-    ]),
+  const limit = useHistoryLimit();
+  const combined = useQueries({
+    // Pas de requête tant que la limite d'historique de l'offre n'est pas connue.
+    queries: limit.ready
+      ? published.flatMap((card) => [
+          cardAnalyticsQuery(card.id, current, limit.historyDays),
+          cardAnalyticsQuery(card.id, previous, limit.historyDays),
+        ])
+      : [],
     combine: comparePeriods,
   });
+
+  // En attente tant que la limite de l'offre n'est pas connue (aucune requête lancée).
+  const analytics = { ...combined, isPending: combined.isPending || !limit.ready };
 
   return {
     period: current,

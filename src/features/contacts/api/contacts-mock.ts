@@ -20,6 +20,13 @@ function contacts(): ContactDetail[] {
   return data.contacts;
 }
 
+/**
+ * Contacts personnels, ou d'une organisation. En démonstration, seuls ceux que l'on a collectés
+ * (le backend montre tous ceux de l'organisation avec CONTACTS_MANAGE).
+ */
+const inScope = (organizationId?: string) =>
+  contacts().filter((item) => item.contact.organizationId === organizationId);
+
 const rule = (code: string, message: string) => new ApiError(message, { status: 422, code });
 
 function find(contactId: string) {
@@ -91,10 +98,10 @@ function csvCell(value: string | undefined) {
 }
 
 export const contactsMock: ContactsService = {
-  async list({ q, tag, category, status, page = 0, size = 20 } = {}) {
+  async list({ organizationId, q, tag, category, status, page = 0, size = 20 } = {}) {
     await demoDelay(250);
     const query = q ? normalize(q.trim()) : '';
-    const filtered = contacts()
+    const filtered = inScope(organizationId)
       .map((item) => item.contact)
       .filter((contact) => {
         if (tag && !contact.tags.includes(normalizeTag(tag))) return false;
@@ -115,9 +122,9 @@ export const contactsMock: ContactsService = {
     };
   },
 
-  async tags() {
+  async tags(organizationId) {
     await demoDelay(150);
-    return [...new Set(contacts().flatMap((item) => item.contact.tags))].sort((a, b) =>
+    return [...new Set(inScope(organizationId).flatMap((item) => item.contact.tags))].sort((a, b) =>
       a.localeCompare(b, 'fr'),
     );
   },
@@ -136,6 +143,7 @@ export const contactsMock: ContactsService = {
         category: 'PROSPECT',
         leadStatus: 'NEW',
         source: 'MANUAL',
+        organizationId: input.organizationId,
         tags: [],
         consent: { given: false, marketing: false },
         createdAt: demoNow(),
@@ -221,9 +229,20 @@ export const contactsMock: ContactsService = {
     throw new ApiError('Rappel introuvable.', { status: 404, code: 'NOT_FOUND' });
   },
 
-  async export(format) {
+  async dueReminders() {
+    await demoDelay(150);
+    const now = demoNow();
+    return structuredClone(
+      contacts()
+        .flatMap((item) => item.reminders)
+        .filter((reminder) => !reminder.doneAt && reminder.dueAt <= now)
+        .sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
+    );
+  },
+
+  async export(format, organizationId) {
     await demoDelay();
-    const list = contacts();
+    const list = inScope(organizationId);
     if (format === 'vcf') {
       const content = list
         .map(({ contact, website, city }) =>

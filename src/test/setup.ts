@@ -5,9 +5,9 @@ import { resetAuthMock } from '@/features/auth/api/auth-mock';
 import { resetDemoStore } from '@/mocks/demo-store';
 import { tokenStore } from '@/services/api/token-store';
 
-// Les pages sont chargées à la demande : sous charge (tests en parallèle), le premier import d'un
-// gros module peut dépasser le délai par défaut d'1 s des requêtes find*/waitFor.
-configure({ asyncUtilTimeout: 3000 });
+// Les pages sont chargées à la demande : sous charge (près de 50 fichiers de tests en parallèle), le
+// premier import d'un gros module peut dépasser le délai par défaut d'1 s des requêtes find*/waitFor.
+configure({ asyncUtilTimeout: 6000 });
 
 // jsdom n'implémente pas l'API modale de <dialog> : émulation minimale de l'attribut `open`.
 if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {

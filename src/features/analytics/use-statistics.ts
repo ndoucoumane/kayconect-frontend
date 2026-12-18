@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { hasBeenPublished } from '@/features/cards/card-status';
 import { cardsListQuery } from '@/features/cards/queries';
 import { lastDays, previousRange } from '@/lib/dates';
+import { useHistoryLimit } from '@/features/subscription/queries';
 import { comparePeriods } from './compare-periods';
 import { cardAnalyticsQuery } from './queries';
 
@@ -20,11 +21,15 @@ export function useStatistics(cardId: string | undefined, days: PeriodDays) {
   );
   const selected = cardId ? published.filter((card) => card.id === cardId) : published;
 
-  const analytics = useQueries({
-    queries: selected.flatMap((card) => [
-      cardAnalyticsQuery(card.id, current),
-      cardAnalyticsQuery(card.id, previous),
-    ]),
+  const limit = useHistoryLimit();
+  const combined = useQueries({
+    // Pas de requête tant que la limite d'historique de l'offre n'est pas connue.
+    queries: limit.ready
+      ? selected.flatMap((card) => [
+          cardAnalyticsQuery(card.id, current, limit.historyDays),
+          cardAnalyticsQuery(card.id, previous, limit.historyDays),
+        ])
+      : [],
     combine: (results) => {
       const comparison = comparePeriods(results);
       const currentItems = comparison.currentItems;
@@ -45,5 +50,7 @@ export function useStatistics(cardId: string | undefined, days: PeriodDays) {
     },
   });
 
+  // En attente tant que la limite de l'offre n'est pas connue (aucune requête lancée).
+  const analytics = { ...combined, isPending: combined.isPending || !limit.ready };
   return { range: current, cardsQuery, published, analytics };
 }

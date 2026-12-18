@@ -140,6 +140,43 @@ src/
 - **Statistiques** (`/espace/statistiques`) : par carte ou toutes cartes publiées, sur 7, 30 ou 90 jours (dans l'adresse) ; visites, scans, clics de contact, téléchargements vCard et leur évolution ; courbe visites/scans (palette validée par le script de la compétence de visualisation : `#2445D8` / `#EB6834`) avec infobulle, navigation clavier et vue tableau ; détail des clics, sources des scans, provenance, comparaison des cartes.
 - **Historique limité par l'offre** : l'offre gratuite donne accès aux 30 derniers jours (`ANALYTICS_HISTORY_LIMITED`). La comparaison avec la période précédente disparaît alors (message du backend affiché sous les indicateurs) et une période de 90 jours affiche une explication plutôt qu'une erreur.
 
+## Abonnement
+
+- **Route** : `/espace/abonnement` (menu « Abonnement »). Depuis la page Tarifs, un utilisateur connecté y arrive avec l'offre et la périodicité choisies (`?offre=PRO&periode=annuel`).
+- **Offre actuelle** (`GET /subscriptions/me`) : statut (gratuit, essai, active, résiliée, échéance dépassée), échéance, consommation des cartes et profils, modèles premium, historique des statistiques.
+- **Essai** (`POST /subscriptions/me/trial`) : proposé une seule fois, avant tout abonnement. **Commande** (`POST /subscriptions/me/checkout`) : le backend renvoie une référence `KC-…` et des consignes de règlement (virement ou mobile money) ; l'offre est activée quand l'administration confirme le paiement, puis la facture est émise. Une nouvelle commande remplace celle en attente.
+- **Résiliation** à l'échéance et reprise ; **historique** des commandes ; **factures et avoirs** en PDF (`GET /invoices/{id}/pdf`).
+- **Statistiques** : la limite d'historique de l'offre est lue ici ; une période hors offre n'est plus demandée au backend (plus de 422), et les messages proposent « Voir les offres ».
+- **Démonstration** : compte en offre Gratuit ; l'essai fonctionne, une commande reste en attente (aucune confirmation de paiement possible sans l'administration).
+
+## Cartes physiques et NFC
+
+- **Route** : `/espace/cartes-physiques` (menu « Cartes physiques ») : commandes, exemplaires reçus (`GET /physical-cards`) et puces NFC.
+- **Commande** (`/espace/cartes-physiques/commander`, `POST /card-orders`) : supports du catalogue (`/public/card-products`, en rupture : « Bientôt disponible »), quantité, carte numérique liée, nom et fonction imprimés ; livraison par zone (`/public/delivery-zones`) ou retrait gratuit ; récapitulatif TTC. Réglée d'avance : référence `CMD-…` et consignes valables 7 jours.
+- **Suivi** (`/espace/cartes-physiques/commandes/:id`) : étapes (règlement, fabrication, expédition ou retrait, livraison), transporteur, annulation tant que la commande n'est pas réglée, facture PDF, exemplaires produits.
+- **Puces NFC** (`/nfc/sessions`, `/nfc/chips`) : session sécurisée (URL à écrire, jeton de 10 minutes), écriture et lecture de l'UID avec Web NFC (Chrome sur Android, `src/lib/web-nfc.ts`), ou saisie de l'UID après écriture avec une autre application ; désactivation en cas de perte ou de vol.
+- **Démonstration** : les supports PVC sont en stock ; une commande reste en attente (le règlement est confirmé par l'administration).
+
+## Espace entreprise
+
+- **Route** : `/espace/entreprise` (menu « Entreprise ») : mes organisations, invitations reçues, création d'une organisation (le créateur en est propriétaire).
+- **Organisation** (`/espace/entreprise/:id`) : onglets affichés selon le rôle (copie de la matrice `RolePermissions` du backend, `src/features/organizations/permissions.ts` ; le backend reste seul juge) :
+  - Vue d'ensemble : statistiques des 30 derniers jours, par collaborateur et par carte ;
+  - Membres : rôles, affectation aux services, retrait ; invitations par email (7 jours), renvoi, révocation ;
+  - Services : départements et équipes ;
+  - Cartes : cartes d'entreprise (profil d'entreprise + carte en brouillon), attribution à un collaborateur (le lien ne change pas), édition dans l'éditeur habituel ;
+  - Design : modèle et couleurs imposés à toutes les cartes de l'entreprise, avec contrôle de lisibilité et aperçu ;
+  - Abonnement (propriétaires) : offre Business par collaborateur (sièges), même page que l'abonnement personnel ;
+  - Paramètres : informations légales (RCCM, NINEA), logo, couleur de marque, quitter l'organisation.
+- **Invitation** : le lien de l'email (`/invitations/accept?token=`) ouvre `/espace/invitations` pour rejoindre ou refuser.
+- **Mes cartes** : les cartes attribuées par l'entreprise apparaissent dans « Cartes de votre entreprise ».
+- **Liens des emails du backend** : `/organizations/{id}/members`, `/organizations/{id}/billing`, `/billing` et `/card-orders/{id}` redirigent vers les pages correspondantes de l'espace.
+
+## Pages publiques
+
+- **Tarifs**, **Business** (`/entreprises`), **Contact** (téléphone, WhatsApp, email, adresse, LinkedIn ; formulaire qui prépare l'email), **Centre d'aide** (`/aide`, guides par thème avec recherche), **Conditions générales**, **Confidentialité** et **Mentions légales** (`src/features/legal/content.ts`).
+- Les coordonnées officielles sont centralisées dans `src/constants/brand.ts` (`contactDetails`) et `src/constants/social.ts`.
+
 ## Paramètres
 
 - **Route** : `/espace/parametres`.

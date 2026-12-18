@@ -1,6 +1,14 @@
 import { env } from '@/config/env';
 import { currentDemoAccountId } from '@/features/auth/api/auth-mock';
-import { demoAccount, demoDelay, demoNow, randomPublicId, saveDemoStore } from '@/mocks/demo-store';
+import {
+  demoAccount,
+  demoDelay,
+  demoNow,
+  findAccessibleCard,
+  findAccessibleProfile,
+  randomPublicId,
+  saveDemoStore,
+} from '@/mocks/demo-store';
 import { aliasProblem } from '@/schemas/card';
 import { ApiError } from '@/services/api/api-error';
 import type { Card, CardLifecycleAction } from '@/types/card';
@@ -17,7 +25,8 @@ function account() {
 }
 
 function findCard(cardId: string): Card {
-  const card = account().cards.find((item) => item.id === cardId);
+  account();
+  const card = findAccessibleCard(currentDemoAccountId() ?? '', cardId);
   if (!card) throw new ApiError('Carte introuvable.', { status: 404, code: 'NOT_FOUND' });
   return card;
 }
@@ -25,7 +34,8 @@ function findCard(cardId: string): Card {
 const rule = (code: string, message: string) => new ApiError(message, { status: 422, code });
 
 function requireActiveProfile(card: Card) {
-  const profile = account().profiles.find((item) => item.id === card.profileId);
+  account();
+  const profile = findAccessibleProfile(currentDemoAccountId() ?? '', card.profileId);
   if (profile?.status !== 'ACTIVE') {
     throw rule('PROFILE_INACTIVE', 'Le profil affiché par cette carte est désactivé.');
   }

@@ -47,3 +47,12 @@ describe('identifiant public de profil (démonstration)', () => {
     });
   });
 });
+
+describe('activation d’un profil (démonstration)', () => {
+  it('désactive puis réactive un profil', async () => {
+    const profile = await profilesMock.create({ firstName: 'Fatou', lastName: 'Ndiaye' });
+    expect((await profilesMock.setActive(profile.id, false)).status).toBe('INACTIVE');
+    expect((await profilesMock.get(profile.id)).status).toBe('INACTIVE');
+    expect((await profilesMock.setActive(profile.id, true)).status).toBe('ACTIVE');
+  });
+});

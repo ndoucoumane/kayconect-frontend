@@ -4,6 +4,7 @@ import {
   demoAccount,
   demoDelay,
   demoNow,
+  findAccessibleProfile,
   saveDemoStore,
 } from '@/mocks/demo-store';
 import { checkIdentifier, suggestIdentifier } from '@/lib/public-identifier';
@@ -28,7 +29,8 @@ function account() {
 }
 
 function findProfile(profileId: string): Profile {
-  const profile = account().profiles.find((item) => item.id === profileId);
+  account();
+  const profile = findAccessibleProfile(currentDemoAccountId() ?? '', profileId);
   if (!profile) throw new ApiError('Profil introuvable.', { status: 404, code: 'NOT_FOUND' });
   return profile;
 }
@@ -164,6 +166,13 @@ export const profilesMock: ProfilesService = {
       throw rule('SLUG_ALREADY_USED', 'Cet identifiant de profil est déjà utilisé.', 409);
     }
     profile.slug = slug;
+    return touch(profile);
+  },
+
+  async setActive(profileId, active) {
+    await demoDelay();
+    const profile = findProfile(profileId);
+    profile.status = active ? 'ACTIVE' : 'INACTIVE';
     return touch(profile);
   },
 

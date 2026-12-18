@@ -1,5 +1,11 @@
 import { currentDemoAccountId } from '@/features/auth/api/auth-mock';
-import { demoAccount, demoDelay, demoNow, saveDemoStore } from '@/mocks/demo-store';
+import {
+  demoAccount,
+  demoDelay,
+  demoNow,
+  findAccessibleCard,
+  saveDemoStore,
+} from '@/mocks/demo-store';
 import { ApiError } from '@/services/api/api-error';
 import { DEFAULT_QR_SETTINGS, QR_PNG_MAX_SIZE, QR_PNG_MIN_SIZE, type QrCode } from '@/types/qr';
 import { qrColorProblem, renderQrPng, renderQrSvg } from '../qr-render';
@@ -16,7 +22,8 @@ function account() {
 const rule = (code: string, message: string) => new ApiError(message, { status: 422, code });
 
 function requireCard(cardId: string) {
-  const card = account().cards.find((item) => item.id === cardId);
+  account();
+  const card = findAccessibleCard(currentDemoAccountId() ?? '', cardId);
   if (!card) throw new ApiError('Carte introuvable.', { status: 404, code: 'NOT_FOUND' });
   return card;
 }

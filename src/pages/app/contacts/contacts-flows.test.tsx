@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { analyticsService } from '@/features/analytics/api';
 import { authService } from '@/features/auth/api';
 import { lastDays } from '@/lib/dates';
-import { ApiError } from '@/services/api/api-error';
 import { DEMO_ACCOUNT } from '@/mocks/demo-accounts';
 import { tokenStore } from '@/services/api/token-store';
 import { renderRoute } from '@/test/render';
@@ -156,22 +155,10 @@ describe('Statistiques', () => {
     );
   });
 
-  it('respecte l’historique limité par l’offre (backend : ANALYTICS_HISTORY_LIMITED)', async () => {
-    // Offre Gratuite : 30 jours d'historique. Avant, le backend refuse avec un 422.
+  it('respecte l’historique limité par l’offre, sans requête refusée par le backend', async () => {
+    // Offre Gratuit : 30 jours d'historique (sinon le backend répond 422 ANALYTICS_HISTORY_LIMITED).
     const limit = lastDays(30).from;
-    const forCard = analyticsService.forCard.bind(analyticsService);
-    const spy = vi
-      .spyOn(analyticsService, 'forCard')
-      .mockImplementation((cardId, range) =>
-        range.from < limit
-          ? Promise.reject(
-              new ApiError(
-                'Votre offre donne accès aux 30 derniers jours de statistiques : passez à une offre supérieure.',
-                { status: 422, code: 'ANALYTICS_HISTORY_LIMITED' },
-              ),
-            )
-          : forCard(cardId, range),
-      );
+    const spy = vi.spyOn(analyticsService, 'forCard');
     try {
       await signIn();
       renderRoute('/espace/statistiques');
@@ -179,11 +166,17 @@ describe('Statistiques', () => {
       expect(await screen.findByText(/Évolutions non affichées\. Votre offre/)).toBeInTheDocument();
       expect(screen.getAllByText('Pas de période de comparaison')).toHaveLength(4);
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Voir les offres' })).toHaveAttribute(
+        'href',
+        '/espace/abonnement',
+      );
 
       // 90 jours : explication de l'offre, pas une panne à réessayer.
       await userEvent.click(screen.getByText('90 jours'));
       expect(await screen.findByText('Période non incluse dans votre offre')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+      // Aucune période hors offre n'a été demandée au service.
+      expect(spy.mock.calls.every(([, range]) => range.from >= limit)).toBe(true);
     } finally {
       spy.mockRestore();
     }

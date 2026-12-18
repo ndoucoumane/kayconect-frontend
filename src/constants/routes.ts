@@ -18,6 +18,13 @@ export const routes = {
   appContacts: '/espace/contacts',
   appStatistics: '/espace/statistiques',
   appSettings: '/espace/parametres',
+  appSubscription: '/espace/abonnement',
+  appOrganizations: '/espace/entreprise',
+  appOrganization: (orgId: string) => `/espace/entreprise/${orgId}`,
+  appInvitation: '/espace/invitations',
+  appPhysicalCards: '/espace/cartes-physiques',
+  appOrderCards: '/espace/cartes-physiques/commander',
+  appCardOrder: (orderId: string) => `/espace/cartes-physiques/commandes/${orderId}`,
   /** Page publique d'une carte : cible de la redirection du backend (/p/{publicId} → /cards/{publicId}). */
   publicCardPattern: '/cards/:publicId',
   publicCardUnavailable: '/cards/unavailable',
@@ -37,6 +44,11 @@ export const backendEmailPaths = {
   login: '/login',
   verifyEmail: '/verify-email',
   resetPassword: '/reset-password',
+  invitation: '/invitations/accept',
+  billing: '/billing',
+  organizationMembers: '/organizations/:orgId/members',
+  organizationBilling: '/organizations/:orgId/billing',
+  cardOrder: '/card-orders/:orderId',
 } as const;
 
 /** Chemins paramétrés. */

@@ -4,10 +4,11 @@ import type { PricingService } from './pricing-service';
 
 /**
  * DÉMONSTRATION : copie du catalogue installé par le backend (migrations V11/V12 et cartes
- * physiques). En production, les prix viennent de GET /public/plans et se modifient dans
+ * physiques) ; les deux supports PVC sont mis en stock pour permettre une commande de
+ * démonstration. En production, prix et stocks viennent du backend et se modifient dans
  * l'administration, sans redéploiement du frontend.
  */
-const plans: Plan[] = [
+export const demoPlans: Plan[] = [
   {
     code: 'FREE',
     scope: 'PERSONAL',
@@ -96,7 +97,7 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC imprimée avec le QR Code de votre carte numérique.',
     unitPrice: 5000,
     currency: 'XOF',
-    inStock: false,
+    inStock: true,
   },
   {
     code: 'PVC_NFC',
@@ -106,7 +107,7 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC avec puce NFC et QR Code imprimé.',
     unitPrice: 10000,
     currency: 'XOF',
-    inStock: false,
+    inStock: true,
   },
   {
     code: 'PREMIUM_QR',
@@ -148,7 +149,7 @@ const deliveryZones: DeliveryZone[] = [
 export const pricingMock: PricingService = {
   async plans() {
     await demoDelay(200);
-    return structuredClone(plans);
+    return structuredClone(demoPlans);
   },
   async cardProducts() {
     await demoDelay(200);

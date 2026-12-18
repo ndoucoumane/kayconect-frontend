@@ -28,6 +28,8 @@ export type ProfilesService = {
   /** Disponibilité d'un identifiant public de profil (unique sur toute la plateforme). */
   checkSlug(slug: string): Promise<SlugAvailability>;
   changeSlug(profileId: string, slug: string): Promise<Profile>;
+  /** Un profil désactivé est conservé mais n'est plus exposé publiquement. */
+  setActive(profileId: string, active: boolean): Promise<Profile>;
   /** Liste complète des réseaux, dans l'ordre d'affichage. */
   /** Remplace les réseaux sociaux ; le backend renvoie la liste enregistrée. */
   setSocialLinks(profileId: string, links: SocialLink[]): Promise<SocialLink[]>;

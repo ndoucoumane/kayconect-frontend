@@ -18,12 +18,15 @@ describe('routes', () => {
     ).toBeInTheDocument();
   });
 
-  it('signale clairement une page prévue mais pas encore disponible', async () => {
-    renderAt('/aide');
+  it('présente l’offre entreprise sur /entreprises', async () => {
+    renderAt('/entreprises');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Centre d’aide' }),
+      await screen.findByRole('heading', { level: 1, name: /Toute votre équipe/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Bientôt disponible')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Demander un devis' })[0]).toHaveAttribute(
+      'href',
+      '/contact',
+    );
   });
 
   it('affiche la page 404 pour une route inconnue', async () => {

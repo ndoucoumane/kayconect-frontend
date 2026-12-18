@@ -33,4 +33,27 @@ export type CardAnalytics = {
   series: AnalyticsPoint[];
 };
 
+/** Scans d'une carte par source, robots et doublons exclus (backend : ScanStatisticsResponse). */
+export type ScanStatistics = {
+  cardId: string;
+  from: string;
+  to: string;
+  totalScans: number;
+  qrScans: number;
+  nfcScans: number;
+  linkVisits: number;
+  uniqueDailyVisitors: number;
+  excludedBots: number;
+  excludedDuplicates: number;
+  lastScanAt?: string | undefined;
+  daily: {
+    date: string;
+    scans: number;
+    qr: number;
+    nfc: number;
+    link: number;
+    uniqueVisitors: number;
+  }[];
+};
+
 export type DateRange = { from: string; to: string };

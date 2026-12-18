@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
-import { brand } from '@/constants/brand';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { brand, contactDetails } from '@/constants/brand';
 import { footerNavigation } from '@/constants/navigation';
 import { routes } from '@/constants/routes';
 import { socialLinks, socialNetworkLabels } from '@/constants/social';
@@ -26,6 +27,26 @@ export function SiteFooter() {
               La carte de visite numérique des professionnels et des entreprises : créez votre
               identité, partagez-la en un instant et gardez vos coordonnées toujours à jour.
             </p>
+            <address className="flex flex-col gap-2.5 text-[0.9375rem] text-ink not-italic">
+              <a
+                href={`tel:${contactDetails.phone}`}
+                className="flex w-fit items-center gap-2.5 rounded-sm focus-ring hover:text-brand-600"
+              >
+                <Phone aria-hidden="true" className="size-4 text-brand-600" />
+                {contactDetails.phoneDisplay}
+              </a>
+              <a
+                href={`mailto:${contactDetails.email}`}
+                className="flex w-fit items-center gap-2.5 rounded-sm break-all focus-ring hover:text-brand-600"
+              >
+                <Mail aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
+                {contactDetails.email}
+              </a>
+              <span className="flex items-center gap-2.5 text-steel-600">
+                <MapPin aria-hidden="true" className="size-4 text-brand-600" />
+                {contactDetails.address}
+              </span>
+            </address>
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-7 lg:col-span-7 lg:col-start-6">
@@ -61,7 +82,7 @@ export function SiteFooter() {
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${brand.name} sur ${socialNetworkLabels[link.network]}`}
+                    aria-label={`${brand.name} sur ${socialNetworkLabels[link.network]} (nouvel onglet)`}
                     className="flex size-9 items-center justify-center rounded-lg focus-ring transition-colors hover:bg-mist hover:text-ink"
                   >
                     <SocialIcon network={link.network} />

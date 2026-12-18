@@ -21,12 +21,14 @@ export const endpoints = {
     session: (sessionId: string) => `/users/me/sessions/${encodeURIComponent(sessionId)}`,
   },
   cards: {
+    assigned: '/cards/assigned',
     list: '/cards',
     aliasAvailability: '/cards/alias-availability',
     detail: (cardId: string) => `/cards/${encodeURIComponent(cardId)}`,
     alias: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/alias`,
     action: (cardId: string, action: string) => `/cards/${encodeURIComponent(cardId)}/${action}`,
     analytics: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/analytics`,
+    scanStats: (cardId: string) => `/cards/${encodeURIComponent(cardId)}/scan-stats`,
   },
   contacts: {
     list: '/contacts',
@@ -39,6 +41,7 @@ export const endpoints = {
       `/contacts/${encodeURIComponent(contactId)}/notes/${encodeURIComponent(noteId)}`,
     interactions: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/interactions`,
     reminders: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}/reminders`,
+    dueReminders: '/contacts/reminders/due',
     reminder: (reminderId: string) => `/contacts/reminders/${encodeURIComponent(reminderId)}`,
   },
   qr: {
@@ -55,6 +58,8 @@ export const endpoints = {
     list: '/profiles',
     slugAvailability: '/profiles/slug-availability',
     slug: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/slug`,
+    activation: (profileId: string, action: 'activate' | 'deactivate') =>
+      `/profiles/${encodeURIComponent(profileId)}/${action}`,
     detail: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}`,
     socialLinks: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/social-links`,
     links: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/links`,
@@ -64,6 +69,55 @@ export const endpoints = {
     documents: (profileId: string) => `/profiles/${encodeURIComponent(profileId)}/documents`,
     document: (profileId: string, documentId: string) =>
       `/profiles/${encodeURIComponent(profileId)}/documents/${encodeURIComponent(documentId)}`,
+  },
+  organizations: {
+    list: '/organizations',
+    detail: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}`,
+    logo: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/logo`,
+    members: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/members`,
+    member: (orgId: string, membershipId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(membershipId)}`,
+    memberUnits: (orgId: string, membershipId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(membershipId)}/units`,
+    leave: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/members/me/leave`,
+    invitations: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/invitations`,
+    invitationAction: (orgId: string, invitationId: string, action: 'resend' | 'revoke') =>
+      `/organizations/${encodeURIComponent(orgId)}/invitations/${encodeURIComponent(invitationId)}/${action}`,
+    units: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/units`,
+    unit: (orgId: string, unitId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/units/${encodeURIComponent(unitId)}`,
+    profiles: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/profiles`,
+    cards: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/cards`,
+    cardHolder: (orgId: string, cardId: string) =>
+      `/organizations/${encodeURIComponent(orgId)}/cards/${encodeURIComponent(cardId)}/holder`,
+    design: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/design`,
+    analytics: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/analytics`,
+    subscription: (orgId: string) => `/organizations/${encodeURIComponent(orgId)}/subscription`,
+  },
+  invitations: {
+    mine: '/invitations',
+    resolve: '/invitations/resolve',
+    action: (invitationId: string, action: 'accept' | 'decline') =>
+      `/invitations/${encodeURIComponent(invitationId)}/${action}`,
+  },
+  cardOrders: {
+    list: '/card-orders',
+    detail: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}`,
+    cancel: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}/cancel`,
+  },
+  physicalCards: '/physical-cards',
+  nfc: {
+    sessions: '/nfc/sessions',
+    confirm: (sessionId: string) => `/nfc/sessions/${encodeURIComponent(sessionId)}/confirm`,
+    chips: '/nfc/chips',
+    deactivate: (chipId: string) => `/nfc/chips/${encodeURIComponent(chipId)}/deactivate`,
+  },
+  subscription: {
+    me: '/subscriptions/me',
+  },
+  invoices: {
+    list: '/invoices',
+    pdf: (invoiceId: string) => `/invoices/${encodeURIComponent(invoiceId)}/pdf`,
   },
   public: {
     plans: '/public/plans',

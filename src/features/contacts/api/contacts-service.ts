@@ -11,10 +11,13 @@ import type {
 } from '@/types/contact';
 
 export type ContactsService = {
-  /** Contacts personnels, les plus récents d'abord. */
+  /**
+   * Contacts personnels, ou d'une organisation (tous avec CONTACTS_MANAGE, sinon ceux que l'on a
+   * collectés), les plus récents d'abord.
+   */
   list(filters?: ContactFilters): Promise<Page<Contact>>;
-  /** Tags utilisés par l'ensemble des contacts. */
-  tags(): Promise<string[]>;
+  /** Tags utilisés dans le périmètre (personnel ou organisation). */
+  tags(organizationId?: string): Promise<string[]>;
   get(contactId: string): Promise<ContactDetail>;
   /** Le backend renvoie le contact seul (ContactResponse), sans notes ni activité. */
   create(input: ContactInput): Promise<Contact>;
@@ -30,5 +33,7 @@ export type ContactsService = {
   ): Promise<ContactInteraction>;
   addReminder(contactId: string, input: { title: string; dueAt: string }): Promise<ContactReminder>;
   setReminderDone(reminderId: string, done: boolean): Promise<ContactReminder>;
-  export(format: 'csv' | 'vcf'): Promise<{ blob: Blob; filename: string }>;
+  /** Mes rappels non faits arrivés à échéance, tous contacts confondus. */
+  dueReminders(): Promise<ContactReminder[]>;
+  export(format: 'csv' | 'vcf', organizationId?: string): Promise<{ blob: Blob; filename: string }>;
 };

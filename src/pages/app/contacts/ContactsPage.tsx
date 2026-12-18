@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/Spinner';
 import { EmptyState, ErrorState } from '@/components/ui/StatePanel';
 import { Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
+import { routes } from '@/constants/routes';
 import { isDemoMode } from '@/features/auth/api';
 import { contactsService } from '@/features/contacts/api';
 import { ContactAvatar } from '@/features/contacts/components/ContactAvatar';
@@ -23,13 +24,18 @@ import { saveBlob } from '@/lib/download';
 import { formatLongDate } from '@/lib/format';
 import { toApiError } from '@/services/api/api-error';
 import type { ContactCategory, ContactFilters, LeadStatus } from '@/types/contact';
+import type { Organization } from '@/types/organization';
 
 const PAGE_SIZE = 20;
 
+/** Fiche d'un contact, personnel ou d'entreprise. */
+const contactPath = (contactId: string) => `${routes.appContacts}/${encodeURIComponent(contactId)}`;
+
 /** Filtres de la liste, conservés dans l'adresse (partageables, retour arrière). */
-function useContactFilters() {
+function useContactFilters(organizationId?: string) {
   const [params, setParams] = useSearchParams();
   const filters: ContactFilters = {
+    organizationId,
     q: params.get('q') ?? undefined,
     tag: params.get('tag') ?? undefined,
     category: (params.get('categorie') as ContactCategory | null) ?? undefined,
@@ -54,14 +60,22 @@ function useContactFilters() {
   return { filters, update };
 }
 
-export function ContactsPage() {
+type ContactsPageProps = {
+  /** Contacts d'entreprise de cette organisation ; absent : contacts personnels. */
+  organization?: Organization | undefined;
+  /** Ajout de contacts permis (organisation : CONTACTS_COLLECT et organisation active). */
+  canCollect?: boolean;
+};
+
+export function ContactsPage({ organization, canCollect = true }: ContactsPageProps = {}) {
   const navigate = useNavigate();
-  const { filters, update } = useContactFilters();
+  const organizationId = organization?.id;
+  const { filters, update } = useContactFilters(organizationId);
   const [search, setSearch] = useState(filters.q ?? '');
   const debounced = useDebouncedValue(search, 300);
   const [formOpen, setFormOpen] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const tags = useQuery(contactTagsQuery());
+  const tags = useQuery(contactTagsQuery(organizationId));
   const list = useQuery(contactsListQuery(filters));
 
   // La recherche saisie alimente l'adresse après une courte pause.
@@ -76,27 +90,44 @@ export function ContactsPage() {
   async function exportContacts(format: 'csv' | 'vcf') {
     setExportError(null);
     try {
-      const { blob, filename } = await contactsService.export(format);
+      const { blob, filename } = await contactsService.export(format, organizationId);
       saveBlob(blob, filename);
     } catch (error) {
       setExportError(toApiError(error).message);
     }
   }
 
+  const addButton = canCollect && (
+    <Button onClick={() => setFormOpen(true)}>
+      <UserPlus aria-hidden="true" />
+      Ajouter un contact
+    </Button>
+  );
+
   return (
     <div className="flex flex-col gap-8">
-      <title>{`Contacts — ${brand.name}`}</title>
+      <title>{`Contacts${organization ? ` — ${organization.name}` : ''} — ${brand.name}`}</title>
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-3">
-          <Eyebrow>Contacts</Eyebrow>
-          <Heading as="h1" size="lg">
-            Vos contacts professionnels
-          </Heading>
-          <p className="text-fg-muted">
-            Les personnes rencontrées et celles qui vous ont laissé leurs coordonnées via votre
-            carte.
-          </p>
-        </div>
+        {organization ? (
+          <div className="flex flex-col gap-1">
+            <h2 className="text-title-sm text-ink">Contacts de l’entreprise</h2>
+            <p className="text-sm text-steel-600">
+              Les contacts collectés au nom de {organization.name}. Selon votre rôle, vous voyez
+              tous les contacts de l’entreprise ou ceux que vous avez collectés.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            <Eyebrow>Contacts</Eyebrow>
+            <Heading as="h1" size="lg">
+              Vos contacts professionnels
+            </Heading>
+            <p className="text-fg-muted">
+              Les personnes rencontrées et celles qui vous ont laissé leurs coordonnées via votre
+              carte.
+            </p>
+          </div>
+        )}
         <div className="flex flex-wrap gap-2">
           <DropdownMenu
             label="Exporter les contacts"
@@ -112,10 +143,7 @@ export function ContactsPage() {
               { label: 'Fiches contact (vCard)', onSelect: () => void exportContacts('vcf') },
             ]}
           />
-          <Button onClick={() => setFormOpen(true)}>
-            <UserPlus aria-hidden="true" />
-            Ajouter un contact
-          </Button>
+          {addButton}
         </div>
       </header>
 
@@ -213,13 +241,12 @@ export function ContactsPage() {
           <EmptyState
             icon={<Inbox />}
             title="Aucun contact pour le moment"
-            description="Ajoutez les personnes que vous rencontrez, ou laissez vos visiteurs vous transmettre leurs coordonnées depuis votre carte publique."
-            action={
-              <Button onClick={() => setFormOpen(true)}>
-                <UserPlus aria-hidden="true" />
-                Ajouter un contact
-              </Button>
+            description={
+              organization
+                ? 'Les contacts enregistrés au nom de l’entreprise apparaîtront ici.'
+                : 'Ajoutez les personnes que vous rencontrez, ou laissez vos visiteurs vous transmettre leurs coordonnées depuis votre carte publique.'
             }
+            action={addButton || undefined}
             className="bg-white"
           />
         )
@@ -260,7 +287,7 @@ export function ContactsPage() {
                 {page.content.map((contact) => (
                   <tr
                     key={contact.id}
-                    onClick={() => navigate(contact.id)}
+                    onClick={() => navigate(contactPath(contact.id))}
                     className="cursor-pointer border-t border-line transition-colors hover:bg-mist/60"
                   >
                     <td className="px-5 py-3.5">
@@ -268,7 +295,7 @@ export function ContactsPage() {
                         <ContactAvatar contact={contact} className="size-9 text-xs" />
                         <div className="min-w-0">
                           <Link
-                            to={contact.id}
+                            to={contactPath(contact.id)}
                             className="rounded-sm font-semibold text-ink focus-ring hover:underline"
                             onClick={(event) => event.stopPropagation()}
                           >
@@ -310,7 +337,7 @@ export function ContactsPage() {
             {page.content.map((contact) => (
               <li key={contact.id}>
                 <Link
-                  to={contact.id}
+                  to={contactPath(contact.id)}
                   className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 focus-ring"
                 >
                   <ContactAvatar contact={contact} />
@@ -370,9 +397,10 @@ export function ContactsPage() {
         <ContactFormDialog
           open
           onClose={() => setFormOpen(false)}
+          organizationId={organizationId}
           onSaved={(contact) => {
             setFormOpen(false);
-            navigate(contact.id);
+            navigate(contactPath(contact.id));
           }}
         />
       )}
