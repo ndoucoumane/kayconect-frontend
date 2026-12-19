@@ -93,11 +93,15 @@ export const steps = [
 
 export type FeatureVisualKind = 'profile' | 'qr' | 'vcard' | 'share' | 'stats' | 'team';
 
+export type FeaturePhotoKind = 'studio' | 'wood-front' | 'wood-back' | 'collection';
+
 export const features: {
   visual: FeatureVisualKind;
   title: string;
   description: string;
   meta: string[];
+  /** Photo facultative de cartes physiques : à défaut, l'illustration `visual` est affichée. */
+  photo?: FeaturePhotoKind;
 }[] = [
   {
     visual: 'profile',
@@ -105,6 +109,7 @@ export const features: {
     description:
       'Une page personnelle qui présente qui vous êtes, ce que vous faites et comment vous joindre.',
     meta: ['Photo', 'Poste et entreprise', 'Coordonnées', 'Réseaux sociaux', 'Portfolio'],
+    photo: 'studio',
   },
   {
     visual: 'qr',
@@ -112,6 +117,7 @@ export const features: {
     description:
       'Un QR Code associé à une adresse permanente. Il ouvre votre carte sans installer KayConect.',
     meta: ['URL permanente', 'Sans application'],
+    photo: 'wood-back',
   },
   {
     visual: 'vcard',
@@ -125,6 +131,7 @@ export const features: {
     title: 'Partage instantané',
     description: 'Envoyez votre carte par le canal que votre interlocuteur utilise déjà.',
     meta: ['WhatsApp', 'Email', 'SMS', 'LinkedIn', 'Lien direct'],
+    photo: 'wood-front',
   },
   {
     visual: 'stats',
@@ -139,6 +146,7 @@ export const features: {
     description:
       'Créez plusieurs cartes et gérez les profils de vos collaborateurs depuis un espace entreprise.',
     meta: ['Plusieurs cartes', 'Espace entreprise'],
+    photo: 'collection',
   },
 ];
 

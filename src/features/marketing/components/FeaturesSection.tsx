@@ -11,6 +11,7 @@ import { Section } from '@/components/ui/Section';
 import { Accent, SectionHeading } from '@/components/ui/Typography';
 import { homeSections } from '@/constants/routes';
 import { features } from '../content';
+import { FeaturePhoto } from './FeaturePhoto';
 import { FeatureVisual } from './FeatureVisual';
 
 export function FeaturesSection() {
@@ -32,7 +33,11 @@ export function FeaturesSection() {
           <Reveal as="li" key={feature.title} delay={(index % 3) * 100} className="flex">
             <Card interactive className="w-full">
               <CardMedia className="aspect-[16/9]">
-                <FeatureVisual kind={feature.visual} />
+                {feature.photo ? (
+                  <FeaturePhoto kind={feature.photo} />
+                ) : (
+                  <FeatureVisual kind={feature.visual} />
+                )}
               </CardMedia>
               <CardBody>
                 <CardTitle>{feature.title}</CardTitle>
