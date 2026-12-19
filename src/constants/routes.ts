@@ -25,6 +25,9 @@ export const routes = {
   appPhysicalCards: '/espace/cartes-physiques',
   appOrderCards: '/espace/cartes-physiques/commander',
   appCardOrder: (orderId: string) => `/espace/cartes-physiques/commandes/${orderId}`,
+  /** Administration de la plateforme (SUPER_ADMIN). */
+  admin: '/espace/administration',
+  adminOrder: (orderId: string) => `/espace/administration/commandes/${orderId}`,
   /** Page publique d'une carte : cible de la redirection du backend (/p/{publicId} → /cards/{publicId}). */
   publicCardPattern: '/cards/:publicId',
   publicCardUnavailable: '/cards/unavailable',

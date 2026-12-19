@@ -205,6 +205,76 @@ const appSpaceRoutes: RouteObject[] = [
         }),
       },
       {
+        path: 'administration',
+        lazy: async () => ({
+          Component: (await import('@/pages/app/admin/AdminLayout')).AdminLayout,
+        }),
+        children: [
+          {
+            index: true,
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminOverviewPage')).AdminOverviewPage,
+            }),
+          },
+          {
+            path: 'commandes',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminOrdersPage')).AdminOrdersPage,
+            }),
+          },
+          {
+            path: 'commandes/:orderId',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminOrderPage')).AdminOrderPage,
+            }),
+          },
+          {
+            path: 'stock',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminStockPage')).AdminStockPage,
+            }),
+          },
+          {
+            path: 'paiements',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminPaymentsPage')).AdminPaymentsPage,
+            }),
+          },
+          {
+            path: 'abonnements',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminSubscriptionsPage'))
+                .AdminSubscriptionsPage,
+            }),
+          },
+          {
+            path: 'utilisateurs',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminUsersPage')).AdminUsersPage,
+            }),
+          },
+          {
+            path: 'cartes',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminCardsPage')).AdminCardsPage,
+            }),
+          },
+          {
+            path: 'organisations',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminOrganizationsPage'))
+                .AdminOrganizationsPage,
+            }),
+          },
+          {
+            path: 'activite',
+            lazy: async () => ({
+              Component: (await import('@/pages/app/admin/AdminActivityPage')).AdminActivityPage,
+            }),
+          },
+        ],
+      },
+      {
         path: 'entreprise',
         lazy: async () => ({
           Component: (await import('@/pages/app/organizations/OrganizationsPage'))

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Nfc,
   Settings,
+  ShieldCheck,
   SquarePlus,
   Users,
   type LucideIcon,
@@ -26,3 +27,10 @@ export const appNavigation: AppNavItem[] = [
   { label: 'Abonnement', to: routes.appSubscription, icon: Gem },
   { label: 'Paramètres', to: routes.appSettings, icon: Settings },
 ];
+
+/** Entrée réservée aux administrateurs de la plateforme. */
+export const adminNavItem: AppNavItem = {
+  label: 'Administration',
+  to: routes.admin,
+  icon: ShieldCheck,
+};

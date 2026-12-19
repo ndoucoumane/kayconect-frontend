@@ -11,6 +11,8 @@ export type Account = {
   phone?: string | undefined;
   locale?: string | undefined;
   status: AccountStatus;
+  /** SUPER_ADMIN : accès à l'administration de la plateforme. */
+  platformRole?: 'NONE' | 'SUPER_ADMIN' | undefined;
   createdAt: string;
   updatedAt: string;
 };
