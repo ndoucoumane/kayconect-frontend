@@ -1,4 +1,4 @@
-import { Building2, Globe, Mail, MapPin, Phone, UserPlus } from 'lucide-react';
+import { Building2, Globe, Link2, Mail, MapPin, Phone, UserPlus } from 'lucide-react';
 import { SocialIcon } from '@/components/shared/SocialIcon';
 import { cn } from '@/lib/cn';
 import { sampleProfile } from '../content';
@@ -9,11 +9,22 @@ const quickActions = [
   { label: 'Email', icon: <Mail /> },
 ];
 
+const shareAction = { label: 'Partager', icon: <Link2 /> };
+
 /**
  * Smartphone affichant une carte numérique KayConect.
  * Illustration statique : les boutons représentés ne sont pas interactifs.
+ * `withShare` ajoute l'action « Partager », réservée aux affichages assez larges.
  */
-export function PhoneCardPreview({ className }: { className?: string }) {
+export function PhoneCardPreview({
+  className,
+  withShare = false,
+}: {
+  className?: string;
+  withShare?: boolean;
+}) {
+  const actions = withShare ? [...quickActions, shareAction] : quickActions;
+
   return (
     <div
       role="img"
@@ -60,8 +71,8 @@ export function PhoneCardPreview({ className }: { className?: string }) {
             {sampleProfile.company}
           </p>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            {quickActions.map((action) => (
+          <div className={cn('mt-4 grid gap-2', withShare ? 'grid-cols-4' : 'grid-cols-3')}>
+            {actions.map((action) => (
               <span key={action.label} className="flex flex-col items-center gap-1">
                 <span className="flex size-9 items-center justify-center rounded-full bg-brand-50 text-brand-600 [&_svg]:size-4">
                   {action.icon}

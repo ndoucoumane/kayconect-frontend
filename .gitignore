@@ -9,8 +9,8 @@ coverage
 
 # Environnement local (ne jamais versionner de valeurs réelles)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Logs
 *.log
