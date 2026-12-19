@@ -49,11 +49,12 @@ export function LoginShowcase({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn('flex w-full max-w-[600px] items-center gap-5', className)}
+      className={cn('flex w-full max-w-[600px] items-start gap-5', className)}
     >
       {/* Même taille que sur l'accueil ; sur un écran peu haut, le bas déborde du cadre. */}
       <PhoneCardPreview className="w-[min(290px,54%)] shrink-0 -rotate-[3deg] shadow-dialog" />
-      <ul className="flex min-w-0 flex-1 flex-col gap-3">
+      {/* Activités en haut, à hauteur de l'écran du téléphone. */}
+      <ul className="mt-6 flex min-w-0 flex-1 flex-col gap-3">
         {activities.map(({ icon: Icon, iconClass, title, detail, when }) => (
           <li
             key={title}

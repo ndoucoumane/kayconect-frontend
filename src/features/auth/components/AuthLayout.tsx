@@ -119,18 +119,18 @@ function ShowcaseLayout({
     </Link>
   );
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    // Sur grand écran, la page tient dans la hauteur de l'écran : ni l'illustration ni le formulaire ne défilent.
+    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-2 lg:overflow-hidden">
       <title>{`${title} — ${brand.name}`}</title>
       <meta name="robots" content="noindex" />
 
-      {/* Hauteur de l'écran, fixée au défilement : l'illustration reste entière à côté du formulaire. */}
-      <aside className="relative isolate hidden overflow-hidden bg-mist lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-14 lg:py-10 xl:px-20">
+      <aside className="relative isolate hidden overflow-hidden bg-mist lg:flex lg:h-dvh lg:flex-col lg:px-14 lg:py-8 xl:px-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-40 -left-40 -z-10 size-[640px] rounded-full bg-[radial-gradient(closest-side,rgb(147_166_242/0.22),transparent)]"
         />
         {homeLink}
-        <div className="flex min-h-0 flex-1 flex-col justify-center-safe gap-8 pt-6">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 pt-6">
           <div className="max-w-lg">
             <p className="text-title-lg text-ink">
               Retrouvez votre <Accent>réseau professionnel</Accent>.
@@ -143,9 +143,10 @@ function ShowcaseLayout({
         </div>
       </aside>
 
-      <div className="flex flex-col bg-white px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
+      {/* Défilement seulement en dernier recours (messages d'erreur sur un écran très bas). */}
+      <div className="flex flex-col bg-white px-4 py-6 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:px-16 lg:py-6">
         <header className="lg:hidden">{homeLink}</header>
-        <main id="contenu" className="flex flex-1 items-center py-12">
+        <main id="contenu" className="flex flex-1 items-center py-12 lg:py-4">
           <div className="mx-auto w-full max-w-[440px]">
             <h1 className="text-title-lg text-fg">{title}</h1>
             {description && <div className="mt-3 text-pretty text-fg-muted">{description}</div>}
