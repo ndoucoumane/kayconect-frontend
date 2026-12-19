@@ -2,11 +2,15 @@ import { ArrowUpRight, LifeBuoy } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 import { Logo } from '@/components/shared/Logo';
 import { routes } from '@/constants/routes';
+import { isPlatformAdmin } from '@/features/admin/labels';
+import { useAuth } from '@/features/auth/session/use-auth';
 import { cn } from '@/lib/cn';
-import { appNavigation } from './app-navigation';
+import { adminNavItem, appNavigation } from './app-navigation';
 
 /** Contenu de la barre latérale, partagé entre desktop et tiroir mobile. */
 export function AppSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { account } = useAuth();
+  const navigation = isPlatformAdmin(account) ? [...appNavigation, adminNavItem] : appNavigation;
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center px-5">
@@ -22,7 +26,7 @@ export function AppSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav aria-label="Espace KayConect" className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="flex flex-col gap-1">
-          {appNavigation.map(({ label, to, icon: Icon, end }) => (
+          {navigation.map(({ label, to, icon: Icon, end }) => (
             <li key={to}>
               <NavLink
                 to={to}

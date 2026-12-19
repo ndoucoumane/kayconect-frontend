@@ -144,7 +144,8 @@ function findByEmail(email: string) {
 }
 
 function toAccount({ password: _password, ...account }: StoredAccount): Account {
-  return account;
+  // Le compte de démonstration administre la plateforme de démonstration (back office).
+  return { ...account, platformRole: account.id === 'demo-account' ? 'SUPER_ADMIN' : 'NONE' };
 }
 
 export const authMock: AuthService = {

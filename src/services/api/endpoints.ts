@@ -119,6 +119,42 @@ export const endpoints = {
     list: '/invoices',
     pdf: (invoiceId: string) => `/invoices/${encodeURIComponent(invoiceId)}/pdf`,
   },
+  /** Administration de la plateforme (SUPER_ADMIN). */
+  platform: {
+    statistics: '/platform/statistics',
+    users: '/platform/users',
+    user: (userId: string) => `/platform/users/${encodeURIComponent(userId)}`,
+    userAction: (userId: string, action: 'suspend' | 'reactivate' | 'deactivate') =>
+      `/platform/users/${encodeURIComponent(userId)}/${action}`,
+    userRole: (userId: string) => `/platform/users/${encodeURIComponent(userId)}/platform-role`,
+    cards: '/platform/cards',
+    cardAction: (cardId: string, action: 'suspend' | 'reactivate') =>
+      `/platform/cards/${encodeURIComponent(cardId)}/${action}`,
+    organizations: '/platform/organizations',
+    organizationAction: (orgId: string, action: 'suspend' | 'reactivate') =>
+      `/platform/organizations/${encodeURIComponent(orgId)}/${action}`,
+    subscriptions: '/platform/subscriptions',
+    plans: '/platform/plans',
+    payments: '/platform/payments',
+    paymentAction: (paymentId: string, action: 'confirm' | 'refund' | 'cancel') =>
+      `/platform/payments/${encodeURIComponent(paymentId)}/${action}`,
+    cardOrders: '/platform/card-orders',
+    cardOrder: (orderId: string) => `/platform/card-orders/${encodeURIComponent(orderId)}`,
+    cardOrderAction: (
+      orderId: string,
+      action: 'confirm-payment' | 'cancel' | 'refund' | 'status',
+    ) => `/platform/card-orders/${encodeURIComponent(orderId)}/${action}`,
+    cardProducts: '/platform/card-products',
+    cardProduct: (code: string) => `/platform/card-products/${encodeURIComponent(code)}`,
+    stockMovements: (code: string) =>
+      `/platform/card-products/${encodeURIComponent(code)}/stock-movements`,
+    deliveryZones: '/platform/delivery-zones',
+    deliveryZone: (code: string) => `/platform/delivery-zones/${encodeURIComponent(code)}`,
+    notifications: '/platform/notifications',
+    notificationRetry: (id: string) => `/platform/notifications/${encodeURIComponent(id)}/retry`,
+    auditEvents: '/platform/audit-events',
+    auditVerification: '/platform/audit-events/verification',
+  },
   public: {
     plans: '/public/plans',
     cardProducts: '/public/card-products',
