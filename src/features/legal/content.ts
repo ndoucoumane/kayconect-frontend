@@ -11,7 +11,7 @@ export type LegalDocument = {
   sections: LegalSection[];
 };
 
-const UPDATED_AT = '2026-12-18';
+const UPDATED_AT = '2026-12-19';
 const contact = `${contactDetails.email}, ${contactDetails.phoneDisplay}, ${contactDetails.address}`;
 
 export const legalNotice: LegalDocument = {
@@ -28,6 +28,7 @@ export const legalNotice: LegalDocument = {
         {
           list: [
             'Service : KayConect, carte de visite numérique professionnelle.',
+            `Forme juridique : ${legalIdentity.legalForm}.`,
             `NINEA : ${legalIdentity.ninea}.`,
             `RCCM : ${legalIdentity.rccm}.`,
             'Responsable de la publication : Mor Ndao.',
