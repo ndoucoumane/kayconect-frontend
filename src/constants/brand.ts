@@ -15,6 +15,8 @@ export const contactDetails = {
 
 /** Immatriculation de l'éditeur (mentions légales). */
 export const legalIdentity = {
+  /** Lettre « A » du numéro RCCM : immatriculation d'une personne physique. */
+  legalForm: 'Entreprise individuelle',
   /** Identifiant fiscal. */
   ninea: '010455576',
   /** Registre du commerce et du crédit mobilier. */
