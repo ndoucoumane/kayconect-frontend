@@ -8,7 +8,7 @@ Frontend de KayConnect, plateforme de création et de gestion de cartes de visit
 
 - Node.js **20.19+** (voir `.nvmrc`) ou 22.12+
 - npm 10+
-- Backend `kayconect-backend` (optionnel tant que `VITE_DATA_SOURCE=mock`)
+- Backend `kayconnect-backend` (optionnel tant que `VITE_DATA_SOURCE=mock`)
 
 ## Démarrage
 
@@ -18,7 +18,7 @@ cp .env.example .env.local   # puis adapter les valeurs
 npm run dev                  # http://localhost:3000
 ```
 
-Le port **3000** est imposé (`strictPort`) : c'est l'origine autorisée par défaut par la configuration CORS du backend (`kayconect.frontend.base-url`).
+Le port **3000** est imposé (`strictPort`) : c'est l'origine autorisée par défaut par la configuration CORS du backend (`kayconnect.frontend.base-url`).
 
 ## Scripts
 

@@ -62,7 +62,7 @@ describe('Carte publique', () => {
     tokenStore.save(await authService.login(DEMO_ACCOUNT), true);
     const { designService } = await import('@/features/design/api');
     await designService.saveCardDesign('demo-card-main', {
-      templateKey: 'kayconect-classic',
+      templateKey: 'kayconnect-classic',
       overrides: {
         sections: [
           { type: 'BIO', visible: false },

@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = serverEnv.KAYCONNECT_API_PROXY_TARGET;
   // Liens publics des cartes (QR Code, NFC, partage) : /p/{publicId} et /c/{alias} sont servis par le
   // backend, qui redirige vers /cards/{publicId}. Quand leur base est l'adresse du frontend
-  // (KAYCONECT_PUBLIC_BASE_URL), le serveur de développement les lui transmet.
+  // (KAYCONNECT_PUBLIC_BASE_URL), le serveur de développement les lui transmet.
   const backendOrigin = proxyTarget ?? originOf(serverEnv.VITE_API_BASE_URL);
   const withoutOrigin: ProxyOptions = {
     changeOrigin: true,
@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      // Port attendu par la configuration CORS du backend (kayconect.frontend.base-url).
+      // Port attendu par la configuration CORS du backend (kayconnect.frontend.base-url).
       port: 3000,
       strictPort: true,
       proxy: {
