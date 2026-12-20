@@ -60,7 +60,7 @@ export function buildVCard(input: VCardInput): string {
     lines.push(`ADR;TYPE=WORK:;;${escape(line)};${escape(city)};;;${escape(country)}`);
   }
   if (input.note) lines.push(`NOTE:${escape(input.note)}`);
-  if (input.cardUrl) lines.push(`URL;TYPE=KAYCONNECT:${escape(input.cardUrl)}`);
+  if (input.cardUrl) lines.push(`URL;TYPE=ELYSCARD:${escape(input.cardUrl)}`);
   lines.push('END:VCARD');
   return `${lines.map(fold).join('\r\n')}\r\n`;
 }

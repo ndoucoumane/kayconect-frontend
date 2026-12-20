@@ -44,7 +44,7 @@ function DigitalCardVisual() {
   );
 }
 
-/** Carte papier vs carte KayConnect : comparaison visuelle et pédagogique. */
+/** Carte papier vs carte ElysCard : comparaison visuelle et pédagogique. */
 export function ComparisonSection() {
   return (
     <Section tone="muted" aria-labelledby="comparaison-titre">
@@ -56,7 +56,7 @@ export function ComparisonSection() {
               Une carte qui <Accent>évolue</Accent> avec vous.
             </span>
           }
-          description="Votre carte papier fige une version de vous. Votre carte KayConnect suit votre parcours."
+          description="Votre carte papier fige une version de vous. Votre carte ElysCard suit votre parcours."
         />
       </Reveal>
 
@@ -91,7 +91,7 @@ export function ComparisonSection() {
           <div className="flex h-44 items-center justify-center rounded-xl bg-brand-50">
             <DigitalCardVisual />
           </div>
-          <h3 className="mt-8 text-title-md text-ink">Carte KayConnect</h3>
+          <h3 className="mt-8 text-title-md text-ink">Carte ElysCard</h3>
           <ul className="mt-5 flex flex-col">
             {comparison.digital.map((item) => (
               <li

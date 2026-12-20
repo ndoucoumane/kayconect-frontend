@@ -19,7 +19,7 @@ export function CardUnavailablePage() {
         Demandez-lui de vous partager sa carte à nouveau.
       </p>
       <ButtonLink to={routes.home} variant="secondary" className="mt-8">
-        Découvrir KayConnect
+        Découvrir ElysCard
       </ButtonLink>
       <p className="mt-12 flex items-center gap-2 text-sm text-steel-600">
         <LogoMark className="size-5" />

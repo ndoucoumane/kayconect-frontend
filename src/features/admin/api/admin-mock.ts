@@ -138,7 +138,7 @@ const notifications: PlatformNotification[] = [
     type: 'EMAIL_VERIFICATION',
     recipientUserId: 'demo-user-fatou',
     recipientAddress: 'fatou.sarr@example.sn',
-    subject: 'KayConnect — Confirmez votre adresse email',
+    subject: 'ElysCard — Confirmez votre adresse email',
     sensitive: true,
     status: 'SENT',
     attempts: 1,
@@ -152,7 +152,7 @@ const notifications: PlatformNotification[] = [
     type: 'ORDER_SHIPPED',
     recipientUserId: 'demo-user-moussa',
     recipientAddress: 'moussa.fall@teranga-logistique.sn',
-    subject: 'KayConnect — Vos cartes sont en route',
+    subject: 'ElysCard — Vos cartes sont en route',
     sensitive: false,
     status: 'ABANDONED',
     attempts: 5,
@@ -327,10 +327,7 @@ export const adminMock: AdminService = {
       card.platformSuspendedAt = demoNow();
     } else {
       if (!card.platformSuspendedAt) {
-        throw rule(
-          'CARD_NOT_PLATFORM_SUSPENDED',
-          'Cette carte n’est pas suspendue par KayConnect.',
-        );
+        throw rule('CARD_NOT_PLATFORM_SUSPENDED', 'Cette carte n’est pas suspendue par ElysCard.');
       }
       card.status = 'ACTIVE';
       card.platformSuspendedAt = undefined;

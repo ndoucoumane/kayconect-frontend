@@ -29,7 +29,7 @@ describe('Carte publique', () => {
     );
     expect(screen.queryByText(/Rue Carnot/)).not.toBeInTheDocument();
     expect(document.title).toMatch(
-      /^Awa Diop — Directrice commerciale · Sahel Conseil \| KayConnect$/,
+      /^Awa Diop — Directrice commerciale · Sahel Conseil \| ElysCard$/,
     );
   });
 
@@ -62,7 +62,7 @@ describe('Carte publique', () => {
     tokenStore.save(await authService.login(DEMO_ACCOUNT), true);
     const { designService } = await import('@/features/design/api');
     await designService.saveCardDesign('demo-card-main', {
-      templateKey: 'kayconnect-classic',
+      templateKey: 'elyscard-classic',
       overrides: {
         sections: [
           { type: 'BIO', visible: false },
@@ -116,7 +116,7 @@ describe('Page QR Code', () => {
     const section = await screen.findByRole('region', { name: 'Télécharger' });
     await userEvent.click(within(section).getByRole('button', { name: 'Télécharger en SVG' }));
     await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
-    expect(save.mock.calls[0]![1]).toBe('kayconnect-qr-k7Qm2xPa-v1.svg');
+    expect(save.mock.calls[0]![1]).toBe('elyscard-qr-k7Qm2xPa-v1.svg');
     save.mockRestore();
   });
 });

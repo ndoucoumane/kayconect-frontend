@@ -7,7 +7,7 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
   ref?: Ref<HTMLSelectElement>;
 };
 
-/** Liste déroulante native (accessibilité et ergonomie mobile natives), habillée aux couleurs KayConnect. */
+/** Liste déroulante native (accessibilité et ergonomie mobile natives), habillée aux couleurs ElysCard. */
 export function Select({ className, children, ...props }: SelectProps) {
   return (
     <div className="relative">

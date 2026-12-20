@@ -15,7 +15,7 @@ describe('rechargement après déploiement', () => {
     expect(
       isChunkLoadError(
         new TypeError(
-          'Failed to fetch dynamically imported module: https://app.kayconnect.sn/assets/ContactsPage-3f2a.js',
+          'Failed to fetch dynamically imported module: https://app.elyscard.com/assets/ContactsPage-3f2a.js',
         ),
       ),
     ).toBe(true);

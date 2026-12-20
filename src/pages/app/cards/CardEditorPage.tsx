@@ -315,7 +315,7 @@ function Editor({ card, profile, cards }: { card: Card; profile: Profile; cards:
           </Alert>
         )}
         {card.platformSuspendedAt && (
-          <Alert tone="danger" title="Carte suspendue par KayConnect">
+          <Alert tone="danger" title="Carte suspendue par ElysCard">
             Cette carte a été suspendue par l’administration. Contactez notre équipe pour en savoir
             plus.
           </Alert>

@@ -12,7 +12,7 @@ const quickActions = [
 const shareAction = { label: 'Partager', icon: <Link2 /> };
 
 /**
- * Smartphone affichant une carte numérique KayConnect.
+ * Smartphone affichant une carte numérique ElysCard.
  * Illustration statique : les boutons représentés ne sont pas interactifs.
  * `withShare` ajoute l'action « Partager », réservée aux affichages assez larges.
  */
@@ -28,7 +28,7 @@ export function PhoneCardPreview({
   return (
     <div
       role="img"
-      aria-label={`Exemple de carte numérique KayConnect affichée sur un smartphone : ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`}
+      aria-label={`Exemple de carte numérique ElysCard affichée sur un smartphone : ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`}
       className={cn(
         'relative aspect-[9/19] rounded-[2.6rem] bg-ink p-[9px] shadow-float ring-1 ring-black/5',
         className,

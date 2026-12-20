@@ -115,7 +115,7 @@ export const features: {
     visual: 'qr',
     title: 'QR Code intelligent',
     description:
-      'Un QR Code associé à une adresse permanente. Il ouvre votre carte sans installer KayConnect.',
+      'Un QR Code associé à une adresse permanente. Il ouvre votre carte sans installer ElysCard.',
     meta: ['URL permanente', 'Sans application'],
     photo: 'wood-back',
   },
@@ -265,7 +265,7 @@ export const comparison = {
 export const faq = [
   {
     id: 'definition',
-    title: 'Qu’est-ce qu’une carte de visite numérique KayConnect ?',
+    title: 'Qu’est-ce qu’une carte de visite numérique ElysCard ?',
     content:
       'C’est une page professionnelle à votre nom, accessible par un lien et un QR Code. Elle réunit votre photo, votre fonction, votre entreprise, vos coordonnées et vos réseaux, et permet à vos interlocuteurs d’enregistrer votre contact dans leur téléphone.',
   },
@@ -307,7 +307,7 @@ export const faq = [
   },
   {
     id: 'entreprises',
-    title: 'KayConnect est-il adapté aux entreprises ?',
+    title: 'ElysCard est-il adapté aux entreprises ?',
     content:
       'Oui. L’espace entreprise permet de gérer les cartes des collaborateurs, d’harmoniser l’image de marque et de définir qui peut créer ou modifier les cartes de l’organisation.',
   },
@@ -315,7 +315,7 @@ export const faq = [
     id: 'nfc',
     title: 'Est-il possible d’utiliser une carte physique NFC ?',
     content:
-      'KayConnect est conçu pour associer une carte physique NFC à votre carte numérique : il suffit de l’approcher d’un smartphone compatible pour ouvrir votre profil. Les modalités de commande et de livraison sont précisées lors de la souscription ; contactez notre équipe pour connaître leur disponibilité dans votre pays.',
+      'ElysCard est conçu pour associer une carte physique NFC à votre carte numérique : il suffit de l’approcher d’un smartphone compatible pour ouvrir votre profil. Les modalités de commande et de livraison sont précisées lors de la souscription ; contactez notre équipe pour connaître leur disponibilité dans votre pays.',
   },
   {
     id: 'confidentialite',

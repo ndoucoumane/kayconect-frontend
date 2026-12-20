@@ -134,7 +134,7 @@ function QrCodeView({
       {qrService.generatedInBrowser && (
         <Alert tone="warning" title="Mode démonstration">
           Ce QR Code est généré par votre navigateur pour la démonstration. En production, il est
-          fourni par KayConnect.
+          fourni par ElysCard.
         </Alert>
       )}
       {card.status !== 'ACTIVE' && !archived && (

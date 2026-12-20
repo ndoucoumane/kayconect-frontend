@@ -141,7 +141,7 @@ describe('Espace entreprise', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le design' }));
     expect(await screen.findByText(/Design de l’entreprise enregistré/)).toBeInTheDocument();
     const saved = await organizationsService.design(orgId);
-    expect(saved.templateKey).toBe('kayconnect-classic');
+    expect(saved.templateKey).toBe('elyscard-classic');
     expect(saved.overrides?.colors?.primary).toBe('#14794C');
   });
 

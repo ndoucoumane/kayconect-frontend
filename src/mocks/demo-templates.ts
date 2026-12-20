@@ -14,7 +14,7 @@ export const demoTemplates: Omit<DesignTemplate, 'accessible'>[] = [
     design: DEFAULT_DESIGN,
   },
   {
-    key: 'kayconnect-nuit',
+    key: 'elyscard-nuit',
     name: 'Nuit',
     description: 'Thème sombre élégant avec dégradé et accents dorés.',
     category: 'Premium',

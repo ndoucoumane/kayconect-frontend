@@ -12,7 +12,7 @@ import type { AuthService } from './auth-service';
 
 type StoredAccount = Account & { password: string };
 
-const STORAGE_KEY = 'kayconnect.demo.accounts';
+const STORAGE_KEY = 'elyscard.demo.accounts';
 const ACCEPTED_MESSAGE = 'Si cette adresse correspond à un compte, un email vient d’être envoyé.';
 const LATENCY_MS = import.meta.env.MODE === 'test' ? 0 : 450;
 
@@ -68,7 +68,7 @@ type DemoSession = {
 };
 
 /** Sessions de démonstration (refresh token → session), conservées pour survivre au rechargement. */
-const SESSIONS_KEY = 'kayconnect.demo.sessions';
+const SESSIONS_KEY = 'elyscard.demo.sessions';
 const sessions = {
   read(): Record<string, DemoSession> {
     try {

@@ -4,7 +4,7 @@ import type { AnalyticsTotals } from './analytics';
 export type OrganizationRole =
   'ORGANIZATION_OWNER' | 'ORGANIZATION_ADMIN' | 'MANAGER' | 'MEMBER' | 'VIEWER';
 
-/** SUSPENDED (par KayConnect) et ARCHIVED : lecture seule pour les membres. */
+/** SUSPENDED (par ElysCard) et ARCHIVED : lecture seule pour les membres. */
 export type OrganizationStatus = 'ACTIVE' | 'SUSPENDED' | 'ARCHIVED';
 
 export type Permission =

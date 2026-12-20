@@ -16,10 +16,10 @@ const contact = `${contactDetails.email}, ${contactDetails.phoneDisplay}, ${cont
 
 export const legalNotice: LegalDocument = {
   title: 'Mentions légales',
-  description: 'Éditeur, hébergement et propriété intellectuelle du service KayConnect.',
+  description: 'Éditeur, hébergement et propriété intellectuelle du service ElysCard.',
   updatedAt: UPDATED_AT,
   intro:
-    'Les présentes mentions identifient l’éditeur du site et de l’application KayConnect, accessibles depuis ce domaine.',
+    'Les présentes mentions identifient l’éditeur du site et de l’application ElysCard, accessibles depuis ce domaine.',
   sections: [
     {
       id: 'editeur',
@@ -27,7 +27,7 @@ export const legalNotice: LegalDocument = {
       blocks: [
         {
           list: [
-            'Service : KayConnect, carte de visite numérique professionnelle.',
+            'Service : ElysCard, carte de visite numérique professionnelle.',
             `Forme juridique : ${legalIdentity.legalForm}.`,
             `NINEA : ${legalIdentity.ninea}.`,
             `RCCM : ${legalIdentity.rccm}.`,
@@ -50,7 +50,7 @@ export const legalNotice: LegalDocument = {
       id: 'propriete',
       title: 'Propriété intellectuelle',
       blocks: [
-        'La marque KayConnect, le logo, la charte graphique, les textes, les illustrations et le code du service sont protégés. Toute reproduction ou réutilisation sans autorisation écrite de l’éditeur est interdite.',
+        'La marque ElysCard, le logo, la charte graphique, les textes, les illustrations et le code du service sont protégés. Toute reproduction ou réutilisation sans autorisation écrite de l’éditeur est interdite.',
         'Les contenus publiés par les utilisateurs sur leurs cartes (nom, photo, logo, textes, documents) restent leur propriété ; ils en garantissent les droits.',
       ],
     },
@@ -75,16 +75,16 @@ export const legalNotice: LegalDocument = {
 export const privacyPolicy: LegalDocument = {
   title: 'Politique de confidentialité',
   description:
-    'Données collectées par KayConnect, finalités, durées de conservation, destinataires et droits des personnes.',
+    'Données collectées par ElysCard, finalités, durées de conservation, destinataires et droits des personnes.',
   updatedAt: UPDATED_AT,
   intro:
-    'KayConnect permet de créer, partager et gérer des cartes de visite numériques. Cette politique explique quelles données sont traitées, pourquoi, pendant combien de temps et comment exercer vos droits, conformément à la loi sénégalaise n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère personnel.',
+    'ElysCard permet de créer, partager et gérer des cartes de visite numériques. Cette politique explique quelles données sont traitées, pourquoi, pendant combien de temps et comment exercer vos droits, conformément à la loi sénégalaise n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère personnel.',
   sections: [
     {
       id: 'responsable',
       title: 'Responsable du traitement',
       blocks: [
-        `Le responsable du traitement est l’éditeur de KayConnect (voir les mentions légales). Pour toute question : ${contact}.`,
+        `Le responsable du traitement est l’éditeur de ElysCard (voir les mentions légales). Pour toute question : ${contact}.`,
       ],
     },
     {
@@ -116,7 +116,7 @@ export const privacyPolicy: LegalDocument = {
             'Sécuriser le service (sessions, prévention des abus) : intérêt légitime.',
           ],
         },
-        'KayConnect ne vend pas vos données et ne les utilise pas à des fins publicitaires.',
+        'ElysCard ne vend pas vos données et ne les utilise pas à des fins publicitaires.',
       ],
     },
     {
@@ -127,7 +127,7 @@ export const privacyPolicy: LegalDocument = {
           list: [
             'Les visiteurs de votre carte publique voient uniquement les informations que vous avez rendues publiques.',
             'Dans une organisation, les responsables habilités accèdent aux cartes, contacts et statistiques de l’entreprise selon leurs permissions.',
-            'Les prestataires techniques de KayConnect (hébergement, stockage de fichiers, envoi d’emails, règlement) traitent les données pour son compte, sous engagement de confidentialité.',
+            'Les prestataires techniques de ElysCard (hébergement, stockage de fichiers, envoi d’emails, règlement) traitent les données pour son compte, sous engagement de confidentialité.',
             'Les autorités, sur demande fondée sur une obligation légale.',
           ],
         },
@@ -160,7 +160,7 @@ export const privacyPolicy: LegalDocument = {
       id: 'navigateur',
       title: 'Stockage dans le navigateur',
       blocks: [
-        'KayConnect n’utilise pas de cookie publicitaire ni de traceur tiers. Le navigateur conserve uniquement ce qui est nécessaire au fonctionnement : le jeton de session (si vous choisissez « Rester connecté ») et quelques préférences d’affichage.',
+        'ElysCard n’utilise pas de cookie publicitaire ni de traceur tiers. Le navigateur conserve uniquement ce qui est nécessaire au fonctionnement : le jeton de session (si vous choisissez « Rester connecté ») et quelques préférences d’affichage.',
       ],
     },
     {
@@ -184,17 +184,16 @@ export const privacyPolicy: LegalDocument = {
 
 export const termsOfService: LegalDocument = {
   title: 'Conditions générales d’utilisation et de vente',
-  description:
-    'Règles d’utilisation du service KayConnect, des abonnements et des cartes physiques.',
+  description: 'Règles d’utilisation du service ElysCard, des abonnements et des cartes physiques.',
   updatedAt: UPDATED_AT,
   intro:
-    'Les présentes conditions encadrent l’utilisation de KayConnect et l’achat de ses offres et cartes physiques. En créant un compte, vous les acceptez.',
+    'Les présentes conditions encadrent l’utilisation de ElysCard et l’achat de ses offres et cartes physiques. En créant un compte, vous les acceptez.',
   sections: [
     {
       id: 'service',
       title: 'Le service',
       blocks: [
-        'KayConnect permet de créer des cartes de visite numériques, de les partager par lien, QR Code ou puce NFC, de recevoir et d’organiser des contacts professionnels et de suivre l’activité de ses cartes. Les fonctionnalités et limites dépendent de l’offre souscrite, décrite sur la page Tarifs.',
+        'ElysCard permet de créer des cartes de visite numériques, de les partager par lien, QR Code ou puce NFC, de recevoir et d’organiser des contacts professionnels et de suivre l’activité de ses cartes. Les fonctionnalités et limites dépendent de l’offre souscrite, décrite sur la page Tarifs.',
       ],
     },
     {
@@ -215,7 +214,7 @@ export const termsOfService: LegalDocument = {
       title: 'Contenus publiés',
       blocks: [
         'Vous êtes seul responsable des informations, images et documents publiés sur vos cartes. Ils doivent être exacts, licites et ne porter atteinte aux droits de personne.',
-        'Sont notamment interdits : l’usurpation d’identité, les contenus trompeurs, illicites, haineux ou contrefaisants, et la collecte de coordonnées sans le consentement des personnes. KayConnect peut suspendre une carte ou un compte qui enfreint ces règles.',
+        'Sont notamment interdits : l’usurpation d’identité, les contenus trompeurs, illicites, haineux ou contrefaisants, et la collecte de coordonnées sans le consentement des personnes. ElysCard peut suspendre une carte ou un compte qui enfreint ces règles.',
       ],
     },
     {
@@ -254,7 +253,7 @@ export const termsOfService: LegalDocument = {
           list: [
             'Les cartes physiques sont réglées d’avance ; leur fabrication commence à la confirmation du paiement.',
             'Elles portent le lien permanent de la carte numérique choisie : vos mises à jour ne demandent pas de réimpression.',
-            'Livraison au forfait de la zone choisie, ou retrait gratuit au point KayConnect. Une commande non réglée peut être annulée depuis votre espace.',
+            'Livraison au forfait de la zone choisie, ou retrait gratuit au point ElysCard. Une commande non réglée peut être annulée depuis votre espace.',
             'Toute carte défectueuse doit être signalée à réception ; elle est remplacée après vérification.',
           ],
         },
@@ -264,7 +263,7 @@ export const termsOfService: LegalDocument = {
       id: 'disponibilite',
       title: 'Disponibilité et responsabilité',
       blocks: [
-        'KayConnect met en œuvre les moyens raisonnables pour assurer la disponibilité et la sécurité du service, sans garantir une disponibilité ininterrompue (maintenance, incidents). Sa responsabilité ne peut être engagée pour un dommage indirect ni pour les contenus publiés par les utilisateurs.',
+        'ElysCard met en œuvre les moyens raisonnables pour assurer la disponibilité et la sécurité du service, sans garantir une disponibilité ininterrompue (maintenance, incidents). Sa responsabilité ne peut être engagée pour un dommage indirect ni pour les contenus publiés par les utilisateurs.',
       ],
     },
     {
@@ -278,7 +277,7 @@ export const termsOfService: LegalDocument = {
       id: 'droit',
       title: 'Droit applicable et litiges',
       blocks: [
-        `Les présentes conditions sont régies par le droit sénégalais. En cas de difficulté, contactez d’abord KayConnect (${contactDetails.email}) pour une solution amiable ; à défaut, les juridictions compétentes de Dakar sont saisies.`,
+        `Les présentes conditions sont régies par le droit sénégalais. En cas de difficulté, contactez d’abord ElysCard (${contactDetails.email}) pour une solution amiable ; à défaut, les juridictions compétentes de Dakar sont saisies.`,
       ],
     },
   ],

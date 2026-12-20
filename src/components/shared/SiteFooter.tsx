@@ -17,7 +17,7 @@ export function SiteFooter() {
           <div className="flex flex-col gap-5 md:col-span-5 lg:col-span-4">
             <Link
               to={routes.home}
-              aria-label="KayConnect — accueil"
+              aria-label="ElysCard — accueil"
               className="w-fit rounded-md focus-ring"
             >
               <Logo />

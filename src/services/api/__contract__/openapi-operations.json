@@ -1,5 +1,5 @@
 {
-  "source": "KayConnect API v1",
+  "source": "ElysCard API v1",
   "operations": [
     {
       "method": "POST",

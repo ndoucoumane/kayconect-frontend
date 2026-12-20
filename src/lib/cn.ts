@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
- * tailwind-merge doit connaître l'échelle typographique KayConnect (src/styles/index.css) :
+ * tailwind-merge doit connaître l'échelle typographique ElysCard (src/styles/index.css) :
  * sans cela, `text-eyebrow` serait pris pour une couleur et supprimé face à `text-accent`.
  */
 const twMerge = extendTailwindMerge({

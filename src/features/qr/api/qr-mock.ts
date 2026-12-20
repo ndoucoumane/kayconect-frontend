@@ -79,7 +79,7 @@ export const qrMock: QrService = {
     if (card.status === 'ARCHIVED')
       throw rule('CARD_ARCHIVED', 'Une carte archivée ne peut plus être modifiée.');
     const qr = view(cardId);
-    const filename = `kayconnect-qr-${card.publicId}-v${qr.renderVersion}.${format}`;
+    const filename = `elyscard-qr-${card.publicId}-v${qr.renderVersion}.${format}`;
     if (format === 'svg') {
       return {
         blob: new Blob([await renderQrSvg(qr.encodedUrl, qr)], { type: 'image/svg+xml' }),

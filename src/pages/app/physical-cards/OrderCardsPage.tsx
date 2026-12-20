@@ -365,7 +365,7 @@ export function OrderCardsPage() {
               {fulfillment === 'PICKUP' && (
                 <p className="flex items-start gap-2 text-sm text-steel-600">
                   <Store aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-brand-600" />
-                  Retrait sans frais au point KayConnect : l’adresse vous est communiquée quand la
+                  Retrait sans frais au point ElysCard : l’adresse vous est communiquée quand la
                   commande est prête.
                 </p>
               )}

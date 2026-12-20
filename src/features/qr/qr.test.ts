@@ -50,13 +50,13 @@ describe('QR Code (démonstration)', () => {
   });
 
   it('produit un SVG avec les couleurs choisies', async () => {
-    const svg = await renderQrSvg('https://kayconnect.com/p/k7Qm2xPa?src=qr', {
+    const svg = await renderQrSvg('https://elyscard.com/p/k7Qm2xPa?src=qr', {
       ...DEFAULT_QR_SETTINGS,
       foregroundColor: '#14265F',
     });
     expect(svg).toMatch(/^<svg/);
     expect(svg.toLowerCase()).toContain('#14265f');
     const { filename } = await qrMock.download('demo-card-main', 'svg');
-    expect(filename).toBe('kayconnect-qr-k7Qm2xPa-v1.svg');
+    expect(filename).toBe('elyscard-qr-k7Qm2xPa-v1.svg');
   });
 });
