@@ -1,0 +1,14 @@
+# Contexte de build minimal : ni dépendances installées, ni builds, ni valeurs d'environnement locales.
+.git
+.github
+.vscode
+node_modules
+dist
+dist-ssr
+coverage
+docs
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example

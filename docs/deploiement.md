@@ -57,11 +57,34 @@ location = /index.html {
 }
 ```
 
-## 4. Mises à jour sans page cassée
+## 4. Image Docker
+
+Le `Dockerfile` construit `dist/` (Node 20.19) puis le sert avec Caddy ([deploy/Caddyfile](../deploy/Caddyfile)) : routes de l'application vers `index.html`, `assets/` en cache long, `index.html` jamais mis en cache, compression et en-têtes de sécurité du § 6. Le conteneur écoute en HTTP sur le port 80 ; le HTTPS et le routage de `/p/*` et `/c/*` vers l'API sont assurés par le reverse proxy du backend (`docker-compose.prod.yml` du dépôt backend, service `frontend`).
+
+```bash
+docker build \
+  --build-arg VITE_API_BASE_URL=https://api.elyscard.com/api/v1 \
+  --build-arg VITE_PUBLIC_APP_URL=https://elyscard.com \
+  -t elyscard-frontend .
+docker run --rm -p 3000:80 -e ELYSCARD_API_ORIGIN=https://api.elyscard.com elyscard-frontend
+```
+
+- Les deux URLs sont obligatoires (le build échoue sans elles) ; `VITE_DATA_SOURCE` vaut `api` par défaut, et le build échoue s'il contient des données de démonstration.
+- `ELYSCARD_API_ORIGIN` (lu au démarrage) fixe l'origine de l'API dans `connect-src` ; par défaut `https://api.elyscard.com`.
+
+**Publication** : chaque étiquette `vX.Y.Z` rejoue les contrôles puis publie `ghcr.io/ndoucoumane/kayconect-frontend` en `X.Y.Z`, `X.Y` et `latest` (`.github/workflows/release.yml`). Les URLs du build viennent des variables du dépôt GitHub `ELYSCARD_API_BASE_URL` et `ELYSCARD_PUBLIC_APP_URL` (par défaut `https://api.elyscard.com/api/v1` et `https://elyscard.com`).
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+Sur le serveur, l'image est récupérée avec celle de l'API : `ELYSCARD_FRONTEND_VERSION` dans `.env.prod`, puis `docker compose ... pull frontend && docker compose ... up -d`.
+
+## 5. Mises à jour sans page cassée
 
 Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de ElysCard est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.
 
-## 5. En-têtes de sécurité recommandés
+## 6. En-têtes de sécurité recommandés
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
@@ -78,15 +101,15 @@ Permissions-Policy: camera=(), microphone=(), geolocation=()
 - `style-src 'unsafe-inline'` : les couleurs des designs de carte sont appliquées en style en ligne.
 - Les polices sont hébergées par l'application (aucun appel à un service tiers).
 
-## 6. Aperçus de liens (WhatsApp, LinkedIn, Facebook)
+## 7. Aperçus de liens (WhatsApp, LinkedIn, Facebook)
 
 Les robots d'aperçu n'exécutent pas JavaScript : ils ne voient pas les balises Open Graph posées par l'application sur `/cards/{publicId}`. Pour des aperçus riches (nom, photo), ces balises doivent être servies dans le HTML par le serveur : rendu côté serveur de cette seule route, ou réponse HTML générée par le backend.
 
-## 7. Intégration continue
+## 8. Intégration continue
 
-`.github/workflows/ci.yml` exécute, à chaque push sur `main`/`develop` et sur chaque pull request : formatage, types, lint, tests avec couverture, build de démonstration, build API, et vérifie que le build API ne contient aucun identifiant de démonstration.
+`.github/workflows/ci.yml` exécute, à chaque push sur `main`/`develop` et sur chaque pull request : formatage, types, lint, tests avec couverture, build de démonstration, build API, vérifie que le build API ne contient aucun identifiant de démonstration, puis construit l'image Docker (sans la publier).
 
-## 8. Vérifications avant mise en production
+## 9. Vérifications avant mise en production
 
 ```bash
 npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run build
