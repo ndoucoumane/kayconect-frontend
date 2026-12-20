@@ -260,7 +260,7 @@ export const contactsMock: ContactsService = {
         .join('');
       return {
         blob: new Blob([content], { type: 'text/vcard;charset=utf-8' }),
-        filename: 'contacts-kayconnect.vcf',
+        filename: 'contacts-elyscard.vcf',
       };
     }
     const header = [
@@ -295,7 +295,7 @@ export const contactsMock: ContactsService = {
     const content = `\uFEFF${[header.join(';'), ...rows].join('\r\n')}\r\n`;
     return {
       blob: new Blob([content], { type: 'text/csv;charset=utf-8' }),
-      filename: 'contacts-kayconnect.csv',
+      filename: 'contacts-elyscard.csv',
     };
   },
 };

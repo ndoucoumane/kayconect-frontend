@@ -16,10 +16,10 @@ function originOf(value: string | undefined) {
 export default defineConfig(({ mode }) => {
   // Variables sans préfixe VITE_ : lues par Vite uniquement, jamais exposées au navigateur.
   const serverEnv = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
-  const proxyTarget = serverEnv.KAYCONNECT_API_PROXY_TARGET;
+  const proxyTarget = serverEnv.ELYSCARD_API_PROXY_TARGET;
   // Liens publics des cartes (QR Code, NFC, partage) : /p/{publicId} et /c/{alias} sont servis par le
   // backend, qui redirige vers /cards/{publicId}. Quand leur base est l'adresse du frontend
-  // (KAYCONNECT_PUBLIC_BASE_URL), le serveur de développement les lui transmet.
+  // (ELYSCARD_PUBLIC_BASE_URL), le serveur de développement les lui transmet.
   const backendOrigin = proxyTarget ?? originOf(serverEnv.VITE_API_BASE_URL);
   const withoutOrigin: ProxyOptions = {
     changeOrigin: true,
@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      // Port attendu par la configuration CORS du backend (kayconnect.frontend.base-url).
+      // Port attendu par la configuration CORS du backend (elyscard.frontend.base-url).
       port: 3000,
       strictPort: true,
       proxy: {

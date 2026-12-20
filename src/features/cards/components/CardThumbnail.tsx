@@ -37,7 +37,7 @@ export function CardThumbnail({ card, profile, className }: CardThumbnailProps) 
       </svg>
       <span className="relative flex items-center gap-1.5">
         <LogoMark className="size-5" />
-        <span className="text-[0.7rem] font-extrabold tracking-tight text-white">KayConnect</span>
+        <span className="text-[0.7rem] font-extrabold tracking-tight text-white">ElysCard</span>
       </span>
       <span className="relative flex items-end justify-between gap-3">
         <span className="min-w-0">

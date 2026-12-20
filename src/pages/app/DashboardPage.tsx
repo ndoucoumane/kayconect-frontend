@@ -118,7 +118,7 @@ export function DashboardPage() {
       <header className="flex flex-col gap-3">
         <Eyebrow>Vue d’ensemble</Eyebrow>
         <Heading as="h1" size="lg">
-          Bonjour {account?.firstName}, bienvenue sur <Accent>KayConnect</Accent>.
+          Bonjour {account?.firstName}, bienvenue sur <Accent>ElysCard</Accent>.
         </Heading>
         <p className="text-fg-muted">Retrouvez l’essentiel de vos cartes et de leur activité.</p>
       </header>

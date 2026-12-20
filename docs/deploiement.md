@@ -7,8 +7,8 @@ Le frontend est une application monopage statique : un build produit `dist/` (HT
 ```bash
 npm ci
 VITE_DATA_SOURCE=api \
-VITE_API_BASE_URL=https://api.kayconnect.sn/api/v1 \
-VITE_PUBLIC_APP_URL=https://kayconnect.sn \
+VITE_API_BASE_URL=https://api.elyscard.com/api/v1 \
+VITE_PUBLIC_APP_URL=https://elyscard.com \
 npm run build
 ```
 
@@ -18,15 +18,15 @@ npm run build
 
 ## 2. Configuration du backend
 
-| Paramètre backend                 | Valeur                                                                                                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `KAYCONNECT_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://kayconnect.sn` (par défaut : `KAYCONNECT_FRONTEND_BASE_URL`)                 |
-| `KAYCONNECT_FRONTEND_BASE_URL`    | URL publique du frontend : liens des emails, cible de la redirection `/p/{publicId}` → `/cards/{publicId}`     |
-| `KAYCONNECT_PUBLIC_BASE_URL`      | base des liens publics imprimés dans les QR Codes et les puces NFC : `{base}/p/{publicId}`, `{base}/c/{alias}` |
+| Paramètre backend               | Valeur                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `ELYSCARD_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://elyscard.com` (par défaut : `ELYSCARD_FRONTEND_BASE_URL`)                    |
+| `ELYSCARD_FRONTEND_BASE_URL`    | URL publique du frontend : liens des emails, cible de la redirection `/p/{publicId}` → `/cards/{publicId}`     |
+| `ELYSCARD_PUBLIC_BASE_URL`      | base des liens publics imprimés dans les QR Codes et les puces NFC : `{base}/p/{publicId}`, `{base}/c/{alias}` |
 
 Si frontend et API partagent la même origine (reverse proxy qui sert `/api` vers le backend), le CORS n'intervient pas.
 
-**Liens publics `/p/` et `/c/`** : ils sont servis par le backend (il enregistre le scan puis redirige). Si `KAYCONNECT_PUBLIC_BASE_URL` est le domaine du frontend, le serveur doit transmettre ces deux préfixes au backend **avant** le repli sur `index.html` ; sinon un QR Code imprimé mène à la page « introuvable ». Ces liens étant imprimés, leur base ne doit plus changer une fois les premières cartes distribuées.
+**Liens publics `/p/` et `/c/`** : ils sont servis par le backend (il enregistre le scan puis redirige). Si `ELYSCARD_PUBLIC_BASE_URL` est le domaine du frontend, le serveur doit transmettre ces deux préfixes au backend **avant** le repli sur `index.html` ; sinon un QR Code imprimé mène à la page « introuvable ». Ces liens étant imprimés, leur base ne doit plus changer une fois les premières cartes distribuées.
 
 ## 3. Hébergement d'une application monopage
 
@@ -35,7 +35,7 @@ Toutes les routes de l'application (`/connexion`, `/espace/...`, `/cards/{public
 ```nginx
 # Liens publics des cartes (QR Code, NFC, partage) : servis par le backend.
 location ~ ^/(p|c)/ {
-  proxy_pass http://kayconnect-backend:8080;
+  proxy_pass http://elyscard-backend:8080;
   proxy_set_header Host $host;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   proxy_set_header X-Forwarded-Proto $scheme;
@@ -59,13 +59,13 @@ location = /index.html {
 
 ## 4. Mises à jour sans page cassée
 
-Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de KayConnect est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.
+Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de ElysCard est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.
 
 ## 5. En-têtes de sécurité recommandés
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-  img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.kayconnect.sn;
+  img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.elyscard.com;
   frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin

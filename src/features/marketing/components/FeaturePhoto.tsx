@@ -27,7 +27,7 @@ const photos: Record<FeaturePhotoKind, Photo> = {
     width: 1600,
     height: 893,
     crop: { x: 360, y: 215, width: 880 },
-    alt: `Trois cartes KayConnect posées sur un socle : métal, blanche et bois. La carte blanche porte le nom de ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`,
+    alt: `Trois cartes ElysCard posées sur un socle : métal, blanche et bois. La carte blanche porte le nom de ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`,
     // La carte blanche est légèrement inclinée (bord supérieur de 330 à 345 px).
     print: (at) => (
       <div className="absolute inset-0 origin-[41%_39%] rotate-[2.6deg] text-[#2a2d33]">
@@ -57,7 +57,7 @@ const photos: Record<FeaturePhotoKind, Photo> = {
     width: 768,
     height: 768,
     crop: { x: 74, y: 30, width: 620 },
-    alt: `Carte KayConnect en bois de noyer au nom de ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`,
+    alt: `Carte ElysCard en bois de noyer au nom de ${sampleProfile.name}, ${sampleProfile.role} chez ${sampleProfile.company}.`,
     print: (at) => (
       <div className="absolute inset-0 text-center text-white/95 [&>span]:-translate-x-1/2 [&>span]:whitespace-nowrap">
         <span
@@ -86,7 +86,7 @@ const photos: Record<FeaturePhotoKind, Photo> = {
     width: 768,
     height: 768,
     crop: { x: 74, y: 362, width: 620 },
-    alt: `Verso d'une carte KayConnect en bois : un QR Code et le nom de ${sampleProfile.name}.`,
+    alt: `Verso d'une carte ElysCard en bois : un QR Code et le nom de ${sampleProfile.name}.`,
     print: (at) => (
       <div className="absolute inset-0 text-center text-white/95 [&>span]:-translate-x-1/2 [&>span]:whitespace-nowrap">
         <span
@@ -109,7 +109,7 @@ const photos: Record<FeaturePhotoKind, Photo> = {
     width: 1024,
     height: 1024,
     crop: { x: 40, y: 240, width: 970 },
-    alt: 'Six cartes KayConnect aux finitions variées : métal brossé, noir mat, blanc et rouge, vert d’eau, noyer et érable.',
+    alt: 'Six cartes ElysCard aux finitions variées : métal brossé, noir mat, blanc et rouge, vert d’eau, noyer et érable.',
   },
 };
 

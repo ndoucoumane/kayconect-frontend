@@ -102,7 +102,7 @@ function AccountSection({ account }: { account: Account }) {
     <SettingsSection
       id="informations"
       title="Informations personnelles"
-      description="Votre nom apparaît dans votre espace et dans les emails de KayConnect. Les informations de vos cartes se modifient dans l’éditeur de chaque carte."
+      description="Votre nom apparaît dans votre espace et dans les emails de ElysCard. Les informations de vos cartes se modifient dans l’éditeur de chaque carte."
     >
       <div className="flex flex-col gap-2 rounded-xl bg-mist p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">

@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 
 const base = (
   process.argv[2] ??
-  process.env.KAYCONNECT_API_ORIGIN ??
+  process.env.ELYSCARD_API_ORIGIN ??
   'http://localhost:8080'
 ).replace(/\/$/, '');
 const response = await fetch(`${base}/v3/api-docs`);

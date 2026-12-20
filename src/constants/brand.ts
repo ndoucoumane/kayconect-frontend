@@ -1,9 +1,9 @@
 export const brand = {
-  name: 'KayConnect',
+  name: 'ElysCard',
   tagline: 'Le contact devient connexion.',
 } as const;
 
-/** Coordonnées officielles de KayConnect (page Contact, pied de page, mentions légales). */
+/** Coordonnées officielles de ElysCard (page Contact, pied de page, mentions légales). */
 export const contactDetails = {
   /** Format international (liens tel: et WhatsApp). */
   phone: '+221771285612',

@@ -81,7 +81,7 @@ function FreelancersScene() {
         <div className="flex h-full flex-col justify-between">
           <span className="flex items-center gap-[0.8cqw]">
             <LogoMark className="size-[3cqw]" />
-            <span className="text-[1.9cqw] font-extrabold tracking-tight text-ink">KayConnect</span>
+            <span className="text-[1.9cqw] font-extrabold tracking-tight text-ink">ElysCard</span>
           </span>
           <span>
             <span className="block text-[2.7cqw] font-extrabold tracking-[-0.02em] text-ink">

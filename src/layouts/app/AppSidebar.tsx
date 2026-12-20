@@ -17,14 +17,14 @@ export function AppSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <Link
           to={routes.app}
           onClick={onNavigate}
-          aria-label="KayConnect — vue d’ensemble"
+          aria-label="ElysCard — vue d’ensemble"
           className="rounded-md focus-ring"
         >
           <Logo />
         </Link>
       </div>
 
-      <nav aria-label="Espace KayConnect" className="flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label="Espace ElysCard" className="flex-1 overflow-y-auto px-3 py-4">
         <ul className="flex flex-col gap-1">
           {navigation.map(({ label, to, icon: Icon, end }) => (
             <li key={to}>

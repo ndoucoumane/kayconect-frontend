@@ -40,7 +40,7 @@ function ProfileVisual() {
           <div className="flex items-start justify-between">
             <span className="flex items-center gap-[1cqw]">
               <LogoMark className="size-[3.6cqw]" />
-              <span className="text-[2.2cqw] font-extrabold tracking-tight">KayConnect</span>
+              <span className="text-[2.2cqw] font-extrabold tracking-tight">ElysCard</span>
             </span>
             <Nfc className="size-[3.6cqw] text-brand-300" />
           </div>
@@ -82,7 +82,7 @@ function QrVisual() {
         </svg>
         <span className="relative flex items-center gap-[1cqw]">
           <LogoMark className="size-[3.4cqw]" />
-          <span className="text-[2.1cqw] font-extrabold tracking-tight">KayConnect</span>
+          <span className="text-[2.1cqw] font-extrabold tracking-tight">ElysCard</span>
         </span>
       </StudioCard>
       <StudioCard

@@ -3,7 +3,7 @@
  * chargée à la demande échoue alors à se charger. Un seul rechargement suffit à récupérer la
  * nouvelle version ; la date du dernier essai évite une boucle si le serveur est vraiment en panne.
  */
-const STORAGE_KEY = 'kayconnect.reload-after-deploy';
+const STORAGE_KEY = 'elyscard.reload-after-deploy';
 const RETRY_WINDOW_MS = 10_000;
 
 const CHUNK_ERROR =

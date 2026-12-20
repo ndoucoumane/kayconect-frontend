@@ -4,7 +4,7 @@ import { httpClient } from '@/services/api/http-client';
 import type { QrCode } from '@/types/qr';
 import type { QrService } from './qr-service';
 
-/** Nom du fichier tiré de Content-Disposition (ex. kayconnect-qr-k7Qm2xPa-v3.png). */
+/** Nom du fichier tiré de Content-Disposition (ex. elyscard-qr-k7Qm2xPa-v3.png). */
 function filenameFrom(header: unknown, fallback: string) {
   const match = typeof header === 'string' ? /filename="?([^";]+)"?/i.exec(header) : null;
   return match?.[1] ?? fallback;
@@ -32,7 +32,7 @@ export const qrApi: QrService = {
     });
     return {
       blob: response.data,
-      filename: filenameFrom(response.headers['content-disposition'], `kayconnect-qr.${format}`),
+      filename: filenameFrom(response.headers['content-disposition'], `elyscard-qr.${format}`),
     };
   },
 };

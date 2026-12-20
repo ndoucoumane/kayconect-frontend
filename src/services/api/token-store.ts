@@ -7,7 +7,7 @@
  *   (effacé à la fermeture de l'onglet). Le backend n'utilisant pas de cookie, c'est le
  *   compromis retenu ; la protection contre le XSS (CSP, aucun HTML injecté) reste essentielle.
  */
-const REFRESH_TOKEN_KEY = 'kayconnect.refreshToken';
+const REFRESH_TOKEN_KEY = 'elyscard.refreshToken';
 
 let accessToken: string | null = null;
 

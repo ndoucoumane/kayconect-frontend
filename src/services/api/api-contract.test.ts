@@ -189,7 +189,7 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
     getCardDesign: () => designApi.getCardDesign(ID),
     saveCardDesign: () =>
       designApi.saveCardDesign(ID, {
-        templateKey: 'kayconnect-classic',
+        templateKey: 'elyscard-classic',
         overrides: { layout: 'BANNER' },
         upgradeToLatest: false,
       }),
@@ -290,7 +290,7 @@ const calls: Record<string, Record<string, () => Promise<unknown> | unknown>> = 
     assignedCards: () => organizationsApi.assignedCards(),
     design: () => organizationsApi.design(ID),
     saveDesign: () =>
-      organizationsApi.saveDesign(ID, { templateKey: 'kayconnect-classic', upgradeToLatest: true }),
+      organizationsApi.saveDesign(ID, { templateKey: 'elyscard-classic', upgradeToLatest: true }),
     resetDesign: () => organizationsApi.resetDesign(ID),
     analytics: () => organizationsApi.analytics(ID, { from: '2026-11-18', to: '2026-12-17' }),
   },

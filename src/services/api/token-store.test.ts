@@ -11,12 +11,12 @@ describe('tokenStore', () => {
 
   it('conserve le refresh token durablement seulement avec « Rester connecté »', () => {
     tokenStore.save(tokens, true);
-    expect(window.localStorage.getItem('kayconnect.refreshToken')).toBe('refresh');
+    expect(window.localStorage.getItem('elyscard.refreshToken')).toBe('refresh');
     expect(tokenStore.isRemembered()).toBe(true);
 
     tokenStore.save(tokens, false);
-    expect(window.localStorage.getItem('kayconnect.refreshToken')).toBeNull();
-    expect(window.sessionStorage.getItem('kayconnect.refreshToken')).toBe('refresh');
+    expect(window.localStorage.getItem('elyscard.refreshToken')).toBeNull();
+    expect(window.sessionStorage.getItem('elyscard.refreshToken')).toBe('refresh');
     expect(tokenStore.isRemembered()).toBe(false);
   });
 

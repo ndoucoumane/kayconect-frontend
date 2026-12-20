@@ -28,7 +28,7 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-6 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
-        <Link to={routes.home} aria-label="KayConnect — accueil" className="rounded-md focus-ring">
+        <Link to={routes.home} aria-label="ElysCard — accueil" className="rounded-md focus-ring">
           <Logo />
         </Link>
 
@@ -121,7 +121,7 @@ function MobileMenu({
           <Link
             to={routes.home}
             onClick={onClose}
-            aria-label="KayConnect — accueil"
+            aria-label="ElysCard — accueil"
             className="rounded-md focus-ring"
           >
             <Logo />

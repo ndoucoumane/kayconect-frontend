@@ -3,7 +3,7 @@ import { httpClient } from '@/services/api/http-client';
 import type { Account, AccountSession, AuthTokens, MessageResponse } from '@/types/auth';
 import type { AuthService } from './auth-service';
 
-/** Implémentation REST : backend KayConnect (Spring Boot). */
+/** Implémentation REST : backend ElysCard (Spring Boot). */
 export const authApi: AuthService = {
   async register(input) {
     const { data } = await httpClient.post<MessageResponse>(endpoints.auth.register, input, {

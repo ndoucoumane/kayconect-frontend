@@ -44,7 +44,7 @@ const activities: Activity[] = [
   },
 ];
 
-/** Illustration de la page de connexion : la carte KayConnect et l'activité qu'elle génère. */
+/** Illustration de la page de connexion : la carte ElysCard et l'activité qu'elle génère. */
 export function LoginShowcase({ className }: { className?: string }) {
   return (
     <div

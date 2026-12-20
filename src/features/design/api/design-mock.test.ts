@@ -11,21 +11,21 @@ describe('design (démonstration)', () => {
   it('signale les modèles premium non inclus dans l’offre', async () => {
     const templates = await designMock.listTemplates();
     expect(templates.map((item) => [item.key, item.accessible])).toEqual([
-      ['kayconnect-classic', true],
-      ['kayconnect-nuit', false],
+      ['elyscard-classic', true],
+      ['elyscard-nuit', false],
     ]);
   });
 
   it('refuse un modèle premium et un design illisible', async () => {
     await expect(
       designMock.saveCardDesign('demo-card-main', {
-        templateKey: 'kayconnect-nuit',
+        templateKey: 'elyscard-nuit',
         upgradeToLatest: false,
       }),
     ).rejects.toMatchObject({ code: 'TEMPLATE_PREMIUM' });
     await expect(
       designMock.saveCardDesign('demo-card-main', {
-        templateKey: 'kayconnect-classic',
+        templateKey: 'elyscard-classic',
         overrides: { colors: { text: '#F5F7FA' } },
         upgradeToLatest: false,
       }),
@@ -35,7 +35,7 @@ describe('design (démonstration)', () => {
   it('enregistre puis réinitialise le design d’une carte', async () => {
     expect((await designMock.getCardDesign('demo-card-main')).customized).toBe(false);
     const saved = await designMock.saveCardDesign('demo-card-main', {
-      templateKey: 'kayconnect-classic',
+      templateKey: 'elyscard-classic',
       overrides: { layout: 'BANNER' },
       upgradeToLatest: false,
     });
@@ -50,7 +50,7 @@ describe('design (démonstration)', () => {
   it('refuse de modifier une carte archivée', async () => {
     await expect(
       designMock.saveCardDesign('demo-card-old', {
-        templateKey: 'kayconnect-classic',
+        templateKey: 'elyscard-classic',
         upgradeToLatest: false,
       }),
     ).rejects.toMatchObject({ code: 'CARD_ARCHIVED' });
