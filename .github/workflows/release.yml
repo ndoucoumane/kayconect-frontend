@@ -1,0 +1,65 @@
+# Publication : pour une étiquette vX.Y.Z, les contrôles sont rejoués puis l'image est publiée sur
+# GitHub Container Registry (X.Y.Z, X.Y et latest). Le déploiement reste manuel (docs/deploiement.md).
+# Les URLs inscrites dans le build viennent des variables du dépôt ELYSCARD_API_BASE_URL et
+# ELYSCARD_PUBLIC_APP_URL (Settings → Secrets and variables → Actions → Variables), sinon des valeurs par défaut.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_API_BASE_URL: https://api.example.invalid/api/v1
+      VITE_PUBLIC_APP_URL: https://app.example.invalid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: verify
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            VITE_API_BASE_URL=${{ vars.ELYSCARD_API_BASE_URL || 'https://api.elyscard.com/api/v1' }}
+            VITE_PUBLIC_APP_URL=${{ vars.ELYSCARD_PUBLIC_APP_URL || 'https://elyscard.com' }}
+            VITE_DATA_SOURCE=api
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
