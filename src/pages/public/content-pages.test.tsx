@@ -20,8 +20,8 @@ describe('Pages de contenu', () => {
       'href',
       'https://wa.me/221771285612',
     );
-    // Page et pied de page.
-    expect(screen.getAllByText('Mermoz Sacré-Cœur, Dakar, Sénégal')).toHaveLength(2);
+    // Page seulement : le pied de page n'affiche pas l'adresse.
+    expect(screen.getAllByText('Mermoz Sacré-Cœur, Dakar, Sénégal')).toHaveLength(1);
 
     const form = screen.getByRole('form', { name: 'Écrivez-nous' });
     await userEvent.click(within(form).getByRole('button', { name: /Préparer l’email/ }));

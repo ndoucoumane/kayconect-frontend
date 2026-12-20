@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { brand, contactDetails } from '@/constants/brand';
 import { footerNavigation } from '@/constants/navigation';
 import { routes } from '@/constants/routes';
@@ -42,10 +42,6 @@ export function SiteFooter() {
                 <Mail aria-hidden="true" className="size-4 shrink-0 text-brand-600" />
                 {contactDetails.email}
               </a>
-              <span className="flex items-center gap-2.5 text-steel-600">
-                <MapPin aria-hidden="true" className="size-4 text-brand-600" />
-                {contactDetails.address}
-              </span>
             </address>
           </div>
 
