@@ -12,7 +12,7 @@ export const socialNetworkLabels: Record<SocialNetwork, string> = {
   whatsapp: 'WhatsApp',
 };
 
-/** Comptes officiels KayConect affichés dans le pied de page et la page Contact. */
+/** Comptes officiels KayConnect affichés dans le pied de page et la page Contact. */
 export const socialLinks: SocialLink[] = [
   { network: 'linkedin', url: 'https://www.linkedin.com/in/mor-ndao-a59a43175/' },
 ];

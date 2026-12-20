@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /* ==========================================================================
- * KayConect — Design tokens
+ * KayConnect — Design tokens
  *
  * Deux niveaux :
  *  1. Palette (valeurs fixes) : brand-*, night, ink, steel-*, statuts.
@@ -14,7 +14,7 @@
   /* Typographie */
   --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Palette — bleu KayConect */
+  /* Palette — bleu KayConnect */
   --color-brand-50: #eef1fd;
   --color-brand-100: #dde3fb;
   --color-brand-200: #bac7f6;

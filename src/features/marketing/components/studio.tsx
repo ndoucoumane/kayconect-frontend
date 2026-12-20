@@ -86,7 +86,7 @@ export function StudioPhone({
   );
 }
 
-/** Carte KayConect posée debout contre le fond. */
+/** Carte KayConnect posée debout contre le fond. */
 export function StandingCard({ className, rotate }: { className: string; rotate: number }) {
   return (
     <StudioCard
@@ -100,7 +100,7 @@ export function StandingCard({ className, rotate }: { className: string; rotate:
       <div className="flex h-full flex-col justify-between">
         <span className="flex items-center gap-[0.8cqw]">
           <LogoMark className="size-[3.2cqw]" />
-          <span className="text-[2cqw] font-extrabold tracking-tight">KayConect</span>
+          <span className="text-[2cqw] font-extrabold tracking-tight">KayConnect</span>
         </span>
         <span className="block text-[2.8cqw] font-extrabold tracking-[-0.02em]">
           {sampleProfile.name}

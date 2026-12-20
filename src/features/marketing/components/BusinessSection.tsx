@@ -72,7 +72,7 @@ export function BusinessSection() {
               </p>
               <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
                 <ButtonLink to={routes.business} variant="inverse" size="lg">
-                  Découvrir KayConect Business
+                  Découvrir KayConnect Business
                 </ButtonLink>
                 <TextLink to={routes.contact} arrow className="text-white">
                   Contacter notre équipe

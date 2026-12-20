@@ -5,7 +5,7 @@ import { highlights } from '../content';
 /** Atouts du produit, présentés en grands chiffres (faits produit, pas d'indicateurs inventés). */
 export function HighlightsSection() {
   return (
-    <section aria-label="L’essentiel de KayConect" className="border-b border-line bg-white">
+    <section aria-label="L’essentiel de KayConnect" className="border-b border-line bg-white">
       <Container>
         <ul className="grid grid-cols-2 lg:grid-cols-4">
           {highlights.map((item, index) => (

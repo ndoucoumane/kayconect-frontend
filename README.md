@@ -1,8 +1,8 @@
-# KayConect — Frontend
+# KayConnect — Frontend
 
 **Le contact devient connexion.**
 
-Frontend de KayConect, plateforme de création et de gestion de cartes de visite numériques professionnelles.
+Frontend de KayConnect, plateforme de création et de gestion de cartes de visite numériques professionnelles.
 
 ## Prérequis
 
@@ -92,7 +92,7 @@ src/
 ## Authentification
 
 - **Source de données** : `VITE_DATA_SOURCE=api` appelle le backend (`/auth/*`, `/users/me`) ; `mock` active un mode démonstration local, signalé à l'écran, sans appel réseau ni email.
-  Compte de démonstration : `demo@kayconect.sn` / `Teranga-Connexion-26`. Les pages de vérification et de réinitialisation acceptent le jeton `?token=demo`.
+  Compte de démonstration : `demo@kayconnect.sn` / `Teranga-Connexion-26`. Les pages de vérification et de réinitialisation acceptent le jeton `?token=demo`.
 - **Jetons** : access token en mémoire uniquement ; refresh token dans `localStorage` (« Rester connecté ») ou `sessionStorage`. Le backend révoquant la session si un refresh token est réutilisé, le renouvellement est unique par onglet et verrouillé entre onglets (Web Locks API) — voir `src/features/auth/session/renew-tokens.ts`.
 - **Requêtes** : le client Axios ajoute le jeton, renouvelle la session sur une réponse 401 puis rejoue la requête une seule fois.
 - **Liens des emails** : le backend envoie `/verify-email`, `/reset-password` et `/login` ; ces chemins redirigent vers `/verifier-email`, `/reinitialiser-mot-de-passe` et `/connexion` en conservant `?token=…`.

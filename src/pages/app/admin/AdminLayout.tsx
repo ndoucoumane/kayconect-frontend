@@ -32,7 +32,7 @@ export function AdminLayout() {
       <EmptyState
         icon={<ShieldAlert />}
         title="Accès réservé à l’administration"
-        description="Cette section est réservée aux administrateurs de KayConect."
+        description="Cette section est réservée aux administrateurs de KayConnect."
         className="bg-white"
       />
     );
@@ -47,7 +47,7 @@ export function AdminLayout() {
           {isDemoMode && <Badge tone="warning">Démonstration</Badge>}
         </div>
         <Heading as="h1" size="lg">
-          Administration de KayConect
+          Administration de KayConnect
         </Heading>
         <p className="max-w-2xl text-fg-muted">
           Commandes de cartes, stock, paiements, comptes et cartes de tous les clients. Chaque

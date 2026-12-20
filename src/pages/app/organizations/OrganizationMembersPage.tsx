@@ -311,7 +311,7 @@ function Invitations() {
         </h2>
         <p className="mt-1 text-sm text-steel-600">
           La personne reçoit un lien par email ; elle rejoint l’organisation avec le rôle choisi en
-          l’acceptant depuis son compte KayConect.
+          l’acceptant depuis son compte KayConnect.
         </p>
       </div>
       {!readOnly && (

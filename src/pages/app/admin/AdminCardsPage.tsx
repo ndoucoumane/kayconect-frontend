@@ -130,7 +130,7 @@ export function AdminCardsPage() {
                 cell: (card) => (
                   <span className="flex flex-wrap items-center gap-1.5">
                     <CardStatusBadge status={card.status} />
-                    {card.platformSuspendedAt && <Badge tone="danger">Par KayConect</Badge>}
+                    {card.platformSuspendedAt && <Badge tone="danger">Par KayConnect</Badge>}
                   </span>
                 ),
               },

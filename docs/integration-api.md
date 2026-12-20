@@ -1,4 +1,4 @@
-# Intégration avec le backend KayConect
+# Intégration avec le backend KayConnect
 
 Ce guide explique comment brancher le frontend sur l'API réelle (`kayconect-backend`, Spring Boot) et comment vérifier que les deux restent compatibles.
 
@@ -39,13 +39,13 @@ Le backend n'accepte que les origines déclarées dans `KAYCONECT_CORS_ALLOWED_O
 **b. Proxy Vite** — utile pour un autre port, un téléphone sur le réseau local ou un backend distant. Les appels passent par le serveur de développement (même origine, donc pas de CORS) :
 
 ```bash
-KAYCONECT_API_PROXY_TARGET=http://localhost:8080   # non exposée au navigateur
+KAYCONNECT_API_PROXY_TARGET=http://localhost:8080   # non exposée au navigateur
 VITE_API_BASE_URL=http://localhost:3000/api/v1      # origine du frontend
 ```
 
 Le proxy retire l'en-tête `Origin` : sans cela, Spring refuse une origine non déclarée avec un 403 vide.
 
-Dans les deux cas, le serveur de développement transmet aussi les liens publics des cartes (`/p/{publicId}`, `/c/{alias}`) au backend (`KAYCONECT_API_PROXY_TARGET`, sinon l'origine de `VITE_API_BASE_URL`) : un QR Code généré en local (`KAYCONECT_PUBLIC_BASE_URL=http://localhost:3000`) s'ouvre donc correctement.
+Dans les deux cas, le serveur de développement transmet aussi les liens publics des cartes (`/p/{publicId}`, `/c/{alias}`) au backend (`KAYCONNECT_API_PROXY_TARGET`, sinon l'origine de `VITE_API_BASE_URL`) : un QR Code généré en local (`KAYCONECT_PUBLIC_BASE_URL=http://localhost:3000`) s'ouvre donc correctement.
 
 ## 3. Ce que le frontend attend du backend
 

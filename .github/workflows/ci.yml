@@ -42,7 +42,7 @@ jobs:
           VITE_DATA_SOURCE: api
       - name: Aucune donnée de démonstration dans le build API
         run: |
-          if grep -rlE "demo@kayconect|Teranga-Connexion" dist/assets; then
+          if grep -rlE "demo@kayconnect|Teranga-Connexion" dist/assets; then
             echo "Le build API contient des identifiants de démonstration." >&2
             exit 1
           fi

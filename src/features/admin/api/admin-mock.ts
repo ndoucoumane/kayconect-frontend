@@ -138,7 +138,7 @@ const notifications: PlatformNotification[] = [
     type: 'EMAIL_VERIFICATION',
     recipientUserId: 'demo-user-fatou',
     recipientAddress: 'fatou.sarr@example.sn',
-    subject: 'KayConect — Confirmez votre adresse email',
+    subject: 'KayConnect — Confirmez votre adresse email',
     sensitive: true,
     status: 'SENT',
     attempts: 1,
@@ -152,7 +152,7 @@ const notifications: PlatformNotification[] = [
     type: 'ORDER_SHIPPED',
     recipientUserId: 'demo-user-moussa',
     recipientAddress: 'moussa.fall@teranga-logistique.sn',
-    subject: 'KayConect — Vos cartes sont en route',
+    subject: 'KayConnect — Vos cartes sont en route',
     sensitive: false,
     status: 'ABANDONED',
     attempts: 5,
@@ -327,7 +327,10 @@ export const adminMock: AdminService = {
       card.platformSuspendedAt = demoNow();
     } else {
       if (!card.platformSuspendedAt) {
-        throw rule('CARD_NOT_PLATFORM_SUSPENDED', 'Cette carte n’est pas suspendue par KayConect.');
+        throw rule(
+          'CARD_NOT_PLATFORM_SUSPENDED',
+          'Cette carte n’est pas suspendue par KayConnect.',
+        );
       }
       card.status = 'ACTIVE';
       card.platformSuspendedAt = undefined;

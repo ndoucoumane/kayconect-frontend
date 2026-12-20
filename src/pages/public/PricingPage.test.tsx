@@ -47,7 +47,7 @@ describe('Tarifs', () => {
 
   it('compare les offres et liste les cartes physiques avec leur disponibilité', async () => {
     renderRoute('/tarifs');
-    const table = await screen.findByRole('table', { name: 'Comparaison des offres KayConect' });
+    const table = await screen.findByRole('table', { name: 'Comparaison des offres KayConnect' });
     expect(
       within(table)
         .getAllByRole('columnheader')

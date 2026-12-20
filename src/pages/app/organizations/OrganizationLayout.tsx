@@ -60,7 +60,7 @@ export function OrganizationLayout() {
   }
 
   const org = organization.data;
-  // Suspendue par KayConect ou archivée : lecture seule pour tous les membres.
+  // Suspendue par KayConnect ou archivée : lecture seule pour tous les membres.
   const readOnly = org.status !== 'ACTIVE';
   const base = routes.appOrganization(org.id);
 
@@ -90,7 +90,7 @@ export function OrganizationLayout() {
       {readOnly && (
         <Alert tone="warning">
           {org.status === 'SUSPENDED'
-            ? 'Cette organisation est suspendue par KayConect : elle est en lecture seule.'
+            ? 'Cette organisation est suspendue par KayConnect : elle est en lecture seule.'
             : 'Cette organisation est archivée : ses données sont conservées en lecture seule.'}
         </Alert>
       )}

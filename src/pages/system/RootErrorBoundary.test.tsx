@@ -29,7 +29,7 @@ describe('RootErrorBoundary', () => {
       new TypeError('Failed to fetch dynamically imported module: /assets/ContactsPage-3f2a.js'),
     );
     expect(
-      await screen.findByRole('heading', { name: /Une nouvelle version de KayConect/ }),
+      await screen.findByRole('heading', { name: /Une nouvelle version de KayConnect/ }),
     ).toBeInTheDocument();
     expect(reload).toHaveBeenCalledTimes(1);
   });

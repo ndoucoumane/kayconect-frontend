@@ -51,7 +51,7 @@ type ProblemDetail = {
 };
 
 const NETWORK_MESSAGE =
-  'Impossible de joindre le serveur KayConect. Vérifiez votre connexion puis réessayez.';
+  'Impossible de joindre le serveur KayConnect. Vérifiez votre connexion puis réessayez.';
 const TIMEOUT_MESSAGE =
   'Le serveur met trop de temps à répondre. Réessayez dans quelques instants.';
 const GENERIC_MESSAGE = 'Une erreur inattendue est survenue. Veuillez réessayer.';
@@ -68,7 +68,7 @@ function messageForStatus(status: number): string {
   if (status === 415) return 'Ce format de fichier n’est pas accepté.';
   if (status === 429) return 'Trop de tentatives. Patientez quelques instants avant de réessayer.';
   if (status >= 500)
-    return 'Le service KayConect est momentanément indisponible. Réessayez dans quelques instants.';
+    return 'Le service KayConnect est momentanément indisponible. Réessayez dans quelques instants.';
   return GENERIC_MESSAGE;
 }
 

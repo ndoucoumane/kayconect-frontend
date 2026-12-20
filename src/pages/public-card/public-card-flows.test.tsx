@@ -29,7 +29,7 @@ describe('Carte publique', () => {
     );
     expect(screen.queryByText(/Rue Carnot/)).not.toBeInTheDocument();
     expect(document.title).toMatch(
-      /^Awa Diop — Directrice commerciale · Sahel Conseil \| KayConect$/,
+      /^Awa Diop — Directrice commerciale · Sahel Conseil \| KayConnect$/,
     );
   });
 
@@ -116,7 +116,7 @@ describe('Page QR Code', () => {
     const section = await screen.findByRole('region', { name: 'Télécharger' });
     await userEvent.click(within(section).getByRole('button', { name: 'Télécharger en SVG' }));
     await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
-    expect(save.mock.calls[0]![1]).toBe('kayconect-qr-k7Qm2xPa-v1.svg');
+    expect(save.mock.calls[0]![1]).toBe('kayconnect-qr-k7Qm2xPa-v1.svg');
     save.mockRestore();
   });
 });

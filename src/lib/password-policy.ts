@@ -29,6 +29,8 @@ const COMMON_PASSWORDS = new Set([
   'senegal2026',
   'kayconect',
   'kayconect123',
+  'kayconnect',
+  'kayconnect123',
   'bienvenue1',
   'bienvenue123',
   'welcome123',

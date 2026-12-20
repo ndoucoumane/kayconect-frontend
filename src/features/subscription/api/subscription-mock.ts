@@ -179,7 +179,7 @@ export function subscriptionMockFor(organizationId?: string): SubscriptionServic
       const holder = holderFor(organizationId);
       const target = plan(planCode, holder.scope);
       if (target.quoteOnly) {
-        throw rule('PLAN_ON_QUOTE', 'Cette offre est proposée sur devis : contactez KayConect.');
+        throw rule('PLAN_ON_QUOTE', 'Cette offre est proposée sur devis : contactez KayConnect.');
       }
       const unitPrice = billingPeriod === 'YEARLY' ? target.yearlyPrice : target.monthlyPrice;
       if (target.free || unitPrice === undefined) {

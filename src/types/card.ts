@@ -21,7 +21,7 @@ export type Card = {
   primary: boolean;
   publishedAt?: string | undefined;
   suspendedAt?: string | undefined;
-  /** Suspension par l'administration KayConect : seule elle peut la lever. */
+  /** Suspension par l'administration KayConnect : seule elle peut la lever. */
   platformSuspendedAt?: string | undefined;
   archivedAt?: string | undefined;
   createdAt: string;

@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 import { brand } from '@/constants/brand';
 
 /**
- * Symbole KayConect : un « K » dont les deux branches aboutissent à des points,
+ * Symbole KayConnect : un « K » dont les deux branches aboutissent à des points,
  * deux contacts reliés — « le contact devient connexion ».
  */
 export function LogoMark({ className }: { className?: string }) {

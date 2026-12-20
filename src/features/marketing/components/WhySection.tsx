@@ -8,7 +8,7 @@ export function WhySection() {
     <Section aria-labelledby="pourquoi-titre">
       <Reveal>
         <SectionHeading
-          eyebrow="Pourquoi KayConect"
+          eyebrow="Pourquoi KayConnect"
           title={
             <span id="pourquoi-titre">
               Les cartes traditionnelles ont leurs limites. Le networking <Accent>évolue</Accent>.

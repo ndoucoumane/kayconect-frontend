@@ -1,5 +1,5 @@
 /**
- * Registre unique des endpoints REST du backend KayConect (préfixe /api/v1 inclus dans la base URL).
+ * Registre unique des endpoints REST du backend KayConnect (préfixe /api/v1 inclus dans la base URL).
  * Aucun composant ne doit construire d'URL d'API lui-même : il passe par un service qui utilise ce registre.
  * Les groupes seront complétés lot par lot, au fur et à mesure de l'intégration.
  */

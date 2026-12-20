@@ -74,7 +74,7 @@ export type DemoOrganization = {
   contacts?: ContactDetail[] | undefined;
 };
 
-const STORAGE_KEY = 'kayconect.demo.store';
+const STORAGE_KEY = 'kayconnect.demo.store';
 let store: StoreShape | null = null;
 
 function seed(): StoreShape {
@@ -174,7 +174,7 @@ export function saveDemoStore() {
   persistOrganizations();
 }
 
-const ORGANIZATIONS_KEY = 'kayconect.demo.organizations';
+const ORGANIZATIONS_KEY = 'kayconnect.demo.organizations';
 let organizations: Record<string, DemoOrganization> | null = null;
 
 /** Organisations de démonstration, par identifiant (persistées dans le navigateur). */

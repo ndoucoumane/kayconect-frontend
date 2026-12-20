@@ -16,7 +16,7 @@ function originOf(value: string | undefined) {
 export default defineConfig(({ mode }) => {
   // Variables sans préfixe VITE_ : lues par Vite uniquement, jamais exposées au navigateur.
   const serverEnv = { ...loadEnv(mode, process.cwd(), ''), ...process.env };
-  const proxyTarget = serverEnv.KAYCONECT_API_PROXY_TARGET;
+  const proxyTarget = serverEnv.KAYCONNECT_API_PROXY_TARGET;
   // Liens publics des cartes (QR Code, NFC, partage) : /p/{publicId} et /c/{alias} sont servis par le
   // backend, qui redirige vers /cards/{publicId}. Quand leur base est l'adresse du frontend
   // (KAYCONECT_PUBLIC_BASE_URL), le serveur de développement les lui transmet.

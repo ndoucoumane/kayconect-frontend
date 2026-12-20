@@ -3,7 +3,7 @@
  * Ce ne sont pas des données de production.
  */
 export const DEMO_ACCOUNT = {
-  email: 'demo@kayconect.sn',
+  email: 'demo@kayconnect.sn',
   password: 'Teranga-Connexion-26',
   firstName: 'Awa',
   lastName: 'Diop',

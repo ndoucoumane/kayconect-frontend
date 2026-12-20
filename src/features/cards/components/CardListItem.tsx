@@ -63,7 +63,7 @@ export function CardListItem({ card, profile, onAction, busy }: CardListItemProp
           {card.platformSuspendedAt && (
             <Badge tone="danger" className="gap-1">
               <ShieldAlert aria-hidden="true" className="size-3" />
-              Suspendue par KayConect
+              Suspendue par KayConnect
             </Badge>
           )}
         </div>

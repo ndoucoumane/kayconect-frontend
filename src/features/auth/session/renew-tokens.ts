@@ -29,7 +29,7 @@ async function renew(): Promise<string | null> {
 
 function withCrossTabLock(task: () => Promise<string | null>) {
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
-  return locks ? locks.request('kayconect-token-refresh', task) : task();
+  return locks ? locks.request('kayconnect-token-refresh', task) : task();
 }
 
 export function renewTokens(): Promise<string | null> {

@@ -30,7 +30,7 @@ import { cn } from '@/lib/cn';
 import type { CardProduct, DeliveryZone, Plan } from '@/types/pricing';
 
 const description =
-  'Les offres KayConect en francs CFA : commencez gratuitement, passez à Pro pour plusieurs cartes et les modèles premium, ou équipez votre entreprise avec Business.';
+  'Les offres KayConnect en francs CFA : commencez gratuitement, passez à Pro pour plusieurs cartes et les modèles premium, ou équipez votre entreprise avec Business.';
 
 /** Les trois offres mises en avant, dans l'ordre d'affichage ; les autres codes sont ignorés. */
 const FEATURED = ['FREE', 'PRO', 'BUSINESS'] as const;
@@ -271,7 +271,7 @@ function ComparisonTable({ plans }: { plans: Plan[] }) {
       className="relative mt-12 overflow-x-auto rounded-2xl border border-line bg-white focus-ring"
     >
       <table className="w-full min-w-[640px] border-collapse text-[0.9375rem]">
-        <caption className="sr-only">Comparaison des offres KayConect</caption>
+        <caption className="sr-only">Comparaison des offres KayConnect</caption>
         <thead>
           <tr className="border-b border-line">
             <th scope="col" className="p-5 text-left font-semibold text-steel-600">
@@ -394,7 +394,7 @@ function pricingFaq(plans: Plan[]): AccordionItem[] {
   return [
     {
       id: 'gratuit',
-      title: 'Puis-je utiliser KayConect sans payer ?',
+      title: 'Puis-je utiliser KayConnect sans payer ?',
       content:
         'Oui. L’offre Gratuit n’a pas de limite de durée : votre carte numérique, son lien, son QR Code, la fiche contact et votre carnet de contacts restent disponibles.',
     },

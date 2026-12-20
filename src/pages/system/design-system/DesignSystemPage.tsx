@@ -157,7 +157,7 @@ export function DesignSystemPage() {
           eyebrow="Design System · Lot 1"
           title={
             <>
-              Les fondations de <Accent>KayConect</Accent>.
+              Les fondations de <Accent>KayConnect</Accent>.
             </>
           }
           description="Couleurs, typographie et composants de base. Cette page sert à valider l’identité visuelle avant de construire le site et l’espace utilisateur. Elle n’est disponible qu’en développement."
@@ -254,7 +254,7 @@ export function DesignSystemPage() {
             </div>
             <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
               <TextLink to={routes.home} arrow>
-                Découvrir KayConect Business
+                Découvrir KayConnect Business
               </TextLink>
               <TextLink to={routes.home}>Lien simple</TextLink>
             </div>
@@ -476,7 +476,7 @@ export function DesignSystemPage() {
               }
             >
               <FormField label="Lien de votre carte">
-                {(field) => <Input {...field} readOnly value="kayconect.com/p/awa-diop" />}
+                {(field) => <Input {...field} readOnly value="kayconnect.com/p/awa-diop" />}
               </FormField>
             </Dialog>
             <ConfirmDialog
@@ -529,7 +529,7 @@ export function DesignSystemPage() {
             description="Les mêmes composants s’adaptent automatiquement au fond sombre : libellés, mots accentués, textes et liens."
           />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button variant="inverse">Découvrir KayConect Business</Button>
+            <Button variant="inverse">Découvrir KayConnect Business</Button>
             <TextLink to={routes.home} arrow className="text-white">
               Contacter notre équipe
             </TextLink>

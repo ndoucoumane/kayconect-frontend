@@ -23,7 +23,7 @@ type AuthLayoutProps = {
   footer?: ReactNode;
   /**
    * `showcase` (connexion) : illustration sur fond clair à gauche, formulaire à droite.
-   * `default` : formulaire à gauche, présentation KayConect sur fond nuit à droite.
+   * `default` : formulaire à gauche, présentation KayConnect sur fond nuit à droite.
    */
   variant?: 'default' | 'showcase';
 };
@@ -52,7 +52,7 @@ export function AuthLayout({
         <header>
           <Link
             to={routes.home}
-            aria-label="KayConect — accueil"
+            aria-label="KayConnect — accueil"
             className="block w-fit rounded-md focus-ring"
           >
             <Logo />
@@ -112,7 +112,7 @@ function ShowcaseLayout({
   const homeLink = (
     <Link
       to={routes.home}
-      aria-label="KayConect — accueil"
+      aria-label="KayConnect — accueil"
       className="block w-fit rounded-md focus-ring"
     >
       <Logo />

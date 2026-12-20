@@ -8,7 +8,7 @@ type IdentifierFieldProps = {
   value: string;
   onChange: (value: string) => void;
   onBlur?: (() => void) | undefined;
-  /** Début d'adresse affiché devant la saisie (ex. « kayconect.com/c/ »). */
+  /** Début d'adresse affiché devant la saisie (ex. « kayconnect.com/c/ »). */
   prefix?: string | undefined;
   placeholder?: string | undefined;
   status: IdentifierStatus;
