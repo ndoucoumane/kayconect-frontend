@@ -1,10 +1,10 @@
 import type { DesignConfig } from '@/types/design';
 
 /**
- * Configuration du modèle par défaut « Classique » (kayconect-classic, version 1), identique à celle
+ * Configuration du modèle par défaut « Classique » (kayconnect-classic, version 1), identique à celle
  * installée par le backend (migration V7). Sert d'apparence tant qu'aucun design n'est chargé ou choisi.
  */
-export const DEFAULT_TEMPLATE_KEY = 'kayconect-classic';
+export const DEFAULT_TEMPLATE_KEY = 'kayconnect-classic';
 
 export const DEFAULT_DESIGN: DesignConfig = {
   theme: 'LIGHT',

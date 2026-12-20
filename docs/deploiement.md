@@ -18,15 +18,15 @@ npm run build
 
 ## 2. Configuration du backend
 
-| Paramètre backend                | Valeur                                                                                                         |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `KAYCONECT_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://kayconnect.sn` (par défaut : `KAYCONECT_FRONTEND_BASE_URL`)                  |
-| `KAYCONECT_FRONTEND_BASE_URL`    | URL publique du frontend : liens des emails, cible de la redirection `/p/{publicId}` → `/cards/{publicId}`     |
-| `KAYCONECT_PUBLIC_BASE_URL`      | base des liens publics imprimés dans les QR Codes et les puces NFC : `{base}/p/{publicId}`, `{base}/c/{alias}` |
+| Paramètre backend                 | Valeur                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `KAYCONNECT_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://kayconnect.sn` (par défaut : `KAYCONNECT_FRONTEND_BASE_URL`)                 |
+| `KAYCONNECT_FRONTEND_BASE_URL`    | URL publique du frontend : liens des emails, cible de la redirection `/p/{publicId}` → `/cards/{publicId}`     |
+| `KAYCONNECT_PUBLIC_BASE_URL`      | base des liens publics imprimés dans les QR Codes et les puces NFC : `{base}/p/{publicId}`, `{base}/c/{alias}` |
 
 Si frontend et API partagent la même origine (reverse proxy qui sert `/api` vers le backend), le CORS n'intervient pas.
 
-**Liens publics `/p/` et `/c/`** : ils sont servis par le backend (il enregistre le scan puis redirige). Si `KAYCONECT_PUBLIC_BASE_URL` est le domaine du frontend, le serveur doit transmettre ces deux préfixes au backend **avant** le repli sur `index.html` ; sinon un QR Code imprimé mène à la page « introuvable ». Ces liens étant imprimés, leur base ne doit plus changer une fois les premières cartes distribuées.
+**Liens publics `/p/` et `/c/`** : ils sont servis par le backend (il enregistre le scan puis redirige). Si `KAYCONNECT_PUBLIC_BASE_URL` est le domaine du frontend, le serveur doit transmettre ces deux préfixes au backend **avant** le repli sur `index.html` ; sinon un QR Code imprimé mène à la page « introuvable ». Ces liens étant imprimés, leur base ne doit plus changer une fois les premières cartes distribuées.
 
 ## 3. Hébergement d'une application monopage
 
@@ -35,7 +35,7 @@ Toutes les routes de l'application (`/connexion`, `/espace/...`, `/cards/{public
 ```nginx
 # Liens publics des cartes (QR Code, NFC, partage) : servis par le backend.
 location ~ ^/(p|c)/ {
-  proxy_pass http://kayconect-backend:8080;
+  proxy_pass http://kayconnect-backend:8080;
   proxy_set_header Host $host;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
   proxy_set_header X-Forwarded-Proto $scheme;

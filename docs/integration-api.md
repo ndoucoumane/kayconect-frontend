@@ -1,6 +1,6 @@
 # Intégration avec le backend KayConnect
 
-Ce guide explique comment brancher le frontend sur l'API réelle (`kayconect-backend`, Spring Boot) et comment vérifier que les deux restent compatibles.
+Ce guide explique comment brancher le frontend sur l'API réelle (`kayconnect-backend`, Spring Boot) et comment vérifier que les deux restent compatibles.
 
 ## 1. Passer du mode démonstration au mode API
 
@@ -32,9 +32,9 @@ index.ts               choix de l'implémentation selon USE_API
 
 ## 2. CORS ou proxy de développement
 
-Le backend n'accepte que les origines déclarées dans `KAYCONECT_CORS_ALLOWED_ORIGINS` (par défaut `http://localhost:3000`, d'où le port imposé du serveur de développement). Deux possibilités :
+Le backend n'accepte que les origines déclarées dans `KAYCONNECT_CORS_ALLOWED_ORIGINS` (par défaut `http://localhost:3000`, d'où le port imposé du serveur de développement). Deux possibilités :
 
-**a. Appel direct (configuration par défaut)** — frontend sur `http://localhost:3000`, `VITE_API_BASE_URL=http://localhost:8080/api/v1`. Pour une autre origine, l'ajouter côté backend dans `KAYCONECT_CORS_ALLOWED_ORIGINS`.
+**a. Appel direct (configuration par défaut)** — frontend sur `http://localhost:3000`, `VITE_API_BASE_URL=http://localhost:8080/api/v1`. Pour une autre origine, l'ajouter côté backend dans `KAYCONNECT_CORS_ALLOWED_ORIGINS`.
 
 **b. Proxy Vite** — utile pour un autre port, un téléphone sur le réseau local ou un backend distant. Les appels passent par le serveur de développement (même origine, donc pas de CORS) :
 
@@ -45,7 +45,7 @@ VITE_API_BASE_URL=http://localhost:3000/api/v1      # origine du frontend
 
 Le proxy retire l'en-tête `Origin` : sans cela, Spring refuse une origine non déclarée avec un 403 vide.
 
-Dans les deux cas, le serveur de développement transmet aussi les liens publics des cartes (`/p/{publicId}`, `/c/{alias}`) au backend (`KAYCONNECT_API_PROXY_TARGET`, sinon l'origine de `VITE_API_BASE_URL`) : un QR Code généré en local (`KAYCONECT_PUBLIC_BASE_URL=http://localhost:3000`) s'ouvre donc correctement.
+Dans les deux cas, le serveur de développement transmet aussi les liens publics des cartes (`/p/{publicId}`, `/c/{alias}`) au backend (`KAYCONNECT_API_PROXY_TARGET`, sinon l'origine de `VITE_API_BASE_URL`) : un QR Code généré en local (`KAYCONNECT_PUBLIC_BASE_URL=http://localhost:3000`) s'ouvre donc correctement.
 
 ## 3. Ce que le frontend attend du backend
 
@@ -53,7 +53,7 @@ Dans les deux cas, le serveur de développement transmet aussi les liens publics
 - **Fichiers** (QR Code PNG/SVG, exports CSV/vCard) : demandés avec l'en-tête `Accept` du type produit (`image/png`, `text/csv`…) plus `application/problem+json`. Un `Accept: application/json` est refusé par Spring (406).
 - **Réponses** : `POST`/`PUT /contacts` renvoient le contact seul (`ContactResponse`), `PUT /profiles/{id}/social-links` la liste des réseaux ; le détail se relit par `GET`.
 - **Session** : access token en mémoire, refresh token avec rotation. Réutiliser un refresh token révoque la session : le renouvellement est donc unique et verrouillé entre onglets (`src/features/auth/session/renew-tokens.ts`).
-- **Liens des emails** : `/verify-email`, `/reset-password` et `/login` sont redirigés vers les routes françaises en conservant `?token=`. Le lien du QR Code `/p/{publicId}` est servi par le backend, qui redirige vers `/cards/{publicId}` du frontend : `kayconect.frontend.base-url` doit pointer sur l'URL publique du frontend.
+- **Liens des emails** : `/verify-email`, `/reset-password` et `/login` sont redirigés vers les routes françaises en conservant `?token=`. Le lien du QR Code `/p/{publicId}` est servi par le backend, qui redirige vers `/cards/{publicId}` du frontend : `kayconnect.frontend.base-url` doit pointer sur l'URL publique du frontend.
 - **Offre gratuite** : historique des statistiques limité (`ANALYTICS_HISTORY_LIMITED`) ; le frontend l'affiche comme une limite d'offre, pas comme une panne.
 - **Notifications** : le backend n'expose pas de notifications pour les utilisateurs ; l'interface n'en affiche donc pas.
 
