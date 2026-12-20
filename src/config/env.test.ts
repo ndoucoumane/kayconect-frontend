@@ -5,11 +5,11 @@ describe('parseEnv', () => {
     expect(
       parseEnv({
         VITE_API_BASE_URL: 'http://localhost:8080/api/v1/',
-        VITE_PUBLIC_APP_URL: 'https://kayconect.com/',
+        VITE_PUBLIC_APP_URL: 'https://kayconnect.com/',
       }),
     ).toEqual({
       apiBaseUrl: 'http://localhost:8080/api/v1',
-      publicAppUrl: 'https://kayconect.com',
+      publicAppUrl: 'https://kayconnect.com',
       dataSource: 'mock',
     });
   });

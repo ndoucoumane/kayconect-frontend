@@ -19,6 +19,7 @@ const RESERVED = new Set([
   'docs',
   'help',
   'kayconect',
+  'kayconnect',
   'login',
   'logout',
   'me',

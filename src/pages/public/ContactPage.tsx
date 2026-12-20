@@ -13,7 +13,7 @@ import { brand, contactDetails } from '@/constants/brand';
 import { socialLinks, socialNetworkLabels } from '@/constants/social';
 
 const subjects = [
-  'Question sur KayConect',
+  'Question sur KayConnect',
   'Offre entreprise ou devis',
   'Cartes physiques et NFC',
   'Aide sur mon compte',
@@ -177,7 +177,7 @@ export function ContactPage() {
       <title>{`Contact — ${brand.name}`}</title>
       <meta
         name="description"
-        content="Contactez KayConect à Dakar par téléphone, WhatsApp ou email : questions, offres entreprise, cartes physiques."
+        content="Contactez KayConnect à Dakar par téléphone, WhatsApp ou email : questions, offres entreprise, cartes physiques."
       />
       <Section aria-labelledby="contact-titre">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">

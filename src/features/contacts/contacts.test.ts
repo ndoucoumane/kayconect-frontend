@@ -114,7 +114,7 @@ describe('contacts (démonstration)', () => {
     await contactsMock.create({ ...minimal, company: '=HYPERLINK("x")', email: 'a@b.sn' });
     const { blob, filename } = await contactsMock.export('csv');
     const text = await blob.text();
-    expect(filename).toBe('contacts-kayconect.csv');
+    expect(filename).toBe('contacts-kayconnect.csv');
     // Blob.text() retire la marque d'ordre des octets : on la vérifie sur les octets bruts.
     expect([...new Uint8Array(await blob.arrayBuffer()).slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(text).toContain('Prénom;Nom;Entreprise');

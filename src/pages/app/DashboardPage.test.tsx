@@ -96,7 +96,7 @@ describe('Navigation de l’espace', () => {
   it('signale la page courante et ouvre les autres sections', async () => {
     await signIn();
     const { router } = renderRoute('/espace');
-    const nav = await screen.findByRole('navigation', { name: 'Espace KayConect' });
+    const nav = await screen.findByRole('navigation', { name: 'Espace KayConnect' });
     expect(within(nav).getByRole('link', { name: 'Vue d’ensemble' })).toHaveAttribute(
       'aria-current',
       'page',

@@ -17,7 +17,7 @@ import { plansQuery } from '@/features/pricing/queries';
 import type { OrganizationRole } from '@/types/organization';
 
 const description =
-  'KayConect Business : les cartes de visite numériques de toute votre équipe, aux couleurs de l’entreprise, gérées depuis un seul espace.';
+  'KayConnect Business : les cartes de visite numériques de toute votre équipe, aux couleurs de l’entreprise, gérées depuis un seul espace.';
 
 const steps = [
   {
@@ -58,16 +58,16 @@ export function BusinessPage() {
 
   return (
     <>
-      <title>{`KayConect Business — ${brand.name}`}</title>
+      <title>{`KayConnect Business — ${brand.name}`}</title>
       <meta name="description" content={description} />
-      <meta property="og:title" content={`KayConect Business — ${brand.name}`} />
+      <meta property="og:title" content={`KayConnect Business — ${brand.name}`} />
       <meta property="og:description" content={description} />
 
       <section aria-labelledby="business-titre" className="py-16 md:py-24">
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <Reveal className="flex flex-col gap-6">
-              <Eyebrow>KayConect Business</Eyebrow>
+              <Eyebrow>KayConnect Business</Eyebrow>
               <Heading as="h1" id="business-titre" size="hero">
                 Toute votre équipe, <Accent>une seule image</Accent>.
               </Heading>

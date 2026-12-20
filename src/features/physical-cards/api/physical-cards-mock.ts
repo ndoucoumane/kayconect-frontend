@@ -64,7 +64,7 @@ export const physicalCardsMock: PhysicalCardsService = {
       if (input.deliveryZoneCode) {
         throw rule(
           'DELIVERY_ZONE_NOT_EXPECTED',
-          'Une commande retirée au point KayConect n’a pas de zone de livraison.',
+          'Une commande retirée au point KayConnect n’a pas de zone de livraison.',
         );
       }
     } else {

@@ -27,12 +27,12 @@ describe('Web NFC', () => {
     (globalThis as { NDEFReader?: unknown }).NDEFReader = FakeReader;
     expect(isWebNfcSupported()).toBe(true);
     const result = await writeUrlAndReadUid(
-      'https://kayconect.sn/p/k7Qm2xPa?src=nfc',
+      'https://kayconnect.sn/p/k7Qm2xPa?src=nfc',
       new AbortController().signal,
     );
     expect(result.uid).toBe('04:A2:3B:4C:5D:6E:80');
     expect(written).toEqual([
-      { records: [{ recordType: 'url', data: 'https://kayconect.sn/p/k7Qm2xPa?src=nfc' }] },
+      { records: [{ recordType: 'url', data: 'https://kayconnect.sn/p/k7Qm2xPa?src=nfc' }] },
     ]);
   });
 

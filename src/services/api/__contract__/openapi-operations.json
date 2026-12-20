@@ -1,5 +1,5 @@
 {
-  "source": "KayConect API v1",
+  "source": "KayConnect API v1",
   "operations": [
     {
       "method": "POST",

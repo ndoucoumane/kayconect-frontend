@@ -104,7 +104,7 @@ export const contactsApi: ContactsService = {
       blob: response.data,
       filename: filenameFrom(
         response.headers['content-disposition'],
-        `contacts-kayconect.${format}`,
+        `contacts-kayconnect.${format}`,
       ),
     };
   },

@@ -7,8 +7,8 @@ Le frontend est une application monopage statique : un build produit `dist/` (HT
 ```bash
 npm ci
 VITE_DATA_SOURCE=api \
-VITE_API_BASE_URL=https://api.kayconect.sn/api/v1 \
-VITE_PUBLIC_APP_URL=https://kayconect.sn \
+VITE_API_BASE_URL=https://api.kayconnect.sn/api/v1 \
+VITE_PUBLIC_APP_URL=https://kayconnect.sn \
 npm run build
 ```
 
@@ -20,7 +20,7 @@ npm run build
 
 | Paramètre backend                | Valeur                                                                                                         |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `KAYCONECT_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://kayconect.sn` (par défaut : `KAYCONECT_FRONTEND_BASE_URL`)                   |
+| `KAYCONECT_CORS_ALLOWED_ORIGINS` | origine du frontend, ex. `https://kayconnect.sn` (par défaut : `KAYCONECT_FRONTEND_BASE_URL`)                  |
 | `KAYCONECT_FRONTEND_BASE_URL`    | URL publique du frontend : liens des emails, cible de la redirection `/p/{publicId}` → `/cards/{publicId}`     |
 | `KAYCONECT_PUBLIC_BASE_URL`      | base des liens publics imprimés dans les QR Codes et les puces NFC : `{base}/p/{publicId}`, `{base}/c/{alias}` |
 
@@ -59,13 +59,13 @@ location = /index.html {
 
 ## 4. Mises à jour sans page cassée
 
-Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de KayConect est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.
+Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de KayConnect est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.
 
 ## 5. En-têtes de sécurité recommandés
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-  img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.kayconect.sn;
+  img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://api.kayconnect.sn;
   frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin

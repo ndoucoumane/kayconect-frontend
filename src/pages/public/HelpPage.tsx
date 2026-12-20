@@ -37,7 +37,7 @@ export function HelpPage() {
       <title>{`Centre d’aide — ${brand.name}`}</title>
       <meta
         name="description"
-        content="Guides KayConect : créer et personnaliser sa carte, la partager, gérer ses contacts, son abonnement et ses cartes NFC."
+        content="Guides KayConnect : créer et personnaliser sa carte, la partager, gérer ses contacts, son abonnement et ses cartes NFC."
       />
       <section className="bg-mist py-16 md:py-20">
         <Container>

@@ -4,7 +4,7 @@ import { QrGlyph } from '@/components/shared/QrGlyph';
 import { cn } from '@/lib/cn';
 import { sampleProfile } from '../content';
 
-/** Carte de visite physique KayConect (QR Code + NFC), en illustration. */
+/** Carte de visite physique KayConnect (QR Code + NFC), en illustration. */
 export function PhysicalCard({ className }: { className?: string }) {
   return (
     <div
@@ -25,7 +25,7 @@ export function PhysicalCard({ className }: { className?: string }) {
       <div className="relative flex items-start justify-between">
         <span className="flex items-center gap-1.5">
           <LogoMark className="size-5" />
-          <span className="text-[0.7rem] font-extrabold tracking-tight text-white">KayConect</span>
+          <span className="text-[0.7rem] font-extrabold tracking-tight text-white">KayConnect</span>
         </span>
         <Nfc className="size-4 text-brand-300" />
       </div>
