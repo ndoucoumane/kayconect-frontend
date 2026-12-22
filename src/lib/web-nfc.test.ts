@@ -1,4 +1,4 @@
-import { isWebNfcSupported, normalizeUid, writeUrlAndReadUid } from './web-nfc';
+import { isWebNfcSupported, normalizeUid, toNfcError, writeUrlAndReadUid } from './web-nfc';
 
 describe('Web NFC', () => {
   afterEach(() => {
@@ -40,6 +40,31 @@ describe('Web NFC', () => {
     expect(isWebNfcSupported()).toBe(false);
     await expect(writeUrlAndReadUid('https://x', new AbortController().signal)).rejects.toThrow(
       'Web NFC indisponible',
+    );
+  });
+
+  it('traduit le refus d’autorisation NFC en message compréhensible', async () => {
+    class DeniedReader extends EventTarget {
+      async scan() {
+        throw new DOMException(
+          "Failed to execute 'scan' on 'NDEFReader': NFC permission request denied.",
+          'NotAllowedError',
+        );
+      }
+    }
+    (globalThis as { NDEFReader?: unknown }).NDEFReader = DeniedReader;
+    await expect(writeUrlAndReadUid('https://x', new AbortController().signal)).rejects.toThrow(
+      'Accès au NFC refusé',
+    );
+  });
+
+  it('garde l’annulation reconnaissable et remplace les messages inconnus', () => {
+    expect(toNfcError(new DOMException('Annulé', 'AbortError')).name).toBe('AbortError');
+    expect(toNfcError(new DOMException('boom', 'UnknownError')).message).toBe(
+      'L’écriture de la puce a échoué. Réessayez.',
+    );
+    expect(toNfcError(new DOMException('x', 'NotReadableError')).message).toMatch(
+      /NFC est désactivé/,
     );
   });
 });

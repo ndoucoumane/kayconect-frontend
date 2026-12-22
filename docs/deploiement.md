@@ -80,6 +80,21 @@ git tag v1.0.0 && git push origin v1.0.0
 
 Sur le serveur, l'image est récupérée avec celle de l'API : `ELYSCARD_FRONTEND_VERSION` dans `.env.prod`, puis `docker compose ... pull frontend && docker compose ... up -d`.
 
+**Déploiement automatique** : chaque push sur `main` (`.github/workflows/deploy.yml`) rejoue les contrôles, publie l'image en `sha-<commit>` et `main`, puis se connecte au VPS en SSH pour inscrire `ELYSCARD_FRONTEND_VERSION=sha-<commit>` dans `.env.prod` et redémarrer le seul service `frontend` (`pull` puis `up -d --wait`). Il peut aussi être relancé à la main (Actions → Deploy → Run workflow). Revenir en arrière : remettre l'ancienne valeur de `ELYSCARD_FRONTEND_VERSION` sur le VPS, puis `pull frontend && up -d frontend`.
+
+Prérequis, à faire une fois (Settings → Secrets and variables → Actions) :
+
+| Nom                   | Type     | Contenu                                                                                                                          |
+| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `VPS_HOST`            | secret   | adresse IP ou nom du VPS                                                                                                         |
+| `VPS_USER`            | secret   | utilisateur SSH membre du groupe `docker`                                                                                        |
+| `VPS_SSH_KEY`         | secret   | clé privée dédiée au déploiement (`ssh-keygen -t ed25519 -f elyscard-deploy`), clé publique dans `~/.ssh/authorized_keys` du VPS |
+| `VPS_SSH_KNOWN_HOSTS` | secret   | empreinte du serveur : sortie de `ssh-keyscan -p 22 <VPS_HOST>`                                                                  |
+| `VPS_SSH_PORT`        | variable | port SSH (par défaut `22`)                                                                                                       |
+| `ELYSCARD_DEPLOY_DIR` | variable | dossier du dépôt backend sur le VPS (par défaut `/opt/elyscard`)                                                                 |
+
+Sans ces secrets, l'image est publiée et le déploiement est ignoré (avertissement dans le résumé du workflow). Si le paquet GHCR est privé, le VPS doit s'y être connecté une fois : `docker login ghcr.io` avec un jeton `read:packages`.
+
 ## 5. Mises à jour sans page cassée
 
 Après un déploiement, un onglet ouvert sur l'ancienne version peut demander une page (chargée à la demande) qui n'existe plus. L'application recharge alors automatiquement une fois (`src/lib/chunk-reload.ts`, `vite:preloadError`) ; si cela ne suffit pas, elle affiche « Une nouvelle version de ElysCard est disponible » avec un bouton de rechargement. Conserver les fichiers `assets/` de la version précédente quelques heures réduit encore ces cas.

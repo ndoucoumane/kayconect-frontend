@@ -8,7 +8,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { formatDateTime } from '@/lib/format';
-import { isWebNfcSupported, normalizeUid, writeUrlAndReadUid } from '@/lib/web-nfc';
+import { isWebNfcSupported, normalizeUid, toNfcError, writeUrlAndReadUid } from '@/lib/web-nfc';
 import { toApiError } from '@/services/api/api-error';
 import type { Card } from '@/types/card';
 import type { ChipModel, NfcSession } from '@/types/physical-card';
@@ -87,13 +87,8 @@ export function NfcAssociationDialog({ open, onClose, cards, onAssociated }: Pro
       const { uid } = await writeUrlAndReadUid(session.ndefUrl, abort.current.signal);
       finish(uid);
     } catch (failure) {
-      if (!(failure instanceof DOMException && failure.name === 'AbortError')) {
-        setError(
-          failure instanceof Error && failure.message
-            ? failure.message
-            : 'L’écriture de la puce a échoué. Réessayez.',
-        );
-      }
+      const nfcError = toNfcError(failure);
+      if (nfcError.name !== 'AbortError') setError(nfcError.message);
     } finally {
       setWriting(false);
     }
