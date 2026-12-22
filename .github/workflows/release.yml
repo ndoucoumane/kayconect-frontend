@@ -1,5 +1,6 @@
 # Publication : pour une étiquette vX.Y.Z, les contrôles sont rejoués puis l'image est publiée sur
-# GitHub Container Registry (X.Y.Z, X.Y et latest). Le déploiement reste manuel (docs/deploiement.md).
+# GitHub Container Registry (X.Y.Z, X.Y et latest). Le déploiement automatique suit les pushs sur main
+# (deploy.yml) ; une version étiquetée se déploie à la main (docs/deploiement.md).
 # Les URLs inscrites dans le build viennent des variables du dépôt ELYSCARD_API_BASE_URL et
 # ELYSCARD_PUBLIC_APP_URL (Settings → Secrets and variables → Actions → Variables), sinon des valeurs par défaut.
 name: Release
