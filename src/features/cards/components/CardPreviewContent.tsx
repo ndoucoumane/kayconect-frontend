@@ -258,6 +258,10 @@ export function CardPreviewContent({
     },
   ].filter(Boolean) as Action[];
 
+  const whatsappHref = actions.find((item) => item.event === 'WHATSAPP_CLICK')?.href;
+  // Numéro WhatsApp distinct du téléphone (même masqué) : seul cas où la liste le répète.
+  const whatsappLine = whatsapp && whatsapp !== data.phone ? whatsapp : undefined;
+
   const centered = layout !== 'CLASSIC';
   const button = buttonStyle(design);
   const surface: CSSProperties = { backgroundColor: colors.surface };
@@ -305,7 +309,7 @@ export function CardPreviewContent({
               ))}
             </ul>
           )}
-          {(phone || email || website || address) && (
+          {(phone || whatsappLine || email || website || address) && (
             <ul
               className="flex flex-col gap-[0.7em] rounded-[0.9em] p-[1em] text-[0.88em]"
               style={surface}
@@ -320,6 +324,23 @@ export function CardPreviewContent({
                   >
                     <Phone aria-hidden="true" className="size-[1.1em] shrink-0" style={accent} />
                     <span className="truncate">{formatPhone(phone)}</span>
+                  </Item>
+                </li>
+              )}
+              {whatsappLine && (
+                <li>
+                  <Item
+                    {...itemContext}
+                    href={whatsappHref}
+                    event="WHATSAPP_CLICK"
+                    isExternal
+                    label={`WhatsApp ${formatPhone(whatsappLine)}`}
+                    className="flex min-w-0 items-center gap-[0.6em] rounded-[0.4em]"
+                  >
+                    <span aria-hidden="true" className="flex shrink-0" style={accent}>
+                      <SocialIcon network="whatsapp" className="size-[1.1em]" />
+                    </span>
+                    <span className="truncate">{formatPhone(whatsappLine)}</span>
                   </Item>
                 </li>
               )}
@@ -373,13 +394,28 @@ export function CardPreviewContent({
       </p>
     ) : null,
     SOCIAL_LINKS:
-      socials.length > 0 ? (
+      socials.length > 0 || whatsapp ? (
         <ul
           className={cn(
             'flex flex-wrap gap-[0.6em]',
             centered ? 'justify-center' : 'justify-start',
           )}
         >
+          {whatsapp && (
+            <li>
+              <Item
+                {...itemContext}
+                href={whatsappHref}
+                event="WHATSAPP_CLICK"
+                isExternal
+                label="WhatsApp"
+                className="flex size-[2.4em] items-center justify-center rounded-full"
+                style={{ ...surface, color: colors.primary }}
+              >
+                <SocialIcon network="whatsapp" className="size-[1.1em]" />
+              </Item>
+            </li>
+          )}
           {socials.map((link) => {
             const meta = editableSocialPlatforms.find((item) => item.platform === link.platform);
             return (

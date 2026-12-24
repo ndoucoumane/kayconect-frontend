@@ -20,9 +20,13 @@ describe('Carte publique', () => {
       'href',
       'tel:+221771234567',
     );
-    const whatsapp = screen.getByRole('link', { name: /WhatsApp/ });
-    expect(whatsapp).toHaveAttribute('href', 'https://wa.me/221771234567');
-    expect(whatsapp).toHaveAttribute('rel', 'noopener noreferrer');
+    // Bouton de contact et icône à côté des réseaux sociaux.
+    const whatsappLinks = screen.getAllByRole('link', { name: /WhatsApp/ });
+    expect(whatsappLinks).toHaveLength(2);
+    for (const whatsapp of whatsappLinks) {
+      expect(whatsapp).toHaveAttribute('href', 'https://wa.me/221771234567');
+      expect(whatsapp).toHaveAttribute('rel', 'noopener noreferrer');
+    }
     expect(screen.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
       'href',
       'https://www.linkedin.com/in/awa-diop',
