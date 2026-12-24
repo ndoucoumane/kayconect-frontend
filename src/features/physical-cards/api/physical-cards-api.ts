@@ -1,7 +1,13 @@
 import { endpoints } from '@/services/api/endpoints';
 import { httpClient } from '@/services/api/http-client';
 import type { Page } from '@/types/common';
-import type { CardOrder, NfcChip, NfcSession, PhysicalCard } from '@/types/physical-card';
+import type {
+  CardOrder,
+  IncludedCard,
+  NfcChip,
+  NfcSession,
+  PhysicalCard,
+} from '@/types/physical-card';
 import type { PhysicalCardsService } from './physical-cards-service';
 
 export const physicalCardsApi: PhysicalCardsService = {
@@ -24,6 +30,19 @@ export const physicalCardsApi: PhysicalCardsService = {
 
   async cancelOrder(orderId) {
     const { data } = await httpClient.post<CardOrder>(endpoints.cardOrders.cancel(orderId));
+    return data;
+  },
+
+  async includedCards() {
+    const { data } = await httpClient.get<IncludedCard[]>(endpoints.cardOrders.includedCards);
+    return data;
+  },
+
+  async placeIncludedOrder(grantId, input) {
+    const { data } = await httpClient.post<CardOrder>(
+      endpoints.cardOrders.includedCard(grantId),
+      input,
+    );
     return data;
   },
 

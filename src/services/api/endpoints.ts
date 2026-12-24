@@ -104,6 +104,8 @@ export const endpoints = {
     list: '/card-orders',
     detail: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}`,
     cancel: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}/cancel`,
+    includedCards: '/card-orders/included-cards',
+    includedCard: (grantId: string) => `/card-orders/included-cards/${encodeURIComponent(grantId)}`,
   },
   physicalCards: '/physical-cards',
   nfc: {

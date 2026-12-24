@@ -3,7 +3,7 @@ import type { ContactDetail } from '@/types/contact';
 import type { DesignOverrides } from '@/types/design';
 import type { QrSettings } from '@/types/qr';
 import type { Invitation, Organization, OrganizationRole, Unit } from '@/types/organization';
-import type { CardOrder, NfcChip, PhysicalCard } from '@/types/physical-card';
+import type { CardOrder, IncludedCard, NfcChip, PhysicalCard } from '@/types/physical-card';
 import type { BillingPeriod, Payment } from '@/types/subscription';
 import type { Profile } from '@/types/profile';
 import { demoContacts } from './demo-contacts';
@@ -46,6 +46,8 @@ type AccountData = {
   trialUsed?: boolean;
   payments?: Payment[];
   cardOrders?: CardOrder[];
+  /** Cartes offertes par le paiement d'une offre ; `orderId` une fois commandée. */
+  includedCards?: (IncludedCard & { orderId?: string | undefined })[];
   physicalCards?: PhysicalCard[];
   nfcChips?: NfcChip[];
 };

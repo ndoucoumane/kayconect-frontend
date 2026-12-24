@@ -72,6 +72,28 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/card-orders/included-cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/card-orders/included-cards/{grantId}",
+      "requestFields": [
+        "addressLine",
+        "city",
+        "countryCode",
+        "deliveryNotes",
+        "deliveryZoneCode",
+        "digitalCardId",
+        "fulfillment",
+        "organizationId",
+        "printedName",
+        "printedTitle",
+        "recipientName",
+        "recipientPhone"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/cards"
     },
     {

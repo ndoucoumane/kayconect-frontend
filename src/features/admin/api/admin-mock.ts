@@ -389,6 +389,19 @@ export const adminMock: AdminService = {
     payment.status = 'PAID';
     payment.paidAt = demoNow();
     payment.instructions = undefined;
+    // Comme le backend : une offre qui inclut une carte l'accorde (hors renouvellement).
+    const plan = (await pricingMock.plans()).find((item) => item.code === payment.planCode);
+    const product = (await pricingMock.cardProducts()).find(
+      (item) => item.code === plan?.includedCardProductCode,
+    );
+    if (product && payment.kind !== 'RENEWAL') {
+      (data().includedCards ??= []).push({
+        id: crypto.randomUUID(),
+        product,
+        planName: payment.planName,
+        grantedAt: demoNow(),
+      });
+    }
     saveDemoStore();
     audit('PAYMENT_CONFIRMED', 'PAYMENT', paymentId);
     return structuredClone(payment);

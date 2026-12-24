@@ -17,8 +17,11 @@ export type Plan = {
   /** Jours de statistiques consultables ; absent : sans limite propre à l'offre. */
   analyticsHistoryDays?: number | undefined;
   trialDays?: number | undefined;
+  /** Absent : offre proposée à l'année seulement. */
   monthlyPrice?: number | undefined;
   yearlyPrice?: number | undefined;
+  /** Support de carte physique offert à la souscription (ex. PVC_NFC) ; absent : aucun. */
+  includedCardProductCode?: string | undefined;
   currency: string;
 };
 

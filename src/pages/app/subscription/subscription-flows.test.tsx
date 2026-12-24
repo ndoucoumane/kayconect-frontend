@@ -43,18 +43,21 @@ describe('Abonnement', () => {
 
   it('commande Pro, affiche la référence et les consignes, puis annule la commande', async () => {
     await signIn();
+    // Lien ancien « mensuel » : les offres personnelles ne se commandent qu'à l'année.
     renderRoute('/espace/abonnement?offre=PRO&periode=mensuel');
     const pro = await screen.findByRole('article', { name: 'Pro' });
-    expect(text(pro)).toContain('3 000 F CFA / mois');
+    expect(text(pro)).toContain('14 900 F CFA / an');
+    expect(within(pro).getByText('Carte de visite NFC incluse')).toBeInTheDocument();
+    expect(screen.queryByText('Mensuel')).not.toBeInTheDocument();
 
     await userEvent.click(within(pro).getByRole('button', { name: 'Commander Pro' }));
-    const dialog = await screen.findByRole('dialog', { name: /Commander Pro \(mensuel\)/ });
-    expect(text(dialog)).toContain('3 000 F CFA');
+    const dialog = await screen.findByRole('dialog', { name: /Commander Pro \(annuel\)/ });
+    expect(text(dialog)).toContain('14 900 F CFA');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Passer la commande' }));
 
     const pending = await screen.findByRole('region', { name: 'Commande en attente de règlement' });
     const reference = within(pending).getByText(/^KC-[A-Z0-9]{8}$/).textContent ?? '';
-    expect(text(pending)).toContain('3 000 F CFA');
+    expect(text(pending)).toContain('14 900 F CFA');
     expect(text(pending)).toContain(`en indiquant la référence ${reference}`);
 
     const history = screen.getByRole('table', { name: 'Historique des commandes' });

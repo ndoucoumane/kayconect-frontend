@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { renderRoute } from '@/test/render';
 
 beforeAll(async () => {
@@ -10,51 +9,48 @@ beforeAll(async () => {
 const text = (element: HTMLElement) => element.textContent?.replace(/\s/g, ' ') ?? '';
 
 describe('Tarifs', () => {
-  it('présente les trois offres du backend, en francs CFA, au mois ou à l’année', async () => {
+  it('présente Basic, Pro et Elite à l’année, chacune avec sa carte NFC', async () => {
     renderRoute('/tarifs');
     expect(
       await screen.findByRole('heading', { level: 1, name: /Des offres claires/ }),
     ).toBeInTheDocument();
-    const pro = await screen.findByRole('article', { name: 'Pro' });
-    const free = screen.getByRole('article', { name: 'Gratuit' });
-    const business = screen.getByRole('article', { name: 'Business' });
+    const basic = await screen.findByRole('article', { name: 'Basic' });
+    const pro = screen.getByRole('article', { name: 'Pro' });
+    const elite = screen.getByRole('article', { name: 'Elite' });
+    expect(screen.queryByRole('article', { name: 'Gratuit' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Mensuel')).not.toBeInTheDocument();
 
-    // Annuel par défaut : 2 mois offerts, calculés à partir des prix.
-    expect(screen.getByText('Annuel : 2 mois offerts')).toBeInTheDocument();
-    expect(text(pro)).toContain('30 000 F CFA / an');
-    expect(text(pro)).toContain('Soit 2 500 F CFA par mois');
-    expect(text(free)).toContain('0 F CFA');
-    expect(text(business)).toContain('25 000 F CFA / collaborateur / an');
-
-    await userEvent.click(screen.getByText('Mensuel'));
-    expect(text(pro)).toContain('3 000 F CFA / mois');
-    expect(text(business)).toContain('2 500 F CFA / collaborateur / mois');
-
-    // Limites déduites du backend, liens réels.
-    expect(within(pro).getByText('Jusqu’à 5 cartes numériques')).toBeInTheDocument();
-    expect(within(free).getByText('Statistiques des 30 derniers jours')).toBeInTheDocument();
-    expect(within(pro).getByRole('link', { name: /Commencer gratuitement/ })).toHaveAttribute(
+    // Prix du backend, présentation éditoriale.
+    expect(text(basic)).toContain('9 900 F CFA/ an');
+    expect(text(basic)).toContain('Soit 825 F CFA par mois');
+    expect(text(pro)).toContain('14 900 F CFA/ an');
+    expect(text(elite)).toContain('34 900 F CFA');
+    expect(text(elite)).toContain('paiement unique');
+    expect(text(elite)).toContain('Valable 1 an, sans renouvellement automatique');
+    expect(within(basic).getByText('Carte de visite NFC incluse')).toBeInTheDocument();
+    expect(within(elite).getByText('Carte de visite NFC premium incluse')).toBeInTheDocument();
+    expect(within(pro).getAllByText('Livraison 24h à Dakar')).toHaveLength(1);
+    expect(within(pro).getByRole('link', { name: /Choisir Pro/ })).toHaveAttribute(
       'href',
       '/inscription',
     );
-    expect(within(business).getByRole('link', { name: /Parler à notre équipe/ })).toHaveAttribute(
-      'href',
-      '/contact',
-    );
-    expect(within(business).getByText(/gratuite jusqu’à 3 collaborateurs/)).toBeInTheDocument();
+
+    // Les entreprises restent servies par Business et Enterprise.
+    expect(screen.getByText(/gratuite jusqu’à 3 collaborateurs/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Demander un devis' })).toBeInTheDocument();
   });
 
-  it('compare les offres et liste les cartes physiques avec leur disponibilité', async () => {
+  it('compare les offres et liste les autres cartes physiques', async () => {
     renderRoute('/tarifs');
     const table = await screen.findByRole('table', { name: 'Comparaison des offres ElysCard' });
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((cell) => cell.textContent),
-    ).toEqual(['Fonctionnalité', 'Gratuit', 'Pro', 'Business']);
+    ).toEqual(['Fonctionnalité', 'Basic', 'Pro', 'Elite']);
+    const included = within(table).getByRole('row', { name: /Carte de visite NFC incluse/ });
+    expect(text(included)).toContain('PVCPVCPremium');
     expect(await screen.findByRole('heading', { name: 'Carte PVC NFC' })).toBeInTheDocument();
-    expect(screen.getAllByText('Bientôt disponible').length).toBeGreaterThan(0);
     expect(text(screen.getByText(/Livraison :/))).toContain('Dakar 1 000 F CFA');
   });
 });

@@ -137,6 +137,46 @@ export const physicalCardsMock: PhysicalCardsService = {
     return structuredClone(order);
   },
 
+  async includedCards() {
+    await demoDelay(250);
+    return structuredClone((account().includedCards ?? []).filter((grant) => !grant.orderId)).map(
+      ({ orderId: _orderId, ...grant }) => grant,
+    );
+  },
+
+  async placeIncludedOrder(grantId, input) {
+    const data = account();
+    const grant = (data.includedCards ?? []).find((item) => item.id === grantId);
+    if (!grant) throw rule('INCLUDED_CARD_NOT_FOUND', 'Carte incluse introuvable.', 404);
+    if (grant.orderId) {
+      throw rule('INCLUDED_CARD_ALREADY_ORDERED', 'Cette carte incluse a déjà été commandée.');
+    }
+    const { digitalCardId, printedName, printedTitle, ...delivery } = input;
+    const placed = await physicalCardsMock.placeOrder({
+      ...delivery,
+      items: [
+        { productCode: grant.product.code, quantity: 1, digitalCardId, printedName, printedTitle },
+      ],
+    });
+    // Comme le backend : support et livraison offerts, réglée aussitôt.
+    const order = (data.cardOrders ?? []).find((item) => item.id === placed.id)!;
+    const now = demoNow();
+    Object.assign(order, {
+      items: (order.items ?? []).map((item) => ({ ...item, unitPrice: 0, amount: 0 })),
+      itemsAmount: 0,
+      deliveryFee: 0,
+      totalAmount: 0,
+      included: true,
+      status: 'PAID',
+      paidAt: now,
+      instructions: undefined,
+      history: [...(order.history ?? []), { status: 'PAID', changedAt: now }],
+    } satisfies Partial<CardOrder>);
+    grant.orderId = order.id;
+    saveDemoStore();
+    return structuredClone(order);
+  },
+
   async orders() {
     await demoDelay(250);
     const orders = (account().cardOrders ??= []);

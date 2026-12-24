@@ -1,23 +1,20 @@
 /**
- * Offres affichées sur la page Tarifs : chacune comprend une carte de visite NFC livrée en 24 h à
- * Dakar. Contenu éditorial, indépendant du catalogue d'abonnements du backend (GET /public/plans)
- * tant que celui-ci n'a pas été aligné sur ces offres.
+ * Présentation des offres personnelles de la page Tarifs : chacune comprend une carte de visite NFC
+ * livrée en 24 h à Dakar. Contenu éditorial seulement : prix, limites et carte incluse viennent du
+ * catalogue du backend (GET /public/plans, codes BASIC, PRO et ELITE).
  */
 export type OfferCode = 'BASIC' | 'PRO' | 'ELITE';
 
 export type Offer = {
   code: OfferCode;
-  name: string;
   audience: string;
   pitch: string;
   /** « Tout Basic, et en plus : » */
   intro?: string | undefined;
-  /** Montant en francs CFA (XOF). */
-  price: number;
-  /** « / an » ou « paiement unique ». */
-  unit: string;
-  /** Équivalent mensuel ou durée couverte. */
-  note: string;
+  /** Remplace l'unité du prix (« paiement unique » au lieu de « / an »). */
+  unit?: string | undefined;
+  /** Remplace la note sous le prix (durée couverte). */
+  note?: string | undefined;
   features: readonly string[];
 };
 
@@ -26,12 +23,8 @@ export const DELIVERY_PROMISE = 'Livraison 24h à Dakar';
 export const offers: readonly Offer[] = [
   {
     code: 'BASIC',
-    name: 'Basic',
     audience: 'Pour démarrer',
     pitch: 'Votre carte NFC et votre carte de visite numérique, pour toute l’année.',
-    price: 9900,
-    unit: '/ an',
-    note: 'Soit 825 F CFA par mois',
     features: [
       'Carte de visite NFC incluse',
       '1 carte numérique',
@@ -45,13 +38,9 @@ export const offers: readonly Offer[] = [
   },
   {
     code: 'PRO',
-    name: 'Pro',
     audience: 'Pour les professionnels',
     pitch: 'Plusieurs cartes pour vos activités, les modèles premium et tout l’historique.',
     intro: 'Tout Basic, et en plus :',
-    price: 14900,
-    unit: '/ an',
-    note: 'Soit 1 240 F CFA par mois',
     features: [
       'Carte de visite NFC incluse',
       'Jusqu’à 5 cartes numériques',
@@ -63,11 +52,9 @@ export const offers: readonly Offer[] = [
   },
   {
     code: 'ELITE',
-    name: 'Elite',
     audience: 'Pour se démarquer',
     pitch: 'Une carte NFC premium et une carte numérique soignée par notre équipe.',
     intro: 'Tout Pro, et en plus :',
-    price: 34900,
     unit: 'paiement unique',
     note: 'Valable 1 an, sans renouvellement automatique',
     features: [
