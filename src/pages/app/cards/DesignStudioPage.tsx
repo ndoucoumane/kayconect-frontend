@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Eye, RotateCcw, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArrowLeft, Eye, Gem, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useBlocker, useParams } from 'react-router';
 import { PhoneFrame } from '@/components/shared/PhoneFrame';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { FormField } from '@/components/ui/FormField';
@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
 import { Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
-import { paths } from '@/constants/routes';
+import { paths, routes } from '@/constants/routes';
 import { CardPreviewContent } from '@/features/cards/components/CardPreviewContent';
 import { CardStatusBadge } from '@/features/cards/components/CardStatusBadge';
 import { profileToPreviewData } from '@/features/cards/preview-data';
@@ -91,6 +91,31 @@ type StudioState = { templateKey: string; design: DesignConfig; upgrade: boolean
 
 type Feedback = { tone: 'success' | 'danger'; message: string } | null;
 
+/** Offre personnelle qui inclut les modèles premium. */
+const premiumPlanCode = 'PRO';
+
+// Brouillon conservé le temps de changer d'offre : le studio le reprend au retour sur la carte.
+const draftKey = (cardId: string) => `elyscard.design-draft.${cardId}`;
+
+function readDraft(cardId: string, templates: DesignTemplate[]): StudioState | null {
+  try {
+    const raw = window.sessionStorage.getItem(draftKey(cardId));
+    const draft = raw ? (JSON.parse(raw) as StudioState) : null;
+    return draft && templates.some((item) => item.key === draft.templateKey) ? draft : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(cardId: string, state: StudioState | null) {
+  try {
+    if (state) window.sessionStorage.setItem(draftKey(cardId), JSON.stringify(state));
+    else window.sessionStorage.removeItem(draftKey(cardId));
+  } catch {
+    // Stockage indisponible (navigation privée) : le brouillon n'est simplement pas conservé.
+  }
+}
+
 function Studio({
   card,
   profile,
@@ -111,7 +136,9 @@ function Studio({
     () => ({ templateKey: saved.templateKey, design: saved.design, upgrade: false }),
     [saved],
   );
-  const [state, setState] = useState<StudioState>(initial);
+  const [draft] = useState(() => readDraft(card.id, templates));
+  const [state, setState] = useState<StudioState>(draft ?? initial);
+  const leavingForUpgrade = useRef(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const save = useSaveCardDesign(card.id);
@@ -127,8 +154,18 @@ function Studio({
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && !save.isPending && currentLocation.pathname !== nextLocation.pathname,
+      dirty &&
+      !save.isPending &&
+      !leavingForUpgrade.current &&
+      currentLocation.pathname !== nextLocation.pathname,
   );
+  useEffect(() => {
+    if (draft)
+      setFeedback({
+        tone: 'success',
+        message: 'Votre design en cours a été restauré. Enregistrez-le une fois l’offre activée.',
+      });
+  }, [draft, setFeedback]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -165,6 +202,7 @@ function Studio({
         overrides,
         upgradeToLatest: state.upgrade,
       });
+      writeDraft(card.id, null);
       setFeedback({
         tone: 'success',
         message:
@@ -176,6 +214,25 @@ function Studio({
       setFeedback({ tone: 'danger', message: toApiError(error).message });
     }
   }
+
+  function discardChanges() {
+    writeDraft(card.id, null);
+    setState(initial);
+  }
+
+  const upgradeLink = (props: { size?: 'sm'; fullWidth?: boolean }) => (
+    <ButtonLink
+      to={`${routes.appSubscription}?offre=${premiumPlanCode}`}
+      onClick={() => {
+        leavingForUpgrade.current = true;
+        writeDraft(card.id, state);
+      }}
+      {...props}
+    >
+      <Gem aria-hidden="true" />
+      Passer à l’offre Pro
+    </ButtonLink>
+  );
 
   const previewData = profileToPreviewData(profile, card);
   const preview = (
@@ -248,8 +305,11 @@ function Studio({
             )}
             {premiumLocked && (
               <Alert tone="warning" title="Modèle premium">
-                Vous pouvez l’essayer librement ; l’enregistrer nécessite une offre qui inclut les
-                modèles premium.
+                <p>
+                  Vous pouvez l’essayer librement ; l’enregistrer nécessite une offre qui inclut les
+                  modèles premium. Votre design est conservé pendant le changement d’offre.
+                </p>
+                {!readOnly && <div className="mt-3">{upgradeLink({ size: 'sm' })}</div>}
               </Alert>
             )}
           </Panel>
@@ -526,16 +586,15 @@ function Studio({
                   </Button>
                 </Alert>
               )}
-            <Button onClick={handleSave} loading={save.isPending} disabled={!canSave} fullWidth>
-              Enregistrer le design
-            </Button>
+            {premiumLocked && !readOnly ? (
+              upgradeLink({ fullWidth: true })
+            ) : (
+              <Button onClick={handleSave} loading={save.isPending} disabled={!canSave} fullWidth>
+                Enregistrer le design
+              </Button>
+            )}
             {dirty && !readOnly && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setState(initial)}
-                disabled={save.isPending}
-              >
+              <Button variant="ghost" size="sm" onClick={discardChanges} disabled={save.isPending}>
                 Annuler les modifications
               </Button>
             )}
@@ -561,9 +620,13 @@ function Studio({
                   ? 'Modèle premium non inclus.'
                   : 'Modifications non enregistrées.'}
             </p>
-            <Button size="sm" onClick={handleSave} loading={save.isPending} disabled={!canSave}>
-              Enregistrer
-            </Button>
+            {premiumLocked ? (
+              upgradeLink({ size: 'sm' })
+            ) : (
+              <Button size="sm" onClick={handleSave} loading={save.isPending} disabled={!canSave}>
+                Enregistrer
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -602,7 +665,10 @@ function Studio({
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onClose={() => blocker.reset?.()}
-        onConfirm={() => blocker.proceed?.()}
+        onConfirm={() => {
+          writeDraft(card.id, null);
+          blocker.proceed?.();
+        }}
         tone="danger"
         title="Quitter sans enregistrer ?"
         description="Vos modifications du design seront perdues."

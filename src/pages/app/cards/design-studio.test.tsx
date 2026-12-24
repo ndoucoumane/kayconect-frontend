@@ -33,11 +33,24 @@ describe('Design Studio', () => {
     expect(saveButton()).toBeEnabled();
   });
 
-  it('laisse essayer un modèle premium sans permettre de l’enregistrer', async () => {
-    renderRoute('/espace/cartes/demo-card-main/design');
+  it('propose de passer à l’offre Pro pour un modèle premium et conserve le design', async () => {
+    const { unmount } = renderRoute('/espace/cartes/demo-card-main/design');
     await userEvent.click(await screen.findByRole('radio', { name: /Nuit/ }));
     expect(screen.getByText('Modèle premium')).toBeInTheDocument();
-    expect(saveButton()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Enregistrer le design' })).not.toBeInTheDocument();
+    const [upgrade] = screen.getAllByRole('link', { name: 'Passer à l’offre Pro' });
+    expect(upgrade).toHaveAttribute('href', '/espace/abonnement?offre=PRO');
+    await userEvent.click(upgrade!);
+    // Pas de confirmation « Quitter sans enregistrer » : le studio laisse place à la page Abonnement.
+    await waitFor(() =>
+      expect(screen.queryByRole('radio', { name: /Nuit/ })).not.toBeInTheDocument(),
+    );
+    unmount();
+
+    renderRoute('/espace/cartes/demo-card-main/design');
+    expect(await screen.findByText(/Votre design en cours a été restauré/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Nuit/ })).toBeChecked();
+    window.sessionStorage.clear();
   });
 
   it('bloque un design illisible', async () => {
