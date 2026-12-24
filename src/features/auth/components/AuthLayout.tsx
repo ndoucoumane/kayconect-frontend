@@ -44,11 +44,12 @@ export function AuthLayout({
     );
   }
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
+    // Sur grand écran, la page tient dans la hauteur de l'écran : l'illustration ne repousse plus le formulaire.
+    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:overflow-hidden">
       <title>{`${title} — ${brand.name}`}</title>
       <meta name="robots" content="noindex" />
 
-      <div className="flex flex-col px-4 py-6 sm:px-10 lg:px-16 lg:py-10">
+      <div className="flex flex-col px-4 py-6 sm:px-10 lg:h-dvh lg:overflow-y-auto lg:px-16 lg:py-10">
         <header>
           <Link
             to={routes.home}
@@ -58,7 +59,7 @@ export function AuthLayout({
             <Logo />
           </Link>
         </header>
-        <main id="contenu" className="flex flex-1 items-center py-12">
+        <main id="contenu" className="flex flex-1 items-center py-12 lg:py-6">
           <div className="mx-auto w-full max-w-[420px]">
             <h1 className="text-title-lg text-fg">{title}</h1>
             {description && <div className="mt-3 text-pretty text-fg-muted">{description}</div>}
@@ -75,7 +76,7 @@ export function AuthLayout({
 
       <aside
         aria-hidden="true"
-        className="relative isolate hidden overflow-hidden surface-night lg:flex lg:flex-col lg:p-14 xl:p-16"
+        className="relative isolate hidden overflow-hidden surface-night lg:flex lg:h-dvh lg:flex-col lg:p-14 xl:p-16"
       >
         <div className="pointer-events-none absolute -top-40 -right-40 -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgb(147_166_242/0.18),transparent)]" />
         <div>
