@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Building2, Check, Nfc, QrCode, Sparkles, Truck } from 'lucide-react';
 import { Reveal } from '@/components/shared/Reveal';
 import { Accordion, type AccordionItem } from '@/components/ui/Accordion';
-import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Section } from '@/components/ui/Section';
@@ -448,10 +447,6 @@ export function PricingPage() {
               Trois offres à l’année, chacune avec sa carte de visite NFC. Commandez-la depuis votre
               espace : elle vous est livrée en 24 h à Dakar.
             </p>
-            <Badge tone="success" className="mt-7 gap-1.5">
-              <Nfc aria-hidden="true" className="size-3.5" />
-              Carte NFC incluse dans chaque offre
-            </Badge>
           </Reveal>
 
           <div className="mt-16 lg:mt-20">
