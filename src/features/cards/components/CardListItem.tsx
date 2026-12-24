@@ -41,9 +41,9 @@ export function CardListItem({ card, profile, onAction, busy }: CardListItemProp
     <article
       aria-labelledby={`carte-${card.id}`}
       aria-busy={busy || undefined}
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white"
+      className="flex h-full flex-col rounded-2xl border border-line bg-white"
     >
-      <div className="flex justify-center bg-mist px-6 pt-6 pb-5">
+      <div className="flex justify-center rounded-t-2xl bg-mist px-6 pt-6 pb-5">
         <CardThumbnail
           card={card}
           profile={profile as Profile | undefined}
@@ -122,6 +122,7 @@ export function CardListItem({ card, profile, onAction, busy }: CardListItemProp
           <div className="ml-auto">
             <DropdownMenu
               label={`Plus d’actions pour « ${card.label} »`}
+              side="top"
               trigger={<MoreHorizontal aria-hidden="true" className="size-5" />}
               triggerClassName="text-steel-600 hover:bg-mist hover:text-ink flex size-9 items-center justify-center rounded-lg transition-colors"
               items={availableActions(card).map((meta) => ({
