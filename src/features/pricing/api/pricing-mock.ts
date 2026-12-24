@@ -4,8 +4,7 @@ import type { PricingService } from './pricing-service';
 
 /**
  * DÉMONSTRATION : copie du catalogue installé par le backend (migrations V11, V12 et V19, cartes
- * physiques) ; tous les supports sont mis en stock pour permettre une commande de
- * démonstration. En production, prix et stocks viennent du backend et se modifient dans
+ * physiques, stock illimité). En production, les prix viennent du backend et se modifient dans
  * l'administration, sans redéploiement du frontend.
  */
 export const demoPlans: Plan[] = [
@@ -128,7 +127,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC imprimée avec le QR Code de votre carte numérique.',
     unitPrice: 5000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'PVC_NFC',
@@ -138,7 +136,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC avec puce NFC et QR Code imprimé.',
     unitPrice: 10000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'PREMIUM_QR',
@@ -148,7 +145,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte à finition premium imprimée avec le QR Code de votre carte numérique.',
     unitPrice: 12000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'PREMIUM_NFC',
@@ -158,7 +154,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte à finition premium avec puce NFC et QR Code imprimé.',
     unitPrice: 18000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'METAL_NFC',
@@ -168,7 +163,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte métallique gravée avec puce NFC et QR Code.',
     unitPrice: 35000,
     currency: 'XOF',
-    inStock: true,
   },
 ];
 

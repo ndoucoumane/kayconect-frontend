@@ -101,7 +101,6 @@ function ProductOption({
       className={cn(
         'flex flex-col gap-4 rounded-2xl border bg-white p-5 transition-colors',
         quantity > 0 ? 'border-brand-600 ring-2 ring-brand-600/10' : 'border-line',
-        !product.inStock && 'bg-mist',
       )}
     >
       <div className="flex flex-wrap items-start gap-4">
@@ -136,7 +135,7 @@ function ProductOption({
           <Badge tone="success" className="ml-auto">
             1 carte incluse
           </Badge>
-        ) : product.inStock ? (
+        ) : (
           <QuantityStepper
             label={product.name}
             value={quantity}
@@ -153,10 +152,6 @@ function ProductOption({
               )
             }
           />
-        ) : (
-          <Badge tone="muted" className="ml-auto">
-            Bientôt disponible
-          </Badge>
         )}
       </div>
 

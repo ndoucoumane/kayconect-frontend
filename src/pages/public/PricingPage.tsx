@@ -305,14 +305,7 @@ function ProductItem({ product }: { product: CardProduct }) {
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-bold text-fg">{product.name}</h3>
-          {!product.inStock && (
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-brand-100">
-              Bientôt disponible
-            </span>
-          )}
-        </div>
+        <h3 className="font-bold text-fg">{product.name}</h3>
         {product.description && (
           <p className="mt-1 text-sm leading-relaxed text-fg-muted">{product.description}</p>
         )}

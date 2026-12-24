@@ -13,7 +13,6 @@ import type {
   PlatformStatistics,
   PlatformSubscription,
   PlatformUser,
-  StockMovement,
 } from '@/types/admin';
 import type { Page } from '@/types/common';
 import type { AdminService } from './admin-service';
@@ -101,10 +100,6 @@ export const adminApi: AdminService = {
   products: () => get<PlatformCardProduct[]>(endpoints.platform.cardProducts),
   updateProduct: (code, settings) =>
     put<PlatformCardProduct>(endpoints.platform.cardProduct(code), settings),
-  stockMovements: (code, query) =>
-    get<Page<StockMovement>>(endpoints.platform.stockMovements(code), query),
-  recordStockMovement: (code, input) =>
-    post<StockMovement>(endpoints.platform.stockMovements(code), input),
 
   deliveryZones: () => get<PlatformDeliveryZone[]>(endpoints.platform.deliveryZones),
   updateDeliveryZone: (code, settings) =>

@@ -12,7 +12,6 @@ import type {
   PlatformOrganization,
   PlatformSubscription,
   PlatformUser,
-  StockMovement,
 } from '@/types/admin';
 import type { Page } from '@/types/common';
 import type { CardOrderStatus } from '@/types/physical-card';
@@ -21,7 +20,7 @@ import type { AdminService } from './admin-service';
 /**
  * DÉMONSTRATION : administration sur les données du compte de démonstration (cartes, commandes,
  * paiements), complétées de quelques comptes et organisations d'exemple. Les règles principales du
- * backend sont reproduites (transitions de commande, stock jamais négatif, pas d'action sur soi).
+ * backend sont reproduites (transitions de commande, pas d'action sur soi).
  */
 const rule = (code: string, message: string, status = 422) =>
   new ApiError(message, { status, code });
@@ -118,15 +117,6 @@ const subscriptions: PlatformSubscription[] = [
   },
 ];
 
-/** Stock de la démonstration : les supports PVC sont disponibles, les autres en rupture. */
-const stock: Record<string, number> = {
-  PVC_QR: 40,
-  PVC_NFC: 25,
-  PREMIUM_QR: 0,
-  PREMIUM_NFC: 0,
-  METAL_NFC: 0,
-};
-const movements: Record<string, StockMovement[]> = {};
 const productSettings: Record<string, Partial<PlatformCardProduct>> = {};
 const zoneSettings: Record<string, Partial<PlatformDeliveryZone>> = {};
 
@@ -196,22 +186,6 @@ function findOrder(orderId: string): PlatformCardOrder {
 function changeOrder(order: PlatformCardOrder, status: CardOrderStatus, note?: string) {
   order.status = status;
   (order.history ??= []).push({ status, note, changedAt: demoNow() });
-}
-
-function move(code: string, kind: StockMovement['kind'], quantity: number, note?: string) {
-  const after = (stock[code] ?? 0) + quantity;
-  if (after < 0) throw rule('STOCK_NEGATIVE', 'Le stock ne peut pas devenir négatif.');
-  stock[code] = after;
-  const movement: StockMovement = {
-    id: crypto.randomUUID(),
-    kind,
-    quantity,
-    stockAfter: after,
-    note,
-    occurredAt: demoNow(),
-  };
-  (movements[code] ??= []).unshift(movement);
-  return movement;
 }
 
 /** Transitions de l'atelier, comme le backend. */
@@ -541,8 +515,6 @@ export const adminMock: AdminService = {
       displayOrder: (index + 1) * 10,
       available: true,
       ...productSettings[product.code],
-      stockQuantity: stock[product.code] ?? 0,
-      inStock: (stock[product.code] ?? 0) > 0,
     }));
   },
 
@@ -552,22 +524,6 @@ export const adminMock: AdminService = {
     const updated = (await adminMock.products()).find((product) => product.code === code);
     if (!updated) throw rule('CARD_PRODUCT_NOT_FOUND', 'Support introuvable.', 404);
     return updated;
-  },
-
-  async stockMovements(code, query) {
-    await demoDelay();
-    return paginate(movements[code] ?? [], query.page, query.size);
-  },
-
-  async recordStockMovement(code, input) {
-    await demoDelay();
-    if (input.quantity === 0) throw rule('STOCK_QUANTITY_ZERO', 'Indiquez une quantité.');
-    if (input.kind === 'RESTOCK' && input.quantity < 0) {
-      throw rule('RESTOCK_NEGATIVE', 'Une entrée en stock est positive.');
-    }
-    const movement = move(code, input.kind, input.quantity, input.note);
-    audit('STOCK_MOVEMENT', 'CARD_PRODUCT', code, { quantity: input.quantity });
-    return structuredClone(movement);
   },
 
   async deliveryZones() {

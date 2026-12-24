@@ -16,7 +16,7 @@ export type PhysicalCardsService = {
   placeOrder(input: CardOrderInput): Promise<CardOrder>;
   orders(): Promise<Page<CardOrder>>;
   order(orderId: string): Promise<CardOrder>;
-  /** Seule une commande non réglée s'annule ; les supports réservés sont rendus au stock. */
+  /** Seule une commande non réglée s'annule. */
   cancelOrder(orderId: string): Promise<CardOrder>;
   /** Cartes offertes par le paiement d'une offre (Basic, Pro, Elite), pas encore commandées. */
   includedCards(): Promise<IncludedCard[]>;

@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn';
 const tabs = [
   { path: '', label: 'Vue d’ensemble' },
   { path: 'commandes', label: 'Commandes' },
-  { path: 'stock', label: 'Stock et livraison' },
+  { path: 'supports', label: 'Supports et livraison' },
   { path: 'paiements', label: 'Paiements' },
   { path: 'abonnements', label: 'Abonnements' },
   { path: 'utilisateurs', label: 'Utilisateurs' },
@@ -50,7 +50,7 @@ export function AdminLayout() {
           Administration de ElysCard
         </Heading>
         <p className="max-w-2xl text-fg-muted">
-          Commandes de cartes, stock, paiements, comptes et cartes de tous les clients. Chaque
+          Commandes de cartes, supports, paiements, comptes et cartes de tous les clients. Chaque
           action est enregistrée dans le journal d’audit.
         </p>
       </header>

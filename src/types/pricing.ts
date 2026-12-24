@@ -35,7 +35,6 @@ export type CardProduct = {
   /** Prix unitaire TTC. */
   unitPrice: number;
   currency: string;
-  inStock: boolean;
 };
 
 /** Zone de livraison des cartes physiques (GET /public/delivery-zones) ; le retrait est gratuit. */

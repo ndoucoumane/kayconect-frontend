@@ -85,34 +85,13 @@ export type PlatformCardOrder = CardOrder & {
   refundedAt?: string | undefined;
 };
 
-/** Support physique vu par l'administration : celui du catalogue, avec son stock. */
+/** Support physique vu par l'administration : celui du catalogue, avec sa disponibilité. */
 export type PlatformCardProduct = CardProduct & {
-  stockQuantity: number;
   available: boolean;
   displayOrder: number;
 };
 
 export type PlatformDeliveryZone = DeliveryZone & { available: boolean; displayOrder: number };
-
-/** RESTOCK et ADJUSTMENT sont saisis ; RESERVATION et RELEASE suivent les commandes. */
-export type StockMovementKind = 'RESTOCK' | 'ADJUSTMENT' | 'RESERVATION' | 'RELEASE';
-
-export type StockMovement = {
-  id: string;
-  kind: StockMovementKind;
-  /** Variation signée. */
-  quantity: number;
-  stockAfter: number;
-  orderId?: string | undefined;
-  note?: string | undefined;
-  occurredAt: string;
-};
-
-export type StockMovementInput = {
-  kind: 'RESTOCK' | 'ADJUSTMENT';
-  quantity: number;
-  note?: string | undefined;
-};
 
 /** Réglages d'un support (PUT /platform/card-products/{code}). */
 export type CardProductSettings = {

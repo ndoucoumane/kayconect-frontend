@@ -17,8 +17,6 @@ import type {
   PlatformStatistics,
   PlatformSubscription,
   PlatformUser,
-  StockMovement,
-  StockMovementInput,
 } from '@/types/admin';
 import type { AccountStatus } from '@/types/auth';
 import type { CardStatus } from '@/types/card';
@@ -113,8 +111,6 @@ export type AdminService = {
 
   products(): Promise<PlatformCardProduct[]>;
   updateProduct(code: string, settings: CardProductSettings): Promise<PlatformCardProduct>;
-  stockMovements(code: string, query: PageQuery): Promise<Page<StockMovement>>;
-  recordStockMovement(code: string, input: StockMovementInput): Promise<StockMovement>;
 
   deliveryZones(): Promise<PlatformDeliveryZone[]>;
   updateDeliveryZone(code: string, settings: DeliveryZoneSettings): Promise<PlatformDeliveryZone>;

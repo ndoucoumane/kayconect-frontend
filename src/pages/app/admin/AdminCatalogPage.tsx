@@ -1,115 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
-import { History, PackagePlus, PencilLine } from 'lucide-react';
+import { PencilLine } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Dialog } from '@/components/ui/Dialog';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
 import { Switch } from '@/components/ui/Switch';
 import { Textarea } from '@/components/ui/Textarea';
 import { adminService } from '@/features/admin/api';
-import {
-  ActionDialog,
-  AdminPanel,
-  AdminTable,
-  PagedList,
-} from '@/features/admin/components/admin-ui';
-import { stockMovementLabels } from '@/features/admin/labels';
-import {
-  deliveryZonesQuery,
-  productsQuery,
-  stockMovementsQuery,
-  useAdminAction,
-} from '@/features/admin/queries';
+import { ActionDialog, AdminPanel, AdminTable } from '@/features/admin/components/admin-ui';
+import { deliveryZonesQuery, productsQuery, useAdminAction } from '@/features/admin/queries';
 import { technologyLabels } from '@/features/physical-cards/labels';
 import { formatPrice } from '@/features/pricing/plan-offer';
-import { formatDateTime, formatNumber } from '@/lib/format';
 import { toApiError } from '@/services/api/api-error';
-import type { PlatformCardProduct, PlatformDeliveryZone, StockMovement } from '@/types/admin';
+import type { PlatformCardProduct, PlatformDeliveryZone } from '@/types/admin';
 
 const parseWhole = (value: string) => (/^-?\d+$/.test(value.trim()) ? Number(value) : NaN);
-
-function StockDialog({ product, onClose }: { product: PlatformCardProduct; onClose: () => void }) {
-  const [kind, setKind] = useState<'RESTOCK' | 'ADJUSTMENT'>('RESTOCK');
-  const [quantity, setQuantity] = useState('');
-  const [error, setError] = useState<string>();
-  const mutation = useAdminAction((note: string | undefined) =>
-    adminService.recordStockMovement(product.code, { kind, quantity: parseWhole(quantity), note }),
-  );
-
-  const confirm = (note: string | undefined) => {
-    const value = parseWhole(quantity);
-    if (Number.isNaN(value) || value === 0) {
-      setError('Indiquez un nombre entier différent de 0.');
-      return;
-    }
-    if (kind === 'RESTOCK' && value < 0) {
-      setError('Une entrée en stock est positive ; pour retirer, choisissez « Correction ».');
-      return;
-    }
-    if (product.stockQuantity + value < 0) {
-      setError(`Le stock ne peut pas devenir négatif (stock actuel : ${product.stockQuantity}).`);
-      return;
-    }
-    setError(undefined);
-    mutation.mutate(note, { onSuccess: onClose });
-  };
-
-  const value = parseWhole(quantity);
-  return (
-    <ActionDialog
-      title={`Stock — ${product.name}`}
-      description={`Stock actuel : ${formatNumber(product.stockQuantity)}. Les commandes réservent leurs supports automatiquement.`}
-      confirmLabel="Enregistrer"
-      reasonLabel="Note"
-      onClose={onClose}
-      onConfirm={confirm}
-      pending={mutation.isPending}
-      error={mutation.error}
-      extra={
-        <>
-          <SegmentedControl
-            label="Type de mouvement"
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: 'RESTOCK', label: 'Entrée en stock' },
-              { value: 'ADJUSTMENT', label: 'Correction d’inventaire' },
-            ]}
-          />
-          <FormField
-            label="Quantité"
-            required
-            error={error}
-            hint={
-              kind === 'RESTOCK'
-                ? 'Nombre de cartes reçues, par exemple 50.'
-                : 'Positif pour ajouter, négatif pour retirer (carte abîmée, perte…).'
-            }
-          >
-            {(field) => (
-              <Input
-                {...field}
-                inputMode="numeric"
-                value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
-              />
-            )}
-          </FormField>
-          {!Number.isNaN(value) && value !== 0 && (
-            <p className="text-sm text-steel-600">
-              Nouveau stock : <strong>{formatNumber(product.stockQuantity + value)}</strong>
-            </p>
-          )}
-        </>
-      }
-    />
-  );
-}
 
 function ProductDialog({
   product,
@@ -197,52 +105,6 @@ function ProductDialog({
   );
 }
 
-function MovementsDialog({
-  product,
-  onClose,
-}: {
-  product: PlatformCardProduct;
-  onClose: () => void;
-}) {
-  const [page, setPage] = useState(0);
-  const movements = useQuery(stockMovementsQuery(product.code, { page, size: 10 }));
-  return (
-    <Dialog open onClose={onClose} title={`Mouvements de stock — ${product.name}`} size="lg">
-      <PagedList
-        query={movements}
-        label={['mouvement', 'mouvements']}
-        emptyTitle="Aucun mouvement"
-        emptyDescription="Les entrées, corrections et réservations apparaîtront ici."
-        onPage={setPage}
-      >
-        {(rows) => (
-          <AdminTable<StockMovement>
-            caption="Mouvements de stock"
-            rows={rows}
-            rowKey={(movement) => movement.id}
-            columns={[
-              { header: 'Date', cell: (movement) => formatDateTime(movement.occurredAt) },
-              { header: 'Type', cell: (movement) => stockMovementLabels[movement.kind] },
-              {
-                header: 'Variation',
-                className: 'text-right tabular-nums',
-                cell: (movement) =>
-                  movement.quantity > 0 ? `+${movement.quantity}` : movement.quantity,
-              },
-              {
-                header: 'Stock après',
-                className: 'text-right tabular-nums',
-                cell: (movement) => movement.stockAfter,
-              },
-              { header: 'Note', cell: (movement) => movement.note ?? '—' },
-            ]}
-          />
-        )}
-      </PagedList>
-    </Dialog>
-  );
-}
-
 function ZoneDialog({ zone, onClose }: { zone: PlatformDeliveryZone; onClose: () => void }) {
   const [name, setName] = useState(zone.name);
   const [fee, setFee] = useState(String(zone.fee));
@@ -304,10 +166,10 @@ function ZoneDialog({ zone, onClose }: { zone: PlatformDeliveryZone; onClose: ()
 }
 
 type Editing =
-  | { kind: 'stock' | 'product' | 'movements'; product: PlatformCardProduct }
-  | { kind: 'zone'; zone: PlatformDeliveryZone };
+  { kind: 'product'; product: PlatformCardProduct } | { kind: 'zone'; zone: PlatformDeliveryZone };
 
-export function AdminStockPage() {
+/** Catalogue des supports (prix, disponibilité ; stock illimité) et zones de livraison. */
+export function AdminCatalogPage() {
   const products = useQuery(productsQuery());
   const zones = useQuery(deliveryZonesQuery());
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -317,8 +179,8 @@ export function AdminStockPage() {
     <div className="flex flex-col gap-6">
       <AdminPanel
         id="supports"
-        title="Supports et stock"
-        description="Un support sans stock s’affiche « Bientôt disponible » et ne peut pas être commandé."
+        title="Supports"
+        description="Stock illimité : un support proposé se commande toujours. Retirez-le du catalogue pour arrêter sa vente."
       >
         {products.isError ? (
           <ErrorState
@@ -330,7 +192,7 @@ export function AdminStockPage() {
           <Skeleton className="h-64 rounded-xl" />
         ) : (
           <AdminTable<PlatformCardProduct>
-            caption="Supports et stock"
+            caption="Supports"
             rows={products.data}
             rowKey={(product) => product.code}
             columns={[
@@ -351,16 +213,6 @@ export function AdminStockPage() {
                 cell: (product) => formatPrice(product.unitPrice, product.currency),
               },
               {
-                header: 'Stock',
-                className: 'tabular-nums',
-                cell: (product) => (
-                  <span className="flex items-center gap-2">
-                    <strong className="text-ink">{formatNumber(product.stockQuantity)}</strong>
-                    {product.stockQuantity === 0 && <Badge tone="danger">Rupture</Badge>}
-                  </span>
-                ),
-              },
-              {
                 header: 'Catalogue',
                 cell: (product) =>
                   product.available ? (
@@ -373,18 +225,6 @@ export function AdminStockPage() {
                 header: 'Actions',
                 cell: (product) => (
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => setEditing({ kind: 'stock', product })}>
-                      <PackagePlus aria-hidden="true" />
-                      Stock
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setEditing({ kind: 'movements', product })}
-                      aria-label={`Mouvements de stock — ${product.name}`}
-                    >
-                      <History aria-hidden="true" />
-                    </Button>
                     <Button
                       size="sm"
                       variant="secondary"
@@ -455,11 +295,7 @@ export function AdminStockPage() {
         )}
       </AdminPanel>
 
-      {editing?.kind === 'stock' && <StockDialog product={editing.product} onClose={close} />}
       {editing?.kind === 'product' && <ProductDialog product={editing.product} onClose={close} />}
-      {editing?.kind === 'movements' && (
-        <MovementsDialog product={editing.product} onClose={close} />
-      )}
       {editing?.kind === 'zone' && <ZoneDialog zone={editing.zone} onClose={close} />}
     </div>
   );

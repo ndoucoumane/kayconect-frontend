@@ -148,8 +148,6 @@ export const endpoints = {
     ) => `/platform/card-orders/${encodeURIComponent(orderId)}/${action}`,
     cardProducts: '/platform/card-products',
     cardProduct: (code: string) => `/platform/card-products/${encodeURIComponent(code)}`,
-    stockMovements: (code: string) =>
-      `/platform/card-products/${encodeURIComponent(code)}/stock-movements`,
     deliveryZones: '/platform/delivery-zones',
     deliveryZone: (code: string) => `/platform/delivery-zones/${encodeURIComponent(code)}`,
     notifications: '/platform/notifications',

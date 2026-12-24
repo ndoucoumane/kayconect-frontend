@@ -618,15 +618,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/platform/card-products/{code}/stock-movements"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/platform/card-products/{code}/stock-movements",
-      "requestFields": ["kind", "note", "quantity"]
-    },
-    {
-      "method": "GET",
       "path": "/api/v1/platform/cards"
     },
     {

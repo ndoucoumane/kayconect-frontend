@@ -8,7 +8,7 @@ import type { CardOrder, NfcChip, NfcSession } from '@/types/physical-card';
 import type { PhysicalCardsService } from './physical-cards-service';
 
 /**
- * DÉMONSTRATION : reproduit les règles du backend (supports en stock, zone de livraison, adresse,
+ * DÉMONSTRATION : reproduit les règles du backend (stock illimité, zone de livraison, adresse,
  * carte non archivée, consignes de règlement manuel). Une commande reste en attente : seule
  * l'administration confirme un règlement, puis les exemplaires sont produits.
  */
@@ -88,8 +88,6 @@ export const physicalCardsMock: PhysicalCardsService = {
           `Le support « ${item.productCode} » n’est pas proposé.`,
         );
       }
-      if (!product.inStock)
-        throw rule('OUT_OF_STOCK', `« ${product.name} » est en rupture de stock.`);
       const card = data.cards.find((candidate) => candidate.id === item.digitalCardId);
       if (!card) throw rule('CARD_NOT_FOUND', 'Carte introuvable.', 404);
       if (card.status === 'ARCHIVED') {
