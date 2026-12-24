@@ -17,6 +17,8 @@ type DropdownMenuProps = {
   /** En-tête non interactif (ex. nom et email de l'utilisateur). */
   header?: ReactNode;
   align?: 'start' | 'end';
+  /** Côté d'ouverture : au-dessus du bouton quand il est en bas d'un bloc. */
+  side?: 'bottom' | 'top';
   triggerClassName?: string;
 };
 
@@ -30,6 +32,7 @@ export function DropdownMenu({
   items,
   header,
   align = 'end',
+  side = 'bottom',
   triggerClassName,
 }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
@@ -126,7 +129,8 @@ export function DropdownMenu({
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           className={cn(
-            'absolute top-full z-50 mt-2 w-64 rounded-xl border border-line bg-white p-1.5 shadow-dialog',
+            'absolute z-50 w-64 rounded-xl border border-line bg-white p-1.5 shadow-dialog',
+            side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
             align === 'end' ? 'right-0' : 'left-0',
           )}
         >
