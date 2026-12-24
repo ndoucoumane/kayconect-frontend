@@ -232,7 +232,7 @@ export const termsOfService: LegalDocument = {
           list: [
             'L’offre Gratuit est sans limite de durée, dans les limites indiquées sur la page Tarifs.',
             'Les offres payantes peuvent s’essayer gratuitement une fois, avant tout abonnement ; l’essai prend fin à son échéance, sans prélèvement automatique.',
-            'Les prix sont indiqués en francs CFA (XOF). Une commande donne une référence et des consignes de règlement ; l’offre est activée à la confirmation du paiement et une facture est émise.',
+            `Les prix sont indiqués en francs CFA (XOF). Une commande donne une référence et des consignes de règlement ; l’offre est activée à la confirmation du paiement et une facture est émise. Questions de paiement, de facture ou de remboursement : ${contactDetails.billingEmail}.`,
             'Une commande non réglée dans le délai indiqué expire automatiquement.',
           ],
         },

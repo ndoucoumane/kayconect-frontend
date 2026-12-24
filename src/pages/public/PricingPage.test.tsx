@@ -24,6 +24,7 @@ describe('Tarifs', () => {
     expect(text(basic)).toContain('9 900 F CFA/ an');
     expect(text(basic)).toContain('Soit 825 F CFA par mois');
     expect(text(pro)).toContain('14 900 F CFA/ an');
+    expect(text(pro)).toContain('Soit 1 240 F CFA par mois');
     expect(text(elite)).toContain('34 900 F CFA');
     expect(text(elite)).toContain('paiement unique');
     expect(text(elite)).toContain('Valable 1 an, sans renouvellement automatique');

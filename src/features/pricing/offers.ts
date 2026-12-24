@@ -20,6 +20,9 @@ export type Offer = {
 
 export const DELIVERY_PROMISE = 'Livraison 24h à Dakar';
 
+/** Présentation d'une offre du catalogue, si elle fait partie des offres mises en avant. */
+export const offerFor = (code: string) => offers.find((offer) => offer.code === code);
+
 export const offers: readonly Offer[] = [
   {
     code: 'BASIC',
@@ -41,6 +44,7 @@ export const offers: readonly Offer[] = [
     audience: 'Pour les professionnels',
     pitch: 'Plusieurs cartes pour vos activités, les modèles premium et tout l’historique.',
     intro: 'Tout Basic, et en plus :',
+    note: 'Soit 1 240 F CFA par mois',
     features: [
       'Carte de visite NFC incluse',
       'Jusqu’à 5 cartes numériques',

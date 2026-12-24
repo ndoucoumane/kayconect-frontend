@@ -47,6 +47,7 @@ describe('Abonnement', () => {
     renderRoute('/espace/abonnement?offre=PRO&periode=mensuel');
     const pro = await screen.findByRole('article', { name: 'Pro' });
     expect(text(pro)).toContain('14 900 F CFA / an');
+    expect(text(pro)).toContain('Soit 1 240 F CFA par mois');
     expect(within(pro).getByText('Carte de visite NFC incluse')).toBeInTheDocument();
     expect(screen.queryByText('Mensuel')).not.toBeInTheDocument();
 

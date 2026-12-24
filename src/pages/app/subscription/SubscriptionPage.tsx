@@ -24,6 +24,7 @@ import {
   planHighlights,
   yearlySavingMonths,
 } from '@/features/pricing/plan-offer';
+import { offerFor } from '@/features/pricing/offers';
 import { plansQuery } from '@/features/pricing/queries';
 import { subscriptionServiceFor } from '@/features/subscription/api';
 import {
@@ -393,7 +394,11 @@ function PlanOption({
   const [seats, setSeats] = useState(Math.max(minSeats, subscription.seats ?? 1));
   // Une offre sans tarif mensuel se commande à l'année, quelle que soit la périodicité choisie.
   const period = effectivePeriod(plan, requestedPeriod);
+  // Mêmes libellés que la page Tarifs pour Basic, Pro et Elite (ex. « paiement unique »).
+  const offer = offerFor(plan.code);
   const price = displayedPrice(plan, period);
+  const unit = offer?.unit ? ` ${offer.unit}` : price.unit;
+  const note = offer?.note ?? price.note;
   const current = subscription.plan.code === plan.code;
   const unitAmount = period === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice;
   const amount = unitAmount !== undefined ? unitAmount * (plan.perSeat ? seats : 1) : undefined;
@@ -419,9 +424,9 @@ function PlanOption({
         <span className="text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] text-ink">
           {price.amount}
         </span>
-        {price.unit && <span className="text-sm font-semibold text-steel-600">{price.unit}</span>}
+        {unit && <span className="text-sm font-semibold text-steel-600">{unit}</span>}
       </p>
-      {price.note && <p className="-mt-2 text-sm text-steel-600">{price.note}</p>}
+      {note && <p className="-mt-2 text-sm text-steel-600">{note}</p>}
       <ul className="flex flex-col gap-2 text-sm">
         {planHighlights(plan).map((line) => (
           <li key={line} className="flex gap-2 text-ink">
