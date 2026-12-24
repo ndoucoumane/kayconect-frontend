@@ -19,12 +19,17 @@ export type DisplayedPrice = {
   note?: string | undefined;
 };
 
+/** Périodicité souscriptible : une offre sans tarif mensuel n'est proposée qu'à l'année. */
+export function effectivePeriod(plan: Plan, period: BillingPeriod): BillingPeriod {
+  return period === 'MONTHLY' && plan.monthlyPrice === undefined ? 'YEARLY' : period;
+}
+
 /** Prix affiché d'une offre pour la périodicité choisie, à partir des valeurs du backend. */
 export function displayedPrice(plan: Plan, period: BillingPeriod): DisplayedPrice {
   if (plan.quoteOnly) return { amount: 'Sur devis' };
   if (plan.free) return { amount: formatPrice(0, plan.currency), note: 'Sans limite de durée' };
   const seat = plan.perSeat ? ' / collaborateur' : '';
-  if (period === 'YEARLY' && plan.yearlyPrice !== undefined) {
+  if (effectivePeriod(plan, period) === 'YEARLY' && plan.yearlyPrice !== undefined) {
     return {
       amount: formatPrice(plan.yearlyPrice, plan.currency),
       unit: `${seat} / an`,
@@ -47,9 +52,19 @@ export function yearlySavingMonths(plan: Plan) {
   return Math.floor((plan.monthlyPrice * 12 - plan.yearlyPrice) / plan.monthlyPrice);
 }
 
+/** « Carte de visite NFC incluse », d'après le support offert par l'offre (backend). */
+export function includedCardLabel(plan: Plan): string | undefined {
+  const code = plan.includedCardProductCode;
+  if (!code) return undefined;
+  return code.startsWith('PREMIUM') || code.startsWith('METAL')
+    ? 'Carte de visite NFC premium incluse'
+    : 'Carte de visite NFC incluse';
+}
+
 /** Avantages propres à une offre, déduits de ses limites (aucune promesse hors du backend). */
 export function planHighlights(plan: Plan): string[] {
-  const lines: string[] = [];
+  const included = includedCardLabel(plan);
+  const lines: string[] = included ? [included] : [];
   if (plan.perSeat) {
     lines.push(
       `${plan.maxCards} ${plan.maxCards > 1 ? 'cartes' : 'carte'} par collaborateur`,

@@ -3,9 +3,8 @@ import type { CardProduct, DeliveryZone, Plan } from '@/types/pricing';
 import type { PricingService } from './pricing-service';
 
 /**
- * DÉMONSTRATION : copie du catalogue installé par le backend (migrations V11/V12 et cartes
- * physiques) ; les deux supports PVC sont mis en stock pour permettre une commande de
- * démonstration. En production, prix et stocks viennent du backend et se modifient dans
+ * DÉMONSTRATION : copie du catalogue installé par le backend (migrations V11, V12 et V19, cartes
+ * physiques, stock illimité). En production, les prix viennent du backend et se modifient dans
  * l'administration, sans redéploiement du frontend.
  */
 export const demoPlans: Plan[] = [
@@ -24,10 +23,26 @@ export const demoPlans: Plan[] = [
     currency: 'XOF',
   },
   {
+    code: 'BASIC',
+    scope: 'PERSONAL',
+    name: 'Basic',
+    description: 'Votre carte NFC et votre carte de visite numérique, pour toute l’année.',
+    free: false,
+    perSeat: false,
+    quoteOnly: false,
+    maxProfiles: 1,
+    maxCards: 1,
+    premiumTemplates: false,
+    analyticsHistoryDays: 30,
+    yearlyPrice: 9900,
+    includedCardProductCode: 'PVC_NFC',
+    currency: 'XOF',
+  },
+  {
     code: 'PRO',
     scope: 'PERSONAL',
     name: 'Pro',
-    description: 'Plusieurs profils et cartes, modèles premium et statistiques complètes.',
+    description: 'Plusieurs cartes pour vos activités, les modèles premium et tout l’historique.',
     free: false,
     perSeat: false,
     quoteOnly: false,
@@ -35,8 +50,23 @@ export const demoPlans: Plan[] = [
     maxCards: 5,
     premiumTemplates: true,
     trialDays: 14,
-    monthlyPrice: 3000,
-    yearlyPrice: 30000,
+    yearlyPrice: 14900,
+    includedCardProductCode: 'PVC_NFC',
+    currency: 'XOF',
+  },
+  {
+    code: 'ELITE',
+    scope: 'PERSONAL',
+    name: 'Elite',
+    description: 'Une carte NFC premium et une carte numérique soignée par notre équipe.',
+    free: false,
+    perSeat: false,
+    quoteOnly: false,
+    maxProfiles: 3,
+    maxCards: 5,
+    premiumTemplates: true,
+    yearlyPrice: 34900,
+    includedCardProductCode: 'PREMIUM_NFC',
     currency: 'XOF',
   },
   {
@@ -97,7 +127,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC imprimée avec le QR Code de votre carte numérique.',
     unitPrice: 5000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'PVC_NFC',
@@ -107,7 +136,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte PVC avec puce NFC et QR Code imprimé.',
     unitPrice: 10000,
     currency: 'XOF',
-    inStock: true,
   },
   {
     code: 'PREMIUM_QR',
@@ -117,7 +145,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte à finition premium imprimée avec le QR Code de votre carte numérique.',
     unitPrice: 12000,
     currency: 'XOF',
-    inStock: false,
   },
   {
     code: 'PREMIUM_NFC',
@@ -127,7 +154,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte à finition premium avec puce NFC et QR Code imprimé.',
     unitPrice: 18000,
     currency: 'XOF',
-    inStock: false,
   },
   {
     code: 'METAL_NFC',
@@ -137,7 +163,6 @@ const cardProducts: CardProduct[] = [
     description: 'Carte métallique gravée avec puce NFC et QR Code.',
     unitPrice: 35000,
     currency: 'XOF',
-    inStock: false,
   },
 ];
 

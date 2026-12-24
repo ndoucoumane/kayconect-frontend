@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Check, CreditCard, Download, Sparkles } from 'lucide-react';
+import { Check, CreditCard, Download, Nfc, Sparkles } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { Alert } from '@/components/ui/Alert';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -14,13 +14,17 @@ import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
 import { Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
+import { routes } from '@/constants/routes';
 import { isDemoMode } from '@/features/auth/api';
+import { includedCardsQuery } from '@/features/physical-cards/queries';
 import {
   displayedPrice,
+  effectivePeriod,
   formatPrice,
   planHighlights,
   yearlySavingMonths,
 } from '@/features/pricing/plan-offer';
+import { offerFor } from '@/features/pricing/offers';
 import { plansQuery } from '@/features/pricing/queries';
 import { subscriptionServiceFor } from '@/features/subscription/api';
 import {
@@ -368,7 +372,7 @@ function PendingPayment({
 
 function PlanOption({
   plan,
-  period,
+  period: requestedPeriod,
   subscription,
   highlighted,
   organizationId,
@@ -388,7 +392,13 @@ function PlanOption({
   // Offre par collaborateur : au moins les sièges déjà occupés (membres et invitations).
   const minSeats = Math.max(1, subscription.usage.seats ?? 1);
   const [seats, setSeats] = useState(Math.max(minSeats, subscription.seats ?? 1));
+  // Une offre sans tarif mensuel se commande à l'année, quelle que soit la périodicité choisie.
+  const period = effectivePeriod(plan, requestedPeriod);
+  // Mêmes libellés que la page Tarifs pour Basic, Pro et Elite (ex. « paiement unique »).
+  const offer = offerFor(plan.code);
   const price = displayedPrice(plan, period);
+  const unit = offer?.unit ? ` ${offer.unit}` : price.unit;
+  const note = offer?.note ?? price.note;
   const current = subscription.plan.code === plan.code;
   const unitAmount = period === 'YEARLY' ? plan.yearlyPrice : plan.monthlyPrice;
   const amount = unitAmount !== undefined ? unitAmount * (plan.perSeat ? seats : 1) : undefined;
@@ -414,9 +424,9 @@ function PlanOption({
         <span className="text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] text-ink">
           {price.amount}
         </span>
-        {price.unit && <span className="text-sm font-semibold text-steel-600">{price.unit}</span>}
+        {unit && <span className="text-sm font-semibold text-steel-600">{unit}</span>}
       </p>
-      {price.note && <p className="-mt-2 text-sm text-steel-600">{price.note}</p>}
+      {note && <p className="-mt-2 text-sm text-steel-600">{note}</p>}
       <ul className="flex flex-col gap-2 text-sm">
         {planHighlights(plan).map((line) => (
           <li key={line} className="flex gap-2 text-ink">
@@ -668,6 +678,9 @@ export function SubscriptionPage({ organizationId }: { organizationId?: string |
   const scope = organizationId ? 'ORGANIZATION' : 'PERSONAL';
   const personal = (plans.data ?? []).filter((plan) => plan.scope === scope && !plan.quoteOnly);
   const savings = Math.max(0, ...personal.map(yearlySavingMonths));
+  // Offres personnelles à l'année seulement : pas de choix de périodicité.
+  const monthlyOffered = personal.some((plan) => plan.monthlyPrice !== undefined);
+  const includedCards = useQuery({ ...includedCardsQuery(), enabled: !organizationId });
 
   return (
     <div className="flex max-w-5xl flex-col gap-8">
@@ -688,6 +701,22 @@ export function SubscriptionPage({ organizationId }: { organizationId?: string |
       )}
 
       {notice && <Alert tone="success">{notice}</Alert>}
+      {(includedCards.data ?? []).map((included) => (
+        <Alert key={included.id} tone="info" title="Votre carte NFC vous attend">
+          <p>
+            Votre offre {included.planName} inclut une {included.product.name}, offerte et livrée
+            gratuitement.
+          </p>
+          <ButtonLink
+            to={`${routes.appOrderCards}?incluse=${encodeURIComponent(included.id)}`}
+            size="sm"
+            className="mt-3"
+          >
+            <Nfc aria-hidden="true" />
+            Commander ma carte
+          </ButtonLink>
+        </Alert>
+      ))}
 
       {subscription.isError ? (
         <ErrorState
@@ -717,21 +746,27 @@ export function SubscriptionPage({ organizationId }: { organizationId?: string |
           <Panel
             id="changer-offre"
             title="Changer d’offre"
-            description="Le paiement annuel revient moins cher. Une nouvelle offre est activée dès la confirmation du règlement."
+            description={
+              monthlyOffered
+                ? 'Le paiement annuel revient moins cher. Une nouvelle offre est activée dès la confirmation du règlement.'
+                : 'Offres à l’année, chacune avec sa carte NFC. Une nouvelle offre est activée dès la confirmation du règlement.'
+            }
           >
-            <div className="flex flex-wrap items-center gap-3">
-              <SegmentedControl
-                label="Périodicité de paiement"
-                options={[
-                  { value: 'MONTHLY', label: 'Mensuel' },
-                  { value: 'YEARLY', label: 'Annuel' },
-                ]}
-                value={period}
-                onChange={setPeriod}
-                size="sm"
-              />
-              {savings > 0 && <Badge tone="success">Annuel : {savings} mois offerts</Badge>}
-            </div>
+            {monthlyOffered && (
+              <div className="flex flex-wrap items-center gap-3">
+                <SegmentedControl
+                  label="Périodicité de paiement"
+                  options={[
+                    { value: 'MONTHLY', label: 'Mensuel' },
+                    { value: 'YEARLY', label: 'Annuel' },
+                  ]}
+                  value={period}
+                  onChange={setPeriod}
+                  size="sm"
+                />
+                {savings > 0 && <Badge tone="success">Annuel : {savings} mois offerts</Badge>}
+              </div>
+            )}
             {plans.isError ? (
               <ErrorState
                 title="Les offres n’ont pas pu être chargées"

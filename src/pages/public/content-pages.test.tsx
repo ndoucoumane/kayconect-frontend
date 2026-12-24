@@ -39,7 +39,7 @@ describe('Pages de contenu', () => {
     await userEvent.type(within(form).getByLabelText(/Message/), 'Bonjour, je souhaite un devis.');
     await userEvent.click(within(form).getByRole('button', { name: /Préparer l’email/ }));
     expect(assign).toHaveBeenCalledWith(
-      expect.stringMatching(/^mailto:morsolo777@gmail\.com\?subject=Question%20sur%20ElysCard/),
+      expect.stringMatching(/^mailto:contact@elyscard\.com\?subject=Question%20sur%20ElysCard/),
     );
     vi.restoreAllMocks();
   });

@@ -8,7 +8,7 @@ import type { CardOrder, NfcChip, NfcSession } from '@/types/physical-card';
 import type { PhysicalCardsService } from './physical-cards-service';
 
 /**
- * DÉMONSTRATION : reproduit les règles du backend (supports en stock, zone de livraison, adresse,
+ * DÉMONSTRATION : reproduit les règles du backend (stock illimité, zone de livraison, adresse,
  * carte non archivée, consignes de règlement manuel). Une commande reste en attente : seule
  * l'administration confirme un règlement, puis les exemplaires sont produits.
  */
@@ -88,8 +88,6 @@ export const physicalCardsMock: PhysicalCardsService = {
           `Le support « ${item.productCode} » n’est pas proposé.`,
         );
       }
-      if (!product.inStock)
-        throw rule('OUT_OF_STOCK', `« ${product.name} » est en rupture de stock.`);
       const card = data.cards.find((candidate) => candidate.id === item.digitalCardId);
       if (!card) throw rule('CARD_NOT_FOUND', 'Carte introuvable.', 404);
       if (card.status === 'ARCHIVED') {
@@ -133,6 +131,46 @@ export const physicalCardsMock: PhysicalCardsService = {
       createdAt: now,
     };
     (data.cardOrders ??= []).unshift(order);
+    saveDemoStore();
+    return structuredClone(order);
+  },
+
+  async includedCards() {
+    await demoDelay(250);
+    return structuredClone((account().includedCards ?? []).filter((grant) => !grant.orderId)).map(
+      ({ orderId: _orderId, ...grant }) => grant,
+    );
+  },
+
+  async placeIncludedOrder(grantId, input) {
+    const data = account();
+    const grant = (data.includedCards ?? []).find((item) => item.id === grantId);
+    if (!grant) throw rule('INCLUDED_CARD_NOT_FOUND', 'Carte incluse introuvable.', 404);
+    if (grant.orderId) {
+      throw rule('INCLUDED_CARD_ALREADY_ORDERED', 'Cette carte incluse a déjà été commandée.');
+    }
+    const { digitalCardId, printedName, printedTitle, ...delivery } = input;
+    const placed = await physicalCardsMock.placeOrder({
+      ...delivery,
+      items: [
+        { productCode: grant.product.code, quantity: 1, digitalCardId, printedName, printedTitle },
+      ],
+    });
+    // Comme le backend : support et livraison offerts, réglée aussitôt.
+    const order = (data.cardOrders ?? []).find((item) => item.id === placed.id)!;
+    const now = demoNow();
+    Object.assign(order, {
+      items: (order.items ?? []).map((item) => ({ ...item, unitPrice: 0, amount: 0 })),
+      itemsAmount: 0,
+      deliveryFee: 0,
+      totalAmount: 0,
+      included: true,
+      status: 'PAID',
+      paidAt: now,
+      instructions: undefined,
+      history: [...(order.history ?? []), { status: 'PAID', changedAt: now }],
+    } satisfies Partial<CardOrder>);
+    grant.orderId = order.id;
     saveDemoStore();
     return structuredClone(order);
   },

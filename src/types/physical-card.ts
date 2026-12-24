@@ -62,6 +62,8 @@ export type CardOrder = {
   itemsAmount: number;
   deliveryFee: number;
   totalAmount: number;
+  /** Carte incluse dans une offre : offerte, réglée dès la commande. */
+  included?: boolean | undefined;
   currency: string;
   /** Consignes de règlement, tant que la commande est en attente. */
   instructions?: string | undefined;
@@ -95,6 +97,22 @@ export type CardOrderInput = {
   city?: string | undefined;
   countryCode?: string | undefined;
   deliveryNotes?: string | undefined;
+};
+
+/** Carte physique offerte par le paiement d'une offre, pas encore commandée. */
+export type IncludedCard = {
+  id: string;
+  product: CardProduct;
+  /** Offre qui l'inclut (Basic, Pro, Elite). */
+  planName: string;
+  grantedAt: string;
+};
+
+/** Commande d'une carte incluse : un exemplaire, livraison offerte, rien à régler. */
+export type IncludedCardOrderInput = Omit<CardOrderInput, 'items'> & {
+  digitalCardId: string;
+  printedName?: string | undefined;
+  printedTitle?: string | undefined;
 };
 
 export type ChipModel = 'NTAG213' | 'NTAG215' | 'NTAG216';

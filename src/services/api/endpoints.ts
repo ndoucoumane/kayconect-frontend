@@ -104,6 +104,8 @@ export const endpoints = {
     list: '/card-orders',
     detail: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}`,
     cancel: (orderId: string) => `/card-orders/${encodeURIComponent(orderId)}/cancel`,
+    includedCards: '/card-orders/included-cards',
+    includedCard: (grantId: string) => `/card-orders/included-cards/${encodeURIComponent(grantId)}`,
   },
   physicalCards: '/physical-cards',
   nfc: {
@@ -146,8 +148,6 @@ export const endpoints = {
     ) => `/platform/card-orders/${encodeURIComponent(orderId)}/${action}`,
     cardProducts: '/platform/card-products',
     cardProduct: (code: string) => `/platform/card-products/${encodeURIComponent(code)}`,
-    stockMovements: (code: string) =>
-      `/platform/card-products/${encodeURIComponent(code)}/stock-movements`,
     deliveryZones: '/platform/delivery-zones',
     deliveryZone: (code: string) => `/platform/delivery-zones/${encodeURIComponent(code)}`,
     notifications: '/platform/notifications',

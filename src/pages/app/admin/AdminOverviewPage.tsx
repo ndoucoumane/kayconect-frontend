@@ -6,14 +6,11 @@ import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
 import { routes } from '@/constants/routes';
 import { AdminPanel } from '@/features/admin/components/admin-ui';
-import { paymentsQuery, productsQuery, statisticsQuery } from '@/features/admin/queries';
+import { paymentsQuery, statisticsQuery } from '@/features/admin/queries';
 import { chartPalette } from '@/features/analytics/chart-palette';
 import { formatPrice } from '@/features/pricing/plan-offer';
 import { formatDateTime, formatNumber } from '@/lib/format';
 import { toApiError } from '@/services/api/api-error';
-
-/** Stock considéré comme bas : à réapprovisionner. */
-const LOW_STOCK = 5;
 
 const sum = (values: Partial<Record<string, number>>) =>
   Object.values(values).reduce<number>((total, value) => total + (value ?? 0), 0);
@@ -58,7 +55,6 @@ function Todo({ to, label, count }: { to: string; label: string; count: number }
 
 export function AdminOverviewPage() {
   const statistics = useQuery(statisticsQuery());
-  const products = useQuery(productsQuery());
   const pendingPayments = useQuery(paymentsQuery({ status: 'PENDING', size: 1 }));
 
   if (statistics.isError) {
@@ -83,9 +79,6 @@ export function AdminOverviewPage() {
   const stats = statistics.data;
   const orders = stats.cardOrdersByStatus;
   const revenue12 = stats.revenueByMonth.reduce((total, point) => total + point.amount, 0);
-  const lowStock = (products.data ?? []).filter(
-    (product) => product.available && product.stockQuantity <= LOW_STOCK,
-  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -160,11 +153,6 @@ export function AdminOverviewPage() {
               to={`${routes.admin}/paiements?statut=PENDING`}
               label="Abonnements à encaisser"
               count={pendingPayments.data?.totalElements ?? 0}
-            />
-            <Todo
-              to={`${routes.admin}/stock`}
-              label={`Supports à réapprovisionner (≤ ${LOW_STOCK})`}
-              count={lowStock.length}
             />
           </ul>
         </AdminPanel>

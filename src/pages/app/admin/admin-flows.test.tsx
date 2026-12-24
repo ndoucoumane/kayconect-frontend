@@ -15,7 +15,7 @@ beforeAll(async () => {
   await import('@/pages/app/admin/AdminOverviewPage');
   await import('@/pages/app/admin/AdminOrdersPage');
   await import('@/pages/app/admin/AdminOrderPage');
-  await import('@/pages/app/admin/AdminStockPage');
+  await import('@/pages/app/admin/AdminCatalogPage');
   await import('@/pages/app/admin/AdminUsersPage');
 }, 30_000);
 
@@ -88,29 +88,15 @@ describe('Administration', () => {
     expect(within(copies).getAllByText('En cours de livraison')).toHaveLength(2);
   });
 
-  it('ajoute du stock et refuse un stock négatif', async () => {
+  it('liste les supports sans stock : tous restent commandables', async () => {
     await signIn();
-    renderRoute('/espace/administration/stock');
-    const table = await screen.findByRole('table', { name: 'Supports et stock' });
+    renderRoute('/espace/administration/supports');
+    const table = await screen.findByRole('table', { name: 'Supports' });
     const row = within(table).getByText('Carte Métal NFC').closest('tr') as HTMLElement;
-    expect(within(row).getByText('Rupture')).toBeInTheDocument();
-
-    await userEvent.click(within(row).getByRole('button', { name: 'Stock' }));
-    let dialog = await screen.findByRole('dialog', { name: 'Stock — Carte Métal NFC' });
-    await userEvent.type(within(dialog).getByLabelText(/Quantité/), '12');
-    expect(within(dialog).getByText('12')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
-    await waitFor(() => expect(within(row).queryByText('Rupture')).toBeNull());
-    expect(within(row).getByText('12')).toBeInTheDocument();
-
-    await userEvent.click(within(row).getByRole('button', { name: 'Stock' }));
-    dialog = await screen.findByRole('dialog', { name: 'Stock — Carte Métal NFC' });
-    await userEvent.click(within(dialog).getByRole('radio', { name: 'Correction d’inventaire' }));
-    await userEvent.type(within(dialog).getByLabelText(/Quantité/), '-20');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
-    expect(
-      await within(dialog).findByText('Le stock ne peut pas devenir négatif (stock actuel : 12).'),
-    ).toBeInTheDocument();
+    expect(within(row).getByText('Proposé')).toBeInTheDocument();
+    expect(within(table).queryByText('Rupture')).toBeNull();
+    expect(within(table).queryByRole('columnheader', { name: 'Stock' })).toBeNull();
+    expect(screen.getByText(/Stock illimité/)).toBeInTheDocument();
   });
 
   it('suspend un compte, mais jamais le sien', async () => {

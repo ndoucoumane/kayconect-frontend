@@ -3,6 +3,8 @@ import type {
   CardOrder,
   CardOrderInput,
   ChipModel,
+  IncludedCard,
+  IncludedCardOrderInput,
   NfcChip,
   NfcSession,
   PhysicalCard,
@@ -14,8 +16,12 @@ export type PhysicalCardsService = {
   placeOrder(input: CardOrderInput): Promise<CardOrder>;
   orders(): Promise<Page<CardOrder>>;
   order(orderId: string): Promise<CardOrder>;
-  /** Seule une commande non réglée s'annule ; les supports réservés sont rendus au stock. */
+  /** Seule une commande non réglée s'annule. */
   cancelOrder(orderId: string): Promise<CardOrder>;
+  /** Cartes offertes par le paiement d'une offre (Basic, Pro, Elite), pas encore commandées. */
+  includedCards(): Promise<IncludedCard[]>;
+  /** Commande gratuite d'une carte incluse : réglée aussitôt, elle part en fabrication. */
+  placeIncludedOrder(grantId: string, input: IncludedCardOrderInput): Promise<CardOrder>;
   physicalCards(): Promise<Page<PhysicalCard>>;
   chips(): Promise<Page<NfcChip>>;
   /** Nouvelle puce pour une carte numérique (puce autonome, ou celle d'une carte physique NFC). */

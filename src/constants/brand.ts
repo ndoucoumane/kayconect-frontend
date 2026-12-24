@@ -8,7 +8,9 @@ export const contactDetails = {
   /** Format international (liens tel: et WhatsApp). */
   phone: '+221771285612',
   phoneDisplay: '+221 77 128 56 12',
-  email: 'morsolo777@gmail.com',
+  email: 'contact@elyscard.com',
+  /** Paiements, factures et remboursements (adresse du vendeur sur les factures). */
+  billingEmail: 'facturation@elyscard.com',
   address: 'Mermoz Sacré-Cœur, Dakar, Sénégal',
   whatsappUrl: 'https://wa.me/221771285612',
 } as const;

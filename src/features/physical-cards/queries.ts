@@ -1,11 +1,17 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CardOrderInput, ChipModel, NfcSession } from '@/types/physical-card';
+import type {
+  CardOrderInput,
+  ChipModel,
+  IncludedCardOrderInput,
+  NfcSession,
+} from '@/types/physical-card';
 import { physicalCardsService } from './api';
 
 export const physicalCardKeys = {
   all: ['physical-cards'] as const,
   orders: ['physical-cards', 'orders'] as const,
   order: (orderId: string) => ['physical-cards', 'orders', orderId] as const,
+  included: ['physical-cards', 'included'] as const,
   cards: ['physical-cards', 'cards'] as const,
   chips: ['physical-cards', 'chips'] as const,
 };
@@ -17,6 +23,12 @@ export const cardOrderQuery = (orderId: string) =>
   queryOptions({
     queryKey: physicalCardKeys.order(orderId),
     queryFn: () => physicalCardsService.order(orderId),
+  });
+
+export const includedCardsQuery = () =>
+  queryOptions({
+    queryKey: physicalCardKeys.included,
+    queryFn: () => physicalCardsService.includedCards(),
   });
 
 export const physicalCardsQuery = () =>
@@ -37,6 +49,15 @@ export function usePlaceOrder() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (input: CardOrderInput) => physicalCardsService.placeOrder(input),
+    onSuccess: invalidate,
+  });
+}
+
+export function usePlaceIncludedOrder() {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: ({ grantId, input }: { grantId: string; input: IncludedCardOrderInput }) =>
+      physicalCardsService.placeIncludedOrder(grantId, input),
     onSuccess: invalidate,
   });
 }

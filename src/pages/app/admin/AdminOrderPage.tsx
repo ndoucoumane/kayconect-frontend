@@ -148,7 +148,7 @@ function OrderActionDialog({
       <ActionDialog
         {...common}
         title="Annuler la commande"
-        description={`La commande ${order.reference} est annulée et les supports réservés reviennent en stock.`}
+        description={`La commande ${order.reference} est annulée.`}
         confirmLabel="Annuler la commande"
         tone="danger"
       />

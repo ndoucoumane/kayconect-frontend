@@ -23,7 +23,6 @@ export const adminKeys = {
   orders: (filters: OrderFilters) => ['admin', 'orders', filters] as const,
   order: (orderId: string) => ['admin', 'order', orderId] as const,
   products: ['admin', 'products'] as const,
-  movements: (code: string, query: PageQuery) => ['admin', 'movements', code, query] as const,
   zones: ['admin', 'zones'] as const,
   notifications: (filters: NotificationFilters) => ['admin', 'notifications', filters] as const,
   audit: (query: PageQuery) => ['admin', 'audit', query] as const,
@@ -87,13 +86,6 @@ export const orderQuery = (orderId: string) =>
 export const productsQuery = () =>
   queryOptions({ queryKey: adminKeys.products, queryFn: () => adminService.products() });
 
-export const stockMovementsQuery = (code: string, query: PageQuery) =>
-  queryOptions({
-    queryKey: adminKeys.movements(code, query),
-    queryFn: () => adminService.stockMovements(code, query),
-    ...paged,
-  });
-
 export const deliveryZonesQuery = () =>
   queryOptions({ queryKey: adminKeys.zones, queryFn: () => adminService.deliveryZones() });
 
@@ -120,7 +112,7 @@ export const auditVerificationQuery = () =>
 
 /**
  * Action d'administration : toutes les données sont rechargées ensuite (une commande réglée
- * change aussi le stock, les statistiques et le journal ; une carte suspendue, l'espace client).
+ * change aussi les exemplaires, les statistiques et le journal ; une carte suspendue, l’espace client).
  */
 export function useAdminAction<TInput, TResult>(action: (input: TInput) => Promise<TResult>) {
   const queryClient = useQueryClient();

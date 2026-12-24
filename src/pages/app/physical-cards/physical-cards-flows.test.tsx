@@ -1,6 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { adminMock } from '@/features/admin/api/admin-mock';
 import { authService } from '@/features/auth/api';
+import { physicalCardsMock } from '@/features/physical-cards/api/physical-cards-mock';
+import { subscriptionMock } from '@/features/subscription/api/subscription-mock';
 import { DEMO_ACCOUNT } from '@/mocks/demo-accounts';
 import { tokenStore } from '@/services/api/token-store';
 import { renderRoute } from '@/test/render';
@@ -27,9 +30,9 @@ describe('Cartes physiques', () => {
 
     await userEvent.click(within(nfc).getByRole('button', { name: /Ajouter une/ }));
     await userEvent.click(within(nfc).getByRole('button', { name: /Ajouter une/ }));
-    // Les supports en rupture ne se commandent pas.
-    expect(screen.queryByRole('group', { name: 'Carte Métal NFC' })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Bientôt disponible').length).toBeGreaterThan(0);
+    // Tous les supports sont en stock : chacun se commande.
+    expect(screen.getByRole('group', { name: 'Carte Métal NFC' })).toBeInTheDocument();
+    expect(screen.queryByText('Bientôt disponible')).not.toBeInTheDocument();
 
     const summary = screen.getByRole('complementary', { name: 'Récapitulatif' });
     // 2 × 10 000 + livraison Dakar 1 000.
@@ -59,6 +62,36 @@ describe('Cartes physiques', () => {
     // Statut dans l'en-tête et dernière étape du suivi.
     expect(await screen.findAllByText('Annulée')).toHaveLength(2);
     expect(screen.queryByRole('region', { name: 'Règlement attendu' })).not.toBeInTheDocument();
+  });
+
+  it('commande gratuitement la carte NFC incluse dans l’offre payée', async () => {
+    await signIn();
+    // Offre Pro commandée puis réglée (confirmation par l'administration) : carte PVC NFC accordée.
+    const payment = await subscriptionMock.checkout('PRO', 'YEARLY');
+    await adminMock.confirmPayment(payment.id, undefined);
+
+    const { router } = renderRoute('/espace/cartes-physiques/commander');
+    expect(await screen.findByText('Votre carte NFC vous attend')).toBeInTheDocument();
+    expect(text(document.body)).toContain('Votre offre Pro inclut une Carte PVC NFC');
+    await userEvent.click(screen.getByRole('link', { name: /Commander ma carte offerte/ }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Commander votre carte incluse' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Carte Métal NFC' })).not.toBeInTheDocument();
+    const summary = screen.getByRole('complementary', { name: 'Récapitulatif' });
+    expect(text(summary)).toContain('1 × Carte PVC NFC');
+    expect(text(summary)).toContain('0 F CFA');
+
+    await userEvent.type(screen.getByLabelText(/^Adresse/), 'Sacré-Cœur 3, villa 12');
+    await userEvent.click(screen.getByRole('button', { name: 'Commander ma carte offerte' }));
+    await waitFor(() =>
+      expect(router.state.location.pathname).toMatch(/^\/espace\/cartes-physiques\/commandes\//),
+    );
+    expect(await screen.findByText('Offerte avec votre offre')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Règlement attendu' })).not.toBeInTheDocument();
+    // Une seule carte par offre : plus rien à commander gratuitement.
+    expect(await physicalCardsMock.includedCards()).toEqual([]);
   });
 
   it('associe une puce NFC par son UID puis la désactive', async () => {

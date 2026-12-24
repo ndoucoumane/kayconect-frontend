@@ -229,9 +229,9 @@ const appSpaceRoutes: RouteObject[] = [
             }),
           },
           {
-            path: 'stock',
+            path: 'supports',
             lazy: async () => ({
-              Component: (await import('@/pages/app/admin/AdminStockPage')).AdminStockPage,
+              Component: (await import('@/pages/app/admin/AdminCatalogPage')).AdminCatalogPage,
             }),
           },
           {

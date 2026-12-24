@@ -72,6 +72,28 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/card-orders/included-cards"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/card-orders/included-cards/{grantId}",
+      "requestFields": [
+        "addressLine",
+        "city",
+        "countryCode",
+        "deliveryNotes",
+        "deliveryZoneCode",
+        "digitalCardId",
+        "fulfillment",
+        "organizationId",
+        "printedName",
+        "printedTitle",
+        "recipientName",
+        "recipientPhone"
+      ]
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/cards"
     },
     {
@@ -593,15 +615,6 @@
       "method": "PUT",
       "path": "/api/v1/platform/card-products/{code}",
       "requestFields": ["available", "description", "displayOrder", "name", "unitPrice"]
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/platform/card-products/{code}/stock-movements"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/platform/card-products/{code}/stock-movements",
-      "requestFields": ["kind", "note", "quantity"]
     },
     {
       "method": "GET",

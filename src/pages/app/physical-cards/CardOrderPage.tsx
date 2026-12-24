@@ -201,7 +201,10 @@ function OrderDetail({ order }: { order: CardOrder }) {
             </dd>
             <dt className="font-bold text-ink">Total TTC</dt>
             <dd className="text-right font-extrabold text-ink">
-              {formatPrice(order.totalAmount, order.currency)}
+              {/* Carte incluse dans une offre : rien n'a été réglé pour cette commande. */}
+              {order.included
+                ? 'Offerte avec votre offre'
+                : formatPrice(order.totalAmount, order.currency)}
             </dd>
           </dl>
           {order.invoiceId && (

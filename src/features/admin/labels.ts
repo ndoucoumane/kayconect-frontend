@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@/components/ui/Badge';
-import type { NotificationStatus, PlatformRole, StockMovementKind } from '@/types/admin';
+import type { NotificationStatus, PlatformRole } from '@/types/admin';
 import type { Account, AccountStatus } from '@/types/auth';
 import type { OrganizationStatus } from '@/types/organization';
 import type { PaymentStatus, SubscriptionStatus } from '@/types/subscription';
@@ -45,13 +45,6 @@ export const notificationStatusMeta: Record<NotificationStatus, Meta> = {
   PENDING: { label: 'En cours d’envoi', tone: 'brand' },
   SENT: { label: 'Envoyé', tone: 'success' },
   ABANDONED: { label: 'Échec', tone: 'danger' },
-};
-
-export const stockMovementLabels: Record<StockMovementKind, string> = {
-  RESTOCK: 'Entrée en stock',
-  ADJUSTMENT: 'Correction d’inventaire',
-  RESERVATION: 'Réservé par une commande',
-  RELEASE: 'Rendu par une commande',
 };
 
 export const billingPeriodLabels = { MONTHLY: 'Mensuel', YEARLY: 'Annuel' } as const;

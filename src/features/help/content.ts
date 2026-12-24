@@ -170,7 +170,7 @@ export const helpTopics: HelpTopic[] = [
         id: 'payer',
         question: 'Comment payer mon abonnement ?',
         answer: [
-          'Choisissez l’offre et la périodicité (mensuelle ou annuelle, moins chère), puis « Commander ». Vous obtenez une référence (KC-…) et les consignes de règlement par virement ou mobile money. Indiquez bien la référence : votre offre est activée dès la confirmation du paiement, et la facture est disponible dans votre espace.',
+          `Choisissez votre offre (Basic, Pro ou Elite, à l’année), puis « Commander ». Vous obtenez une référence (KC-…) et les consignes de règlement par virement ou mobile money. Indiquez bien la référence : votre offre est activée dès la confirmation du paiement, et la facture est disponible dans votre espace. Une question sur un paiement ou une facture : ${contactDetails.billingEmail}.`,
         ],
       },
       {

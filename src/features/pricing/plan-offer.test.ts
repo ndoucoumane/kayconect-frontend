@@ -1,5 +1,5 @@
 import type { Plan } from '@/types/pricing';
-import { displayedPrice, planHighlights, yearlySavingMonths } from './plan-offer';
+import { displayedPrice, effectivePeriod, planHighlights, yearlySavingMonths } from './plan-offer';
 
 const base: Plan = {
   code: 'PRO',
@@ -36,6 +36,24 @@ describe('offres', () => {
     );
     expect(normalize(displayedPrice({ ...base, free: true }, 'YEARLY').amount)).toBe('0 F CFA');
     expect(displayedPrice({ ...base, quoteOnly: true }, 'YEARLY').amount).toBe('Sur devis');
+  });
+
+  it('affiche le prix annuel d’une offre proposée à l’année seulement', () => {
+    const yearlyOnly = { ...base, monthlyPrice: undefined, yearlyPrice: 14900 };
+    expect(effectivePeriod(yearlyOnly, 'MONTHLY')).toBe('YEARLY');
+    expect(effectivePeriod(base, 'MONTHLY')).toBe('MONTHLY');
+    const price = displayedPrice(yearlyOnly, 'MONTHLY');
+    expect(normalize(price.amount)).toBe('14 900 F CFA');
+    expect(price.unit).toBe(' / an');
+  });
+
+  it('annonce la carte NFC incluse en tête des avantages', () => {
+    expect(planHighlights({ ...base, includedCardProductCode: 'PVC_NFC' })[0]).toBe(
+      'Carte de visite NFC incluse',
+    );
+    expect(planHighlights({ ...base, includedCardProductCode: 'PREMIUM_NFC' })[0]).toBe(
+      'Carte de visite NFC premium incluse',
+    );
   });
 
   it('calcule les mois offerts par le paiement annuel', () => {

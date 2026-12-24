@@ -1,12 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Building2, Check, Nfc, QrCode, Sparkles, Truck } from 'lucide-react';
-import { useState } from 'react';
 import { Reveal } from '@/components/shared/Reveal';
 import { Accordion, type AccordionItem } from '@/components/ui/Accordion';
-import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Section } from '@/components/ui/Section';
 import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
@@ -16,51 +13,16 @@ import { useAuth } from '@/features/auth/session/use-auth';
 import { routes } from '@/constants/routes';
 import { FinalCtaSection } from '@/features/marketing/components/FinalCtaSection';
 import { PhysicalCard } from '@/features/marketing/components/PhysicalCard';
-import {
-  displayedPrice,
-  formatPrice,
-  includedEverywhere,
-  planHighlights,
-  teamFeatures,
-  yearlySavingMonths,
-  type BillingPeriod,
-} from '@/features/pricing/plan-offer';
+import { DELIVERY_PROMISE, offers, type Offer } from '@/features/pricing/offers';
+import { displayedPrice, formatPrice, includedCardLabel } from '@/features/pricing/plan-offer';
 import { cardProductsQuery, deliveryZonesQuery, plansQuery } from '@/features/pricing/queries';
 import { cn } from '@/lib/cn';
 import type { CardProduct, DeliveryZone, Plan } from '@/types/pricing';
 
 const description =
-  'Les offres ElysCard en francs CFA : commencez gratuitement, passez à Pro pour plusieurs cartes et les modèles premium, ou équipez votre entreprise avec Business.';
+  'Les offres ElysCard en francs CFA : Basic, Pro et Elite, chacune avec une carte de visite NFC livrée en 24 h à Dakar. Équipez aussi votre entreprise avec Business.';
 
-/** Les trois offres mises en avant, dans l'ordre d'affichage ; les autres codes sont ignorés. */
-const FEATURED = ['FREE', 'PRO', 'BUSINESS'] as const;
-type FeaturedCode = (typeof FEATURED)[number];
-
-const presentation: Record<
-  FeaturedCode,
-  { audience: string; pitch: string; intro?: string; cta: string; to: string }
-> = {
-  FREE: {
-    audience: 'Pour démarrer',
-    pitch: 'Votre carte de visite numérique, son lien et son QR Code, sans payer.',
-    cta: 'Créer ma carte gratuite',
-    to: routes.register,
-  },
-  PRO: {
-    audience: 'Pour les professionnels',
-    pitch: 'Plusieurs cartes pour vos activités, les modèles premium et tout l’historique.',
-    intro: 'Tout Gratuit, et en plus :',
-    cta: 'Commencer gratuitement',
-    to: routes.register,
-  },
-  BUSINESS: {
-    audience: 'Pour les équipes',
-    pitch: 'Les cartes de vos collaborateurs, harmonisées et gérées depuis un même espace.',
-    intro: 'Tout Pro pour chaque collaborateur, et en plus :',
-    cta: 'Parler à notre équipe',
-    to: routes.contact,
-  },
-};
+type FeaturedOffer = { offer: Offer; plan: Plan };
 
 function FeatureList({ items, tone }: { items: readonly string[]; tone: 'light' | 'night' }) {
   return (
@@ -82,37 +44,17 @@ function FeatureList({ items, tone }: { items: readonly string[]; tone: 'light' 
   );
 }
 
-function PlanCard({
-  plan,
-  code,
-  period,
-  teamTrial,
-}: {
-  plan: Plan;
-  code: FeaturedCode;
-  period: BillingPeriod;
-  teamTrial?: Plan | undefined;
-}) {
-  const highlighted = code === 'PRO';
+function PlanCard({ offer, plan }: FeaturedOffer) {
+  const highlighted = offer.code === 'PRO';
   const { status } = useAuth();
-  const { audience, pitch, intro, ...action } = presentation[code];
-  // Connecté : l'offre personnelle se choisit dans l'espace, avec la périodicité affichée.
-  const { cta, to } =
-    status !== 'authenticated' || code === 'BUSINESS'
-      ? action
-      : code === 'FREE'
-        ? { cta: 'Accéder à mon espace', to: routes.app }
-        : {
-            cta: `Choisir ${plan.name}`,
-            to: `${routes.appSubscription}?offre=${plan.code}&periode=${period === 'YEARLY' ? 'annuel' : 'mensuel'}`,
-          };
-  const price = displayedPrice(plan, period);
-  const features =
-    code === 'FREE'
-      ? [...planHighlights(plan), ...includedEverywhere]
-      : code === 'BUSINESS'
-        ? [...planHighlights(plan), ...teamFeatures]
-        : planHighlights(plan);
+  // Connecté : l'offre se commande dans l'espace ; sinon, l'inscription d'abord.
+  const to =
+    status === 'authenticated'
+      ? `${routes.appSubscription}?offre=${plan.code}&periode=annuel`
+      : routes.register;
+  const price = displayedPrice(plan, 'YEARLY');
+  const unit = offer.unit ?? price.unit;
+  const note = offer.note ?? price.note;
 
   return (
     <article
@@ -130,30 +72,39 @@ function PlanCard({
           Recommandé
         </span>
       )}
-      <p className="text-eyebrow text-accent uppercase">{audience}</p>
+      <p className="text-eyebrow text-accent uppercase">{offer.audience}</p>
       <h3 id={`offre-${plan.code}`} className="mt-3 text-title-md text-fg">
         {plan.name}
       </h3>
-      <p className="mt-2 min-h-[3lh] text-[0.9375rem] leading-relaxed text-fg-muted">{pitch}</p>
+      <p className="mt-2 min-h-[3lh] text-[0.9375rem] leading-relaxed text-fg-muted">
+        {offer.pitch}
+      </p>
 
       <div className="mt-6 flex flex-col gap-1">
         <p className="flex flex-wrap items-baseline gap-x-1.5">
           <span className="text-[2.5rem] leading-none font-extrabold tracking-[-0.035em] text-fg">
             {price.amount}
           </span>
-          {price.unit && <span className="font-semibold text-fg-muted">{price.unit}</span>}
+          {unit && <span className="font-semibold text-fg-muted">{unit.trim()}</span>}
         </p>
-        <p className="min-h-[1lh] text-sm text-fg-muted">{price.note}</p>
+        <p className="min-h-[1lh] text-sm text-fg-muted">{note}</p>
       </div>
+
+      {plan.includedCardProductCode && (
+        <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-fg">
+          <Truck aria-hidden="true" className="size-4 shrink-0 text-accent" />
+          {DELIVERY_PROMISE}
+        </p>
+      )}
 
       <ButtonLink
         to={to}
-        variant={highlighted ? 'inverse' : code === 'FREE' ? 'secondary' : 'primary'}
+        variant={highlighted ? 'inverse' : 'primary'}
         size="lg"
         fullWidth
-        className="mt-7"
+        className="mt-6"
       >
-        {cta}
+        Choisir {plan.name}
         <ArrowRight aria-hidden="true" />
       </ButtonLink>
       <p className="mt-3 min-h-[1lh] text-center text-sm text-fg-muted">
@@ -161,14 +112,8 @@ function PlanCard({
       </p>
 
       <div className="mt-6 flex flex-1 flex-col gap-4 border-t border-border pt-6">
-        {intro && <p className="text-sm font-bold text-fg">{intro}</p>}
-        <FeatureList items={features} tone={highlighted ? 'night' : 'light'} />
-        {teamTrial && (
-          <p className="mt-auto rounded-xl bg-mist p-4 text-sm leading-relaxed text-steel-600">
-            Petite équipe ? L’offre <strong className="text-ink">{teamTrial.name}</strong> est
-            gratuite jusqu’à {teamTrial.maxSeats} collaborateurs.
-          </p>
-        )}
+        {offer.intro && <p className="text-sm font-bold text-fg">{offer.intro}</p>}
+        <FeatureList items={offer.features} tone={highlighted ? 'night' : 'light'} />
       </div>
     </article>
   );
@@ -177,14 +122,25 @@ function PlanCard({
 function PlansSkeleton() {
   return (
     <div aria-busy="true" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      {FEATURED.map((code) => (
-        <Skeleton key={code} className="h-[640px] rounded-3xl" />
+      {offers.map((offer) => (
+        <Skeleton key={offer.code} className="h-[640px] rounded-3xl" />
       ))}
     </div>
   );
 }
 
-function EnterpriseBand({ plan }: { plan: Plan }) {
+/** Offres d'organisation : Business (par collaborateur) et Enterprise (sur devis). */
+function OrganizationsBand({
+  business,
+  enterprise,
+  teamTrial,
+}: {
+  business?: Plan | undefined;
+  enterprise?: Plan | undefined;
+  teamTrial?: Plan | undefined;
+}) {
+  if (!business && !enterprise) return null;
+  const price = business && displayedPrice(business, 'MONTHLY');
   return (
     <Reveal className="mt-14 flex flex-col gap-6 rounded-3xl border border-line bg-mist p-7 sm:p-9 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex gap-5">
@@ -192,19 +148,41 @@ function EnterpriseBand({ plan }: { plan: Plan }) {
           <Building2 aria-hidden="true" className="size-6" />
         </span>
         <div className="flex flex-col gap-2">
-          <h3 className="text-title-sm text-ink">
-            {plan.name} <span className="font-semibold text-steel-600">— sur devis</span>
-          </h3>
+          <h3 className="text-title-sm text-ink">Pour les équipes et les entreprises</h3>
           <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-steel-600">
-            Pour les grandes organisations : jusqu’à {plan.maxSeats} collaborateurs et{' '}
-            {plan.maxCards} cartes, modèles premium, volumes et accompagnement adaptés à votre
-            structure.
+            {business && price && (
+              <>
+                <strong className="text-ink">{business.name}</strong> : les cartes de vos
+                collaborateurs, harmonisées et gérées depuis un même espace, à partir de{' '}
+                {price.amount}
+                {price.unit}.{' '}
+              </>
+            )}
+            {teamTrial && (
+              <>
+                L’offre {teamTrial.name} est gratuite jusqu’à {teamTrial.maxSeats}{' '}
+                collaborateurs.{' '}
+              </>
+            )}
+            {enterprise && (
+              <>
+                <strong className="text-ink">{enterprise.name}</strong>, sur devis : jusqu’à{' '}
+                {enterprise.maxSeats} collaborateurs et {enterprise.maxCards} cartes.
+              </>
+            )}
           </p>
         </div>
       </div>
-      <ButtonLink to={routes.contact} variant="secondary" size="lg" className="shrink-0">
-        Demander un devis
-      </ButtonLink>
+      <div className="flex shrink-0 flex-wrap gap-3">
+        <ButtonLink to={routes.contact} variant="secondary" size="lg">
+          Parler à notre équipe
+        </ButtonLink>
+        {enterprise && (
+          <ButtonLink to={routes.contact} variant="ghost" size="lg">
+            Demander un devis
+          </ButtonLink>
+        )}
+      </div>
     </Reveal>
   );
 }
@@ -212,6 +190,15 @@ function EnterpriseBand({ plan }: { plan: Plan }) {
 type ComparisonRow = { label: string; value: (plan: Plan) => string | boolean };
 
 const comparisonRows: ComparisonRow[] = [
+  {
+    label: 'Carte de visite NFC incluse',
+    value: (plan) =>
+      plan.includedCardProductCode
+        ? includedCardLabel(plan)?.includes('premium')
+          ? 'Premium'
+          : 'PVC'
+        : false,
+  },
   {
     label: 'Cartes numériques',
     value: (plan) => (plan.perSeat ? `${plan.maxCards} par collaborateur` : String(plan.maxCards)),
@@ -223,16 +210,12 @@ const comparisonRows: ComparisonRow[] = [
   },
   { label: 'Lien permanent et QR Code personnalisable', value: () => true },
   { label: 'Fiche contact (vCard) et formulaire de contact', value: () => true },
-  { label: 'Carnet de contacts, notes, rappels et exports', value: () => true },
+  { label: 'Carnet de contacts, notes et rappels', value: () => true },
   { label: 'Modèles premium du Design Studio', value: (plan) => plan.premiumTemplates },
   {
     label: 'Historique des statistiques',
     value: (plan) =>
       plan.analyticsHistoryDays ? `${plan.analyticsHistoryDays} jours` : 'Sans limite',
-  },
-  {
-    label: 'Gestion d’équipe et design d’entreprise',
-    value: (plan) => plan.scope === 'ORGANIZATION',
   },
   {
     label: 'Essai gratuit',
@@ -321,14 +304,7 @@ function ProductItem({ product }: { product: CardProduct }) {
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-bold text-fg">{product.name}</h3>
-          {!product.inStock && (
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-semibold text-brand-100">
-              Bientôt disponible
-            </span>
-          )}
-        </div>
+        <h3 className="font-bold text-fg">{product.name}</h3>
         {product.description && (
           <p className="mt-1 text-sm leading-relaxed text-fg-muted">{product.description}</p>
         )}
@@ -357,10 +333,10 @@ function PhysicalCardsSection({
             eyebrow="En complément"
             title={
               <span id="cartes-physiques-titre">
-                Une carte physique, <Accent>achetée une fois</Accent>.
+                D’autres cartes, <Accent>à l’unité</Accent>.
               </span>
             }
-            description="Approchée d’un smartphone (NFC) ou scannée (QR Code), elle ouvre votre carte numérique. Facultative : votre lien et votre QR Code suffisent pour partager vos coordonnées."
+            description="Approchée d’un smartphone (NFC) ou scannée (QR Code), elle ouvre votre carte numérique. En plus de la carte incluse dans votre offre, commandez-en d’autres pour vos activités ou en remplacement."
           />
           <PhysicalCard className="w-full max-w-[380px] -rotate-3" />
         </Reveal>
@@ -389,66 +365,62 @@ function PhysicalCardsSection({
 }
 
 function pricingFaq(plans: Plan[]): AccordionItem[] {
-  const trial = plans.find((plan) => plan.trialDays)?.trialDays;
-  const yearly = plans.map(yearlySavingMonths).find((months) => months > 0);
+  const trial = plans.find((plan) => plan.trialDays);
   return [
     {
-      id: 'gratuit',
-      title: 'Puis-je utiliser ElysCard sans payer ?',
+      id: 'carte-incluse',
+      title: 'Comment recevoir ma carte NFC incluse ?',
+      content: `Dès que le paiement de votre offre est confirmé, commandez votre carte depuis « Cartes physiques » dans votre espace : elle est offerte, livraison comprise (${DELIVERY_PROMISE.toLowerCase()}), ou à retirer gratuitement.`,
+    },
+    {
+      id: 'duree',
+      title: 'Combien de temps dure mon offre ?',
       content:
-        'Oui. L’offre Gratuit n’a pas de limite de durée : votre carte numérique, son lien, son QR Code, la fiche contact et votre carnet de contacts restent disponibles.',
+        'Une année à partir de la confirmation du paiement. Rien n’est prélevé automatiquement : vous choisissez de renouveler ou non à l’échéance, et un rappel vous est envoyé quelques jours avant.',
     },
     ...(trial
       ? [
           {
             id: 'essai',
             title: 'Comment fonctionne l’essai gratuit ?',
-            content: `Les offres payantes s’essaient gratuitement pendant ${trial} jours, sans moyen de paiement à fournir. L’essai prend fin à son échéance : rien n’est prélevé automatiquement.`,
-          },
-        ]
-      : []),
-    ...(yearly
-      ? [
-          {
-            id: 'annuel',
-            title: 'Pourquoi choisir le paiement annuel ?',
-            content: `Payé à l’année, l’abonnement revient à ${yearly} mois offerts par rapport au paiement mensuel.`,
+            content: `L’offre ${trial.name} s’essaie gratuitement pendant ${trial.trialDays} jours, sans moyen de paiement à fournir. L’essai prend fin à son échéance : rien n’est prélevé automatiquement. La carte NFC est incluse à partir du paiement de l’offre.`,
           },
         ]
       : []),
     {
-      id: 'resiliation',
-      title: 'Puis-je résilier à tout moment ?',
+      id: 'gratuit',
+      title: 'Puis-je créer ma carte avant de choisir une offre ?',
       content:
-        'Oui. La résiliation prend effet à la fin de la période payée : votre offre reste active jusque-là, et vous pouvez annuler la résiliation avant l’échéance.',
+        'Oui. Votre compte démarre avec une carte numérique, son lien et son QR Code : vous la préparez, puis choisissez l’offre qui vous convient.',
     },
     {
       id: 'carte-physique',
-      title: 'La carte physique est-elle obligatoire ?',
+      title: 'Puis-je commander d’autres cartes physiques ?',
       content:
-        'Non. Elle complète la carte numérique pour les rencontres en personne ; elle s’achète une fois, indépendamment de l’abonnement.',
+        'Oui. En plus de la carte incluse, d’autres cartes (PVC, premium ou métal, QR Code ou NFC) se commandent à l’unité depuis votre espace.',
     },
     {
       id: 'devise',
       title: 'Dans quelle devise sont les prix ?',
-      content: 'Tous les prix sont en francs CFA (XOF). Les cartes physiques sont affichées TTC.',
+      content: 'Tous les prix sont en francs CFA (XOF), TTC.',
     },
   ];
 }
 
 export function PricingPage() {
-  const [period, setPeriod] = useState<BillingPeriod>('YEARLY');
   const plans = useQuery(plansQuery());
   const products = useQuery(cardProductsQuery());
   const zones = useQuery(deliveryZonesQuery());
 
   const byCode = new Map((plans.data ?? []).map((plan) => [plan.code, plan]));
-  const featured = FEATURED.flatMap((code) => {
-    const plan = byCode.get(code);
-    return plan ? [{ code, plan }] : [];
+  const featured = offers.flatMap((offer) => {
+    const plan = byCode.get(offer.code);
+    return plan ? [{ offer, plan }] : [];
   });
-  const enterprise = (plans.data ?? []).find((plan) => plan.quoteOnly);
-  const savings = Math.max(0, ...featured.map(({ plan }) => yearlySavingMonths(plan)));
+  const organizationPlans = (plans.data ?? []).filter((plan) => plan.scope === 'ORGANIZATION');
+  const business = organizationPlans.find((plan) => !plan.free && !plan.quoteOnly);
+  const enterprise = organizationPlans.find((plan) => plan.quoteOnly);
+  const teamTrial = organizationPlans.find((plan) => plan.free);
 
   return (
     <>
@@ -472,21 +444,9 @@ export function PricingPage() {
               Des offres claires, <Accent>en francs CFA</Accent>.
             </Heading>
             <p className="mt-6 max-w-2xl text-body-lg text-pretty text-fg-muted">
-              Commencez gratuitement. Passez à Pro quand votre activité grandit, ou équipez toute
-              votre équipe avec Business.
+              Trois offres à l’année, chacune avec sa carte de visite NFC. Commandez-la depuis votre
+              espace : elle vous est livrée en 24 h à Dakar.
             </p>
-            <div className="mt-9 flex flex-col items-center gap-3">
-              <SegmentedControl
-                label="Périodicité de paiement"
-                options={[
-                  { value: 'MONTHLY', label: 'Mensuel' },
-                  { value: 'YEARLY', label: 'Annuel' },
-                ]}
-                value={period}
-                onChange={setPeriod}
-              />
-              {savings > 0 && <Badge tone="success">Annuel : {savings} mois offerts</Badge>}
-            </div>
           </Reveal>
 
           <div className="mt-16 lg:mt-20">
@@ -501,24 +461,17 @@ export function PricingPage() {
             ) : (
               <>
                 <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3 lg:gap-6">
-                  {featured.map(({ code, plan }, index) => (
-                    <Reveal key={code} delay={index * 100} className="min-w-0">
-                      <PlanCard
-                        plan={plan}
-                        code={code}
-                        period={period}
-                        teamTrial={
-                          code === 'BUSINESS'
-                            ? (plans.data ?? []).find(
-                                (item) => item.scope === 'ORGANIZATION' && item.free,
-                              )
-                            : undefined
-                        }
-                      />
+                  {featured.map(({ offer, plan }, index) => (
+                    <Reveal key={offer.code} delay={index * 100} className="min-w-0">
+                      <PlanCard offer={offer} plan={plan} />
                     </Reveal>
                   ))}
                 </div>
-                {enterprise && <EnterpriseBand plan={enterprise} />}
+                <OrganizationsBand
+                  business={business}
+                  enterprise={enterprise}
+                  teamTrial={teamTrial}
+                />
               </>
             )}
           </div>
@@ -549,7 +502,7 @@ export function PricingPage() {
             eyebrow="Questions fréquentes"
             title={
               <span id="faq-tarifs-titre">
-                Abonnement, essai, <Accent>résiliation</Accent>.
+                Carte incluse, durée, <Accent>essai</Accent>.
               </span>
             }
           />
