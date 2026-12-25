@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link } from 'react-router';
 import { cn } from '@/lib/cn';
 
@@ -19,8 +27,16 @@ type DropdownMenuProps = {
   align?: 'start' | 'end';
   /** Côté d'ouverture : au-dessus du bouton quand il est en bas d'un bloc. */
   side?: 'bottom' | 'top';
+  /**
+   * Positionnement fixe, calé sur le bouton : le menu échappe aux conteneurs défilants
+   * (tableaux) et s'ouvre au-dessus quand la place manque en bas.
+   */
+  fixed?: boolean;
   triggerClassName?: string;
 };
+
+/** Hauteur réservée sous le bouton avant d'ouvrir le menu fixe vers le haut. */
+const FIXED_MENU_SPACE = 280;
 
 /**
  * Menu déroulant accessible (motif ARIA « menu button ») :
@@ -33,9 +49,11 @@ export function DropdownMenu({
   header,
   align = 'end',
   side = 'bottom',
+  fixed = false,
   triggerClassName,
 }: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
+  const [fixedStyle, setFixedStyle] = useState<CSSProperties>();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -52,9 +70,31 @@ export function DropdownMenu({
       if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target))
         setOpen(false);
     };
+    const dismiss = () => setOpen(false);
     document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [open]);
+    if (fixed) {
+      window.addEventListener('scroll', dismiss, true);
+      window.addEventListener('resize', dismiss);
+    }
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
+    };
+  }, [open, fixed]);
+
+  function toggle() {
+    if (!open && fixed && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      const upward = window.innerHeight - rect.bottom < FIXED_MENU_SPACE;
+      setFixedStyle({
+        position: 'fixed',
+        ...(upward ? { bottom: window.innerHeight - rect.top + 8 } : { top: rect.bottom + 8 }),
+        ...(align === 'end' ? { right: window.innerWidth - rect.right } : { left: rect.left }),
+      });
+    }
+    setOpen((current) => !current);
+  }
 
   function closeAndFocusTrigger() {
     setOpen(false);
@@ -109,11 +149,11 @@ export function DropdownMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((current) => !current)}
+        onClick={toggle}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && !open) {
             event.preventDefault();
-            setOpen(true);
+            toggle();
           }
         }}
         className={cn('focus-ring', triggerClassName)}
@@ -128,10 +168,14 @@ export function DropdownMenu({
           tabIndex={-1}
           aria-label={label}
           onKeyDown={onMenuKeyDown}
+          style={fixed ? fixedStyle : undefined}
           className={cn(
-            'absolute z-50 w-64 rounded-xl border border-line bg-white p-1.5 shadow-dialog',
-            side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
-            align === 'end' ? 'right-0' : 'left-0',
+            'z-50 w-64 rounded-xl border border-line bg-white p-1.5 shadow-dialog',
+            !fixed && [
+              'absolute',
+              side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
+              align === 'end' ? 'right-0' : 'left-0',
+            ],
           )}
         >
           {header && <div className="mb-1.5 border-b border-line px-3 pt-2 pb-3">{header}</div>}
