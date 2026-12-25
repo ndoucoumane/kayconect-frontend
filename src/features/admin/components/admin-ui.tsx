@@ -100,15 +100,23 @@ export function AdminTable<T>({
   columns,
   rows,
   rowKey,
+  rowClassName,
+  equalColumns = false,
 }: {
   caption: string;
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
+  /** Classes d'une ligne selon son contenu (ex. mise en évidence). */
+  rowClassName?: (row: T) => string | undefined;
+  /** Colonnes de largeur égale (sinon, largeur selon le contenu). */
+  equalColumns?: boolean;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[720px] text-left text-sm">
+      <table
+        className={cn('w-full min-w-[720px] text-left text-sm', equalColumns && 'table-fixed')}
+      >
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-mist text-steel-600">
           <tr>
@@ -125,7 +133,10 @@ export function AdminTable<T>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-t border-line align-top">
+            <tr
+              key={rowKey(row)}
+              className={cn('border-t border-line align-top', rowClassName?.(row))}
+            >
               {columns.map((column) => (
                 <td key={column.header} className={cn('px-4 py-3', column.className)}>
                   {column.cell(row)}

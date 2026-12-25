@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { CirclePause, Ellipsis, RotateCcw, ShieldCheck, ShieldOff, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { DropdownMenu, type MenuItem } from '@/components/ui/DropdownMenu';
 import { Select } from '@/components/ui/Select';
 import { adminService } from '@/features/admin/api';
 import {
@@ -92,29 +93,54 @@ function UserDialog({ action, onClose }: { action: Action; onClose: () => void }
 
 function UserActions({ user, onAction }: { user: PlatformUser; onAction: (a: Action) => void }) {
   const act = (kind: Action['kind']) => () => onAction({ kind, user });
+  const isAdmin = user.platformRole === 'SUPER_ADMIN';
+  const items: MenuItem[] = [
+    ...(user.status === 'SUSPENDED' || user.status === 'DEACTIVATED'
+      ? [{ label: 'Réactiver', icon: <RotateCcw />, onSelect: act('reactivate') }]
+      : []),
+    ...(user.status === 'ACTIVE'
+      ? [
+          isAdmin
+            ? {
+                label: 'Retirer le rôle admin',
+                icon: <ShieldOff />,
+                tone: 'danger' as const,
+                onSelect: act('role'),
+              }
+            : { label: 'Nommer admin', icon: <ShieldCheck />, onSelect: act('role') },
+          {
+            label: 'Suspendre',
+            icon: <CirclePause />,
+            tone: 'danger' as const,
+            onSelect: act('suspend'),
+          },
+        ]
+      : []),
+    ...(user.status !== 'DEACTIVATED'
+      ? [
+          {
+            label: 'Désactiver',
+            icon: <UserX />,
+            tone: 'danger' as const,
+            onSelect: act('deactivate'),
+          },
+        ]
+      : []),
+  ];
   return (
-    <div className="flex flex-wrap gap-2">
-      {user.status === 'ACTIVE' && (
-        <Button size="sm" variant="secondary" onClick={act('suspend')}>
-          Suspendre
-        </Button>
-      )}
-      {(user.status === 'SUSPENDED' || user.status === 'DEACTIVATED') && (
-        <Button size="sm" variant="secondary" onClick={act('reactivate')}>
-          Réactiver
-        </Button>
-      )}
-      {user.status !== 'DEACTIVATED' && (
-        <Button size="sm" variant="ghost" onClick={act('deactivate')}>
-          Désactiver
-        </Button>
-      )}
-      {user.status === 'ACTIVE' && (
-        <Button size="sm" variant="ghost" onClick={act('role')}>
-          {user.platformRole === 'SUPER_ADMIN' ? 'Retirer admin' : 'Nommer admin'}
-        </Button>
-      )}
-    </div>
+    <DropdownMenu
+      fixed
+      label={`Actions pour ${fullName(user)}`}
+      trigger={<Ellipsis aria-hidden="true" className="size-5" />}
+      triggerClassName="flex size-9 items-center justify-center rounded-lg text-steel-600 transition-colors hover:bg-mist hover:text-ink aria-expanded:bg-mist aria-expanded:text-ink"
+      header={
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-ink">{fullName(user)}</p>
+          <p className="truncate text-xs text-steel-600">{user.email}</p>
+        </div>
+      }
+      items={items}
+    />
   );
 }
 
@@ -178,18 +204,26 @@ export function AdminUsersPage() {
             caption="Utilisateurs"
             rows={rows}
             rowKey={(user) => user.id}
+            equalColumns
+            rowClassName={(user) =>
+              user.platformRole === 'SUPER_ADMIN'
+                ? 'bg-brand-50 [&>td:first-child]:shadow-[inset_3px_0_0_var(--color-brand-500)]'
+                : undefined
+            }
             columns={[
               {
                 header: 'Nom',
                 cell: (user) => (
-                  <div className="flex flex-col">
-                    <span className="flex flex-wrap items-center gap-2 font-semibold text-ink">
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold text-ink">
                       {fullName(user)}
                       {user.platformRole === 'SUPER_ADMIN' && (
-                        <Badge tone="brand">Administrateur</Badge>
+                        <span className="sr-only"> (administrateur)</span>
                       )}
                     </span>
-                    <span className="text-xs text-steel-600">{user.email}</span>
+                    <span className="truncate text-xs text-steel-600" title={user.email}>
+                      {user.email}
+                    </span>
                   </div>
                 ),
               },

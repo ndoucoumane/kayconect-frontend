@@ -106,15 +106,20 @@ describe('Administration', () => {
     const own = within(table).getByText(DEMO_ACCOUNT.email).closest('tr') as HTMLElement;
     expect(within(own).getByText('Votre compte')).toBeInTheDocument();
     expect(within(own).queryByRole('button')).toBeNull();
+    expect(own).toHaveClass('bg-brand-50');
+    expect(within(table).queryByText('Administrateur')).toBeNull();
 
     const moussa = within(table)
       .getByText('moussa.fall@teranga-logistique.sn')
       .closest('tr') as HTMLElement;
-    await userEvent.click(within(moussa).getByRole('button', { name: 'Suspendre' }));
+    await userEvent.click(within(moussa).getByRole('button', { name: /^Actions pour/ }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Suspendre' }));
     const dialog = await screen.findByRole('dialog', { name: 'Suspendre le compte' });
     await userEvent.type(within(dialog).getByLabelText(/Motif/), 'Usurpation signalée');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Suspendre' }));
     expect(await within(moussa).findByText('Suspendu')).toBeInTheDocument();
-    expect(within(moussa).getByRole('button', { name: 'Réactiver' })).toBeInTheDocument();
+    await userEvent.click(within(moussa).getByRole('button', { name: /^Actions pour/ }));
+    expect(screen.getByRole('menuitem', { name: 'Réactiver' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Suspendre' })).toBeNull();
   });
 });
