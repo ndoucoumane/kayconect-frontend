@@ -25,7 +25,7 @@ describe('Tableau de bord', () => {
     renderRoute('/espace');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Bonjour Awa/ }),
+      await screen.findByRole('heading', { level: 1, name: 'Vue d’ensemble' }),
     ).toBeInTheDocument();
     const featured = await screen.findByRole('region', { name: 'Carte principale' });
     expect(within(featured).getByText('Active')).toBeInTheDocument();

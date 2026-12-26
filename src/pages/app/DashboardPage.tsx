@@ -4,7 +4,6 @@ import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Spinner';
 import { EmptyState, ErrorState } from '@/components/ui/StatePanel';
-import { Accent, Eyebrow, Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
 import { routes } from '@/constants/routes';
 import { relativeChange } from '@/features/analytics/aggregate';
@@ -115,13 +114,8 @@ export function DashboardPage() {
     <div className="flex flex-col gap-10">
       <title>{`Vue d’ensemble — ${brand.name}`}</title>
 
-      <header className="flex flex-col gap-3">
-        <Eyebrow>Vue d’ensemble</Eyebrow>
-        <Heading as="h1" size="lg">
-          Bonjour {account?.firstName}, bienvenue sur <Accent>ElysCard</Accent>.
-        </Heading>
-        <p className="text-fg-muted">Retrouvez l’essentiel de vos cartes et de leur activité.</p>
-      </header>
+      {/* Titre réservé aux lecteurs d'écran : la page s'ouvre directement sur son contenu. */}
+      <h1 className="sr-only">Vue d’ensemble</h1>
 
       {account && !account.emailVerified && (
         <Alert
