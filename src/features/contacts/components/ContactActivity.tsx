@@ -11,6 +11,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
@@ -23,7 +24,7 @@ import { useContactActivity } from '../queries';
 const dateTime = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
 const formatDateTime = (iso: string) => dateTime.format(new Date(iso));
 
-/** Valeur « maintenant » pour un champ datetime-local (heure locale). */
+/** Valeur « maintenant » d'un champ date et heure, au format datetime-local (heure locale). */
 function localNow(offsetDays = 0) {
   const date = new Date(Date.now() + offsetDays * 86_400_000);
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
@@ -182,13 +183,11 @@ export function ContactActivity({ detail }: { detail: ContactDetail }) {
           </FormField>
           <FormField label="Échéance">
             {(field) => (
-              <Input
+              <DatePicker
                 {...field}
-                type="datetime-local"
+                withTime
                 value={reminder.dueAt}
-                onChange={(event) =>
-                  setReminder((current) => ({ ...current, dueAt: event.target.value }))
-                }
+                onChange={(dueAt) => setReminder((current) => ({ ...current, dueAt }))}
               />
             )}
           </FormField>
@@ -277,14 +276,12 @@ export function ContactActivity({ detail }: { detail: ContactDetail }) {
           </FormField>
           <FormField label="Date">
             {(field) => (
-              <Input
+              <DatePicker
                 {...field}
-                type="datetime-local"
+                withTime
                 max={localNow()}
                 value={interaction.occurredAt}
-                onChange={(event) =>
-                  setInteraction((current) => ({ ...current, occurredAt: event.target.value }))
-                }
+                onChange={(occurredAt) => setInteraction((current) => ({ ...current, occurredAt }))}
               />
             )}
           </FormField>
