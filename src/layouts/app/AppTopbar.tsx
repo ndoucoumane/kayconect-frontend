@@ -5,10 +5,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { DropdownMenu } from '@/components/ui/DropdownMenu';
 import { routes } from '@/constants/routes';
 import { useAuth } from '@/features/auth/session/use-auth';
-
-function initials(firstName: string, lastName: string) {
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-}
+import { initials } from '@/lib/format';
 
 /** Barre supérieure de l'espace connecté : menu mobile, création rapide, menu du compte. */
 export function AppTopbar({ onOpenNavigation }: { onOpenNavigation: () => void }) {

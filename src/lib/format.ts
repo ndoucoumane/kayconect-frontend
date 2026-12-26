@@ -51,3 +51,8 @@ export function formatPhone(value: string) {
     /^\+(221|225|223|226|224|229|228|227|222|220|245)(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(value);
   return match ? `+${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}` : value;
 }
+
+/** Initiales d'une personne (ex. « AD » pour Awa Diop). */
+export function initials(firstName: string, lastName: string) {
+  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+}
