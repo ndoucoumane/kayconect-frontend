@@ -10,7 +10,6 @@ import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Spinner';
 import { ErrorState } from '@/components/ui/StatePanel';
-import { Heading } from '@/components/ui/Typography';
 import { brand } from '@/constants/brand';
 import {
   sessionsQuery,
@@ -381,13 +380,13 @@ export function SettingsPage() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
       <title>{`Paramètres — ${brand.name}`}</title>
-      <header className="flex flex-col items-center gap-3 text-center">
-        {isDemoMode && <Badge tone="warning">Démonstration</Badge>}
-        <Heading as="h1" size="lg">
-          Votre compte
-        </Heading>
-        <p className="text-fg-muted">Vos informations, votre mot de passe et vos appareils.</p>
-      </header>
+      {/* Titre réservé aux lecteurs d'écran : les blocs ont chacun leur propre en-tête. */}
+      <h1 className="sr-only">Votre compte</h1>
+      {isDemoMode && (
+        <Badge tone="warning" className="self-center">
+          Démonstration
+        </Badge>
+      )}
       <AccountSection account={account} />
       <PasswordSection account={account} />
       <SessionsSection />
