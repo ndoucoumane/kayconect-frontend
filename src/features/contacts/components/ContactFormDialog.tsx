@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Dialog } from '@/components/ui/Dialog';
 import { FormField } from '@/components/ui/FormField';
+import { DatePicker } from '@/components/ui/DatePicker';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { countries } from '@/constants/countries';
+import { toLocalDay } from '@/lib/dates';
 import { applyServerErrors } from '@/lib/form-errors';
 import {
   contactFormSchema,
@@ -217,11 +219,20 @@ export function ContactFormDialog({
           </FormField>
           <FormField label="Rencontré le" optional error={errors.metOn?.message}>
             {(field) => (
-              <Input
-                {...field}
-                {...register('metOn')}
-                type="date"
-                max={new Date().toISOString().slice(0, 10)}
+              <Controller
+                control={control}
+                name="metOn"
+                render={({ field: dateField }) => (
+                  <DatePicker
+                    {...field}
+                    name={dateField.name}
+                    value={dateField.value ?? ''}
+                    onChange={dateField.onChange}
+                    onBlur={dateField.onBlur}
+                    max={toLocalDay(new Date())}
+                    clearable
+                  />
+                )}
               />
             )}
           </FormField>
