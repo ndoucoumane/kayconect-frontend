@@ -27,7 +27,7 @@ describe('Connexion', () => {
     const { router } = renderRoute('/connexion?redirection=%2Fespace');
     await fillLogin(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password);
     expect(
-      await screen.findByRole('heading', { level: 1, name: /Bonjour Awa/ }),
+      await screen.findByRole('heading', { level: 1, name: 'Vue d’ensemble' }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/espace');
   });
@@ -35,7 +35,7 @@ describe('Connexion', () => {
   it('refuse une redirection vers un site externe', async () => {
     const { router } = renderRoute('/connexion?redirection=%2F%2Fevil.example');
     await fillLogin(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password);
-    await screen.findByRole('heading', { level: 1, name: /Bonjour Awa/ });
+    await screen.findByRole('heading', { level: 1, name: 'Vue d’ensemble' });
     expect(router.state.location.pathname).toBe('/espace');
   });
 });
